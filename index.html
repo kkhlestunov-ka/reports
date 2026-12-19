@@ -7,27 +7,31 @@
 <meta name="description" content="Каталог аналитических HTML-отчётов по банковскому сектору: кредитование экономики и обзор финансовой стабильности Банка России.">
 <style>
   :root{
-    --ink:#12202b;
-    --paper-1:#f4f1ea;
-    --paper-2:#ece7dc;
+    --ink:#16222d;
+    --paper-1:#f2f5f8;
+    --paper-2:#e8eef4;
     --card:#ffffff;
     --navy:#123a5a;
     --teal:#0f5e56;
     --blue:#4f7fae;
-    --copper:#b5643e;
+    --copper:#c2734a;
     --gold:#c79a5b;
-    --muted:#6c6357;
-    --line:#e4ddd0;
-    --line-soft:#eee9df;
-    --shadow:0 1px 2px rgba(18,38,56,.04),0 8px 24px rgba(18,38,56,.06);
-    --shadow-lg:0 2px 4px rgba(18,38,56,.05),0 22px 48px rgba(18,38,56,.14);
+    --muted:#5f6b75;
+    --line:#e3e9ef;
+    --line-soft:#eef2f6;
+    --accent-a:#dbe9f7;
+    --accent-b:#e7f0f3;
+    --shadow:0 1px 2px rgba(20,42,60,.05),0 10px 28px rgba(20,42,60,.07);
+    --shadow-lg:0 3px 6px rgba(20,42,60,.06),0 26px 56px rgba(20,42,60,.16);
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    background:radial-gradient(1200px 600px at 82% -10%, #e8e2d4 0%, rgba(244,241,234,0) 60%),
-               radial-gradient(900px 500px at -8% 8%, #e3efe9 0%, rgba(227,239,233,0) 55%),
-               linear-gradient(180deg,var(--paper-1) 0%,var(--paper-2) 100%);
+    background:
+      radial-gradient(1100px 560px at 90% -12%, #d6e6f6 0%, rgba(214,230,246,0) 58%),
+      radial-gradient(900px 520px at -10% 6%, #d7ecea 0%, rgba(215,236,234,0) 55%),
+      radial-gradient(700px 400px at 50% 110%, #e2ecf3 0%, rgba(226,236,243,0) 60%),
+      linear-gradient(180deg,var(--paper-1) 0%,var(--paper-2) 100%);
     background-attachment:fixed; color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
@@ -59,12 +63,12 @@
   .cover-inner{position:absolute;inset:0}
 
   /* ===== Variant A: Typographic minimal ===== */
-  .cov-a{height:100%;background:linear-gradient(160deg,#f6f3ec 0%,#efeade 100%);display:flex;flex-direction:column;justify-content:space-between;padding:24px 26px 20px}
+  .cov-a{height:100%;background:linear-gradient(160deg,#f7fafc 0%,#eef4f8 100%);display:flex;flex-direction:column;justify-content:space-between;padding:24px 26px 20px}
   .cov-a .a-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700}
   .cov-a .a-top .brand{color:var(--navy)}
   .cov-a .a-center{margin:auto 0;padding:16px 0}
   .cov-a .a-title{font-size:clamp(24px,2.7vw,30px);line-height:1.04;font-weight:800;color:var(--ink);letter-spacing:-.025em;margin:0 0 16px;max-width:94%}
-  .cov-a .a-rule{width:52px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--navy),var(--copper));margin-bottom:15px}
+  .cov-a .a-rule{width:52px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--navy),var(--teal));margin-bottom:15px}
   .cov-a .a-num{font-size:13px;color:var(--muted);letter-spacing:.01em}
   .cov-a .a-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-top:1px solid var(--line);padding-top:14px}
   .cov-a .a-bottom .tk{font-size:12.5px;line-height:1.4;color:var(--ink);font-weight:600;margin:0}
@@ -74,7 +78,7 @@
   .card-body h2{font-size:19px;line-height:1.22;margin:0 0 8px;letter-spacing:-.012em;font-weight:800}
   .card-desc{color:var(--muted);font-size:13.5px;margin:0 0 16px;flex:1}
   .card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
-  .stat{background:linear-gradient(180deg,#f8f5ee,#f3efe6);border:1px solid var(--line-soft);border-radius:10px;padding:9px 10px}
+  .stat{background:linear-gradient(180deg,#f8fbfd,#eef3f8);border:1px solid var(--line-soft);border-radius:10px;padding:9px 10px}
   .stat b{display:block;font-size:15px;line-height:1.1;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .stat span{font-size:8.8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;display:block;line-height:1.15;margin-top:4px;min-height:20px}
   .card-cta{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px;font-weight:700;color:var(--navy);font-size:14px}
