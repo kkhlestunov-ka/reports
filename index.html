@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аналитические обзоры — каталог</title>
+<meta name="description" content="Каталог аналитических HTML-отчётов по банковскому сектору: кредитование экономики и обзор финансовой стабильности Банка России.">
+<style>
+  :root{
+    --ink:#13202b;
+    --paper:#f3f0e8;
+    --card:#ffffff;
+    --navy:#123a5a;
+    --teal:#0f5e56;
+    --blue:#4f7fae;
+    --copper:#b5643e;
+    --muted:#6b6760;
+    --line:#ded7c8;
+    --line-soft:#ece6d9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:34px 22px 60px}
+  header.site{
+    border-bottom:2px solid var(--navy);padding-bottom:18px;margin-bottom:30px;
+  }
+  .eyebrow{
+    font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--copper);
+    font-weight:700;margin:0 0 8px;
+  }
+  h1{font-size:clamp(26px,3.6vw,38px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em;font-weight:800;color:var(--navy)}
+  .site-sub{color:var(--muted);font-size:15px;max-width:760px;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    display:flex;flex-direction:column;overflow:hidden;
+    transition:transform .18s ease,box-shadow .18s ease; text-decoration:none;color:inherit;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(18,58,90,.16)}
+  .cover{position:relative;height:210px;overflow:hidden;border-bottom:1px solid var(--line-soft)}
+  .cover-inner{position:absolute;inset:0}
+
+  /* Cover for light report (кредитование) */
+  .cover-kred{background:#f3f0e8}
+  .cover-kred .bar{height:6px;background:var(--navy)}
+  .cover-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px}
+  .cover-cell{background:#fff;border:1px solid var(--line-soft);border-radius:3px;min-height:74px}
+  .cover-big{grid-column:1/-1;background:#fff;border:1px solid var(--line-soft);border-radius:3px;min-height:58px;position:relative}
+  .cover-line{height:6px;border-radius:2px;background:#dfe7ec;margin:6px 0}
+  .cover-line.navy{background:var(--navy);width:78%}
+  .cover-line.teal{background:var(--teal);width:54%}
+  .cover-line.blue{background:var(--blue);width:66%}
+  .cover-line.copper{background:var(--copper);width:40%}
+  .cover-ticks{position:absolute;left:12px;right:12px;bottom:12px;height:26px;display:flex;align-items:flex-end;gap:4px}
+  .cover-ticks i{flex:1;background:var(--navy);opacity:.85;display:block;border-radius:1px}
+
+  /* Cover for dark report (ОФС) */
+  .cover-ofs{background:#0e1513}
+  .cover-ofs .sect{color:#8fc7b4}
+  .cover-ofs-tag{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#6fa893;padding:10px 14px 2px;font-weight:600}
+  .cover-ofs .nums{display:flex;gap:10px;padding:12px 14px}
+  .cover-ofs .fnum{background:#131c19;border:1px solid #28352f;border-radius:4px;flex:1;padding:8px 10px}
+  .cover-ofs .fnum b{display:block;color:#e9f0eb;font-size:19px;line-height:1;margin-bottom:3px}
+  .cover-ofs .fnum span{color:#6fa893;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em}
+  .cover-ofs .bars{display:flex;align-items:flex-end;gap:5px;padding:10px 14px 14px;height:56px}
+  .cover-ofs .bars i{flex:1;background:#8fc7b4}
+  .cover-ofs .bars i:nth-child(odd){background:#2f4a42}
+
+  .card-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+  .card-tag{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;margin-bottom:7px}
+  .tag-kred{color:var(--navy)}
+  .tag-ofs{color:#0f5e56}
+  .card-body h2{font-size:19px;line-height:1.22;margin:0 0 8px;letter-spacing:-.01em;font-weight:800}
+  .card-desc{color:var(--muted);font-size:13.5px;margin:0 0 14px;flex:1}
+  .card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .stat{background:var(--line-soft);border-radius:4px;padding:8px 9px}
+  .stat b{display:block;font-size:15px;line-height:1.1;color:var(--ink)}
+  .stat span{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .card-cta{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line-soft);padding-top:14px;font-weight:700;color:var(--navy);font-size:14px}
+  .card-cta .arr{transition:transform .18s ease}
+  .card:hover .arr{transform:translateX(4px)}
+
+  footer.site{margin-top:40px;padding-top:16px;border-top:2px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <p class="eyebrow">Аналитические HTML-отчёты</p>
+    <h1>Каталог отчётов</h1>
+    <p class="site-sub">Подборка аналитических дашбордов по банковскому сектору России: кредитование экономики и обзор финансовой стабильности Банка России. Источники — данные ЦБ РФ.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- Отчёт 1: Кредитование экономики -->
+    <a class="card" href="kreditovanie-ekonomiki-2026.html">
+      <div class="cover">
+        <div class="cover-inner cover-kred">
+          <div class="bar"></div>
+          <div class="cover-grid">
+            <div class="cover-big">
+              <div style="padding:12px 14px 0">
+                <div class="cover-line navy"></div>
+                <div class="cover-line blue" style="margin-top:7px"></div>
+              </div>
+              <div class="cover-ticks">
+                <i style="height:45%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:85%"></i><i style="height:65%"></i><i style="height:95%"></i><i style="height:75%"></i>
+              </div>
+            </div>
+            <div class="cover-cell"><div style="padding:12px 12px 0"><div class="cover-line teal"></div><div class="cover-line" style="margin-top:8px;width:80%"></div></div></div>
+            <div class="cover-cell"><div style="padding:12px 12px 0"><div class="cover-line copper"></div><div class="cover-line" style="margin-top:8px;width:64%"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag tag-kred">Макро · Кредит экономике</div>
+        <h2>Кредитование экономики: прогнозы ЦБ, факт и расчёт</h2>
+        <p class="card-desc">Динамика прироста кредита экономике, объёмы в постоянной оценке, детализация по сегментам и сопоставление текущего прогноза Банка России с фактом.</p>
+        <div class="card-stats">
+          <div class="stat"><b>170,8 трлн ₽</b><span>объём, номинал</span></div>
+          <div class="stat"><b>7,9%</b><span>темп постоянной оценки</span></div>
+          <div class="stat"><b>на 01.11.2026</b><span>факт</span></div>
+        </div>
+        <div class="card-cta"><span>Открыть отчёт</span><span class="arr">→</span></div>
+      </div>
+    </a>
+
+    <!-- Отчёт 2: Обзор финансовой стабильности -->
+    <a class="card" href="ofs-2q3q-2026-alm-capital.html">
+      <div class="cover">
+        <div class="cover-inner cover-ofs">
+          <div class="cover-ofs-tag">ОФС № 2 (29) · II–III кв. 2026 · ALM и капитал</div>
+          <div class="nums">
+            <div class="fnum"><b>13,7%</b><span>Н1.0</span></div>
+            <div class="fnum"><b>5,4%</b><span>чистая маржа</span></div>
+            <div class="fnum"><b>4,8 п.п.</b><span>запас Н1.0</span></div>
+          </div>
+          <div class="bars">
+            <i style="height:38%"></i><i style="height:56%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:82%"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tag tag-ofs">Регуляторика · ОФС Банка России</div>
+        <h2>Обзор финансовой стабильности № 2 (29): ALM и капитал</h2>
+        <p class="card-desc">Постраничный разбор обзора Банка России за II–III кварталы 2026: процентный риск, маржа, достаточность капитала, ликвидность и валютный риск.</p>
+        <div class="card-stats">
+          <div class="stat"><b>13,7%</b><span>Н1.0 сектор</span></div>
+          <div class="stat"><b>5,4%</b><span>ЧПМ, III кв.</span></div>
+          <div class="stat"><b>4,8 п.п.</b><span>запас капитала</span></div>
+        </div>
+        <div class="card-cta"><span>Открыть отчёт</span><span class="arr">→</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <footer class="site">
+    <span>Источники: Банк России — «Денежные агрегаты и кредит экономике», «Обзор финансовой стабильности»</span>
+    <span>Подготовлено: 12/2026</span>
+  </footer>
+</div>
+</body>
+</html>

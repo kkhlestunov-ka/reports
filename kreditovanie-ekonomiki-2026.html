@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кредит экономике: прогнозы ЦБ, факт и расчёт в рублях</title>
+<style>
+  :root{
+    --ink:#13202b; --paper:#f3f0e8; --card:#ffffff;
+    --navy:#123a5a; --teal:#0f5e56; --blue:#4f7fae;
+    --copper:#b5643e; --gray:#8a8579; --muted:#7d786c;
+    --line:#ded7c8; --line-soft:#ece6d9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 22px 56px}
+  header.top{
+    display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;
+    border-bottom:2px solid var(--navy);padding-bottom:16px;margin-bottom:22px;
+  }
+  h1{font-size:clamp(23px,3.2vw,34px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;font-weight:800;color:var(--navy)}
+  .sub{color:var(--muted);font-size:14px;max-width:680px}
+  .stamp{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--copper);border:1px solid var(--copper);border-radius:2px;padding:5px 9px;white-space:nowrap;font-weight:700}
+  .lede{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px;margin-bottom:24px;font-size:14px;color:#2b3a47}
+  .lede b{color:var(--navy)}
+
+  section{margin:0 0 30px}
+  .sec-head h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em;color:var(--navy);font-weight:800}
+  .sec-head .hint{font-size:13px;color:var(--muted)}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin-top:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .lbl{font-size:12.5px;color:var(--muted);margin-right:2px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .seg button{background:transparent;border:0;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--muted);font-family:inherit;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .seg button:focus-visible{outline:2px solid #c39a2b;outline-offset:2px}
+
+  .summary{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13.5px;margin:2px 0 8px;color:#33424f}
+  .summary b{color:var(--navy)}
+  .status{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px}
+  .status.above{background:rgba(181,84,46,.13);color:var(--copper)}
+  .status.within{background:rgba(15,94,86,.13);color:var(--teal)}
+  .status.below{background:rgba(47,109,181,.13);color:#2f6db5}
+
+  svg.chart{width:100%;height:auto;display:block;overflow:visible}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:#33424f;margin-top:12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+  .legend .dash{width:22px;height:0;border-top:2px dashed #17252f;border-radius:0}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line-soft)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;background:#faf7ef}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr:hover{background:#faf7ef}
+  .tbl-scroll{overflow-x:auto}
+  .tbl-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+
+  .formula{background:#faf7ef;border-left:3px solid var(--navy);padding:12px 14px;border-radius:3px;font-size:13.5px;margin:14px 0}
+  .formula code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#efe9db;padding:1px 6px;border-radius:3px}
+  .steps{font-size:13.5px;color:#2b3a47;padding-left:20px;margin:10px 0}
+  .steps li{margin:6px 0}
+
+  .calc{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px;align-items:end;margin-top:14px;background:#faf7ef;border:1px solid var(--line);border-radius:4px;padding:14px}
+  @media(max-width:720px){.calc{grid-template-columns:1fr}}
+  .calc label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px}
+  .calc input{width:100%;padding:8px 10px;font-size:15px;font-family:inherit;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink)}
+  .calc input:focus-visible{outline:2px solid #c39a2b;outline-offset:1px}
+  .calc .out .v{font-size:22px;font-weight:800;color:var(--teal);line-height:1.1}
+  .calc .out .m{font-size:12px;color:var(--muted)}
+
+  .muted{color:var(--muted);font-size:12.5px}
+  details{margin-top:16px}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:13px}
+  .src{font-size:12.5px;color:#3d4b57;margin-top:8px}
+  .src ol{padding-left:20px;margin:8px 0 0}
+  .src li{margin:5px 0}
+  .src a{color:#2f6db5}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+.mini-head{font-size:13px;font-weight:700;color:var(--navy);margin:0 0 6px}
+  .mini-head span{font-weight:500;color:var(--muted);font-size:12px}
+  #tip{position:fixed;pointer-events:none;background:#123a5a;color:#fff;font-size:12px;padding:7px 10px;border-radius:4px;opacity:0;transition:opacity .12s;z-index:50;max-width:260px;box-shadow:0 6px 18px rgba(0,0,0,.22);line-height:1.45}
+  #tip b{color:#ffd9a8}
+  .detail-table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+  .detail-table th,.detail-table td{padding:6px 7px;border-bottom:1px solid var(--line-soft);text-align:right}
+  .detail-table th:first-child,.detail-table td:first-child{text-align:left}
+  .detail-table thead th{background:#faf7ef;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700}
+  .detail-table tbody tr:hover{background:#faf7ef}
+  .detail-table td.ok{color:var(--teal);font-weight:700}
+  .detail-table td.bad{color:var(--copper);font-weight:700}
+  .chk-wrap{display:flex;flex-wrap:wrap;gap:14px 28px;margin-bottom:14px}
+  .chk-group{font-size:12px}
+  .chk-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;margin-bottom:5px}
+  .chk-group label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer;color:#33424f}
+  .chk-group input{accent-color:#123a5a;margin:0}
+  .chk-group i{width:11px;height:11px;border-radius:2px;display:inline-block}
+  .delta-panel{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;min-height:44px}
+  .delta-panel .dhead{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .delta-panel .dtotal{font-size:24px;font-weight:800;color:var(--navy);margin:2px 0 6px;line-height:1.15}
+  .delta-panel .dtotal span{font-size:14px;font-weight:600;color:var(--muted)}
+  .dlist{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#33424f}
+  .dlist span{display:inline-flex;align-items:center;gap:6px}
+  .dlist i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .dlist b{color:var(--navy)}
+  .dlist .neg b{color:var(--copper)}
+  .reset{margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:3px;padding:5px 11px;font-family:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+  .reset:hover{border-color:var(--navy);color:var(--navy)}
+  .detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+  @media(max-width:900px){.detail-grid{grid-template-columns:1fr}}
+  .detail-side{position:sticky;top:12px}
+  .chk-sector{display:flex;align-items:center;gap:7px;cursor:pointer;margin:0 0 5px}
+  .chk-sector .chk-title{margin:0}
+  .delta-panel{display:grid;grid-template-columns:220px 1fr;gap:2px 24px;align-items:start;font-size:13px}
+  .delta-panel .dhead{grid-column:1/-1}
+  .delta-panel .dtotal{font-size:30px}
+  .dsub{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .dleft{min-width:0}
+  .dright{min-width:0}
+  @media(max-width:760px){.delta-panel{grid-template-columns:1fr}}
+  .delta-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+  .delta-table th{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+  .delta-table th:last-child,.delta-table td:last-child{text-align:right}
+  .delta-table td{padding:5px 4px;border-bottom:1px solid var(--line-soft)}
+  .delta-table td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+  .delta-table td:last-child{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  .delta-table tr.neg td:last-child{color:var(--copper)}
+  .delta-table i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+  .delta-table td.comment{color:#33424f;font-weight:400;text-align:left;white-space:normal}
+  @media print{
+    body{background:#fff}
+    .controls,.seg,.calc{display:none}
+    .wrap{max-width:none;margin:0;padding:0}
+    .panel,section{break-inside:avoid}
+    thead{display:table-header-group}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-live="polite"></div>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Кредит экономике: прогнозы и факт</h1>
+      <div class="sub">Прирост требований банковской системы к экономике на 2026 год — текущий прогноз ЦБ, сценарии ОНДКП и факт по Табл. 1 «Денежных агрегатов и кредита экономике».</div>
+    </div>
+    <div class="stamp">факт · на 01.11.2026</div>
+  </header>
+
+  <div class="lede">
+    Факт берётся из <b>Табл. 1</b> отчёта <b>«Денежные агрегаты и кредит экономике»</b> на 01.11.2026 — это тот же агрегат и та же методология, что в прогнозе ЦБ: приросты даны <b>с исключением валютной и рыночной переоценки</b>. Верхний блок графика — <b>текущий прогноз от 23.10.2026</b>, ниже — четыре сценария <b>ОНДКП на 2026 год от 27.10.2025</b>; вертикальная линия — <b>факт г/г</b>.
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>Прогнозы Банка России и текущий факт</h2>
+      <span class="hint">диапазоны прироста, % к предыдущему году</span>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <span class="lbl">Сегмент:</span>
+        <div class="seg" id="seg" role="group" aria-label="Сегмент">
+          <button data-s="total" aria-pressed="true">Кредит экономике</button>
+          <button data-s="corp" aria-pressed="false">Организации</button>
+          <button data-s="household" aria-pressed="false">Население</button>
+        </div>
+      </div>
+
+      <div class="summary" id="summary"></div>
+      <div id="chart"></div>
+
+      <div class="legend">
+        <span><i style="background:#0f5e56"></i>Текущий прогноз</span>
+        <span><i style="background:#123a5a"></i>Базовый</span>
+        <span><i style="background:#4f7fae"></i>Дезинфляционный</span>
+        <span><i style="background:#b5643e"></i>Проинфляционный</span>
+        <span><i style="background:#8a8579"></i>Рисковый</span>
+        <span><span class="dash"></span>Факт г/г</span>
+      </div>
+
+      <p class="muted" style="margin:12px 0 0">Текущий прогноз — среднесрочный прогноз Банка России по итогам заседания 23.10.2026 (базовый сценарий). Сценарии — «Основные направления ДКП на 2026–2028» от 27.10.2025. Факт — годовой темп прироста на 01.11.2026 по Табл. 1.</p>
+      <div style="border-top:1px solid var(--line);margin:20px 0 6px"></div>
+      <div class="mini-head">Объём, трлн ₽ <span>· в постоянной оценке, без переоценки</span></div>
+      <div class="controls" style="margin:8px 0 2px">
+        <span class="lbl">Сегмент:</span>
+        <div class="seg" id="seg2" role="group" aria-label="Сегмент (объём)">
+          <button data-s="total" aria-pressed="true">Кредит экономике</button>
+          <button data-s="corp" aria-pressed="false">Организации</button>
+          <button data-s="household" aria-pressed="false">Население</button>
+        </div>
+      </div>
+      <div id="volume"></div>
+      <div class="legend">
+        <span><i style="background:#123a5a"></i>Баланс на конец месяца</span>
+        <span><i style="background:rgba(15,94,86,.18);border:1px solid #0f5e56"></i>Коридор на конец года</span>
+      </div>
+      <p class="muted" style="margin:10px 0 0">Объём — в постоянной оценке (без валютной и рыночной переоценки), восстановлен из официальных помесячных темпов. Старт 01.01.2026 = 156,9 трлн ₽ — совпадает с номиналом; к 01.11 постоянная оценка 169,2, номинальный баланс 170,8 — разница 1,6 трлн ₽ и есть переоценка. В этой оценке темп и коридор сопоставимы: 7,9% < 8% и 169,2 < 169,5. Коридор — база 01.01.2026 × (1 + прогнозный темп ЦБ). В скобках у границ — дельта к текущему факту, трлн ₽.</p>
+    </div>
+
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Детализация кредита экономике</h2>
+      <span class="hint">выберите компоненты и кликните по двум столбцам</span>
+    </div>
+    <div class="panel">
+      <div id="compChecks" class="chk-wrap"></div>
+      <div id="stack"></div>
+      <div id="delta" class="delta-panel"></div>
+      <p class="tbl-note">Детализация — номинальные значения (структура активов); на 01.01 совпадает с графиком объёма, к 01.11 расходится на величину переоценки. Сумма выбранных компонентов сходится с итогом; расхождение ≤0,1 млрд ₽ — округление.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Прокси B vs реальная динамика</h2>
+      <span class="hint">месячные изменения кредита экономике, млрд ₽ · 2019–2026</span>
+    </div>
+    <div class="panel">
+      <div id="proxyChart"></div>
+      <div class="legend">
+        <span><i style="background:#123a5a"></i>Реальная динамика</span>
+        <span><i style="background:#b5642e"></i>Прокси B</span>
+      </div>
+      <div id="proxyErr" style="margin-top:16px"></div>
+      <div class="legend">
+        <span><i style="background:#123a5a"></i>Ошибка &gt; 0</span>
+        <span><i style="background:#b5642e"></i>Ошибка &lt; 0</span>
+        <span><span style="display:inline-block;width:22px;border-top:2px dashed #7d786c;vertical-align:middle"></span>±1 трлн</span>
+      </div>
+      <div class="tbl-scroll" style="margin-top:16px">
+        <table class="delta-table" aria-label="Крупнейшие расхождения прокси и реальной динамики">
+          <thead><tr><th>Дата</th><th style="text-align:right">Реальное Δ</th><th style="text-align:right">Прокси Δ</th><th style="text-align:right">Ошибка</th><th style="text-align:left">Комментарий</th></tr></thead>
+          <tbody id="proxyTop"></tbody>
+        </table>
+      </div>
+      <p class="tbl-note">Прокси B = корп. кредиты (72) + население (90) + облигации (27+28) + прочие (36+57+65+96+132); ИП входит в стр. 72, стр. 29 «прочие облигации» исключена. Калибровка уровня B+ = +7,5 трлн (средний разрыв за 12 мес.) на месячные изменения не влияет. Ошибка = прокси − реальность; подсвечен порог ±1 трлн.</p>
+    </div>
+  </section>
+
+
+    <details>
+      <summary>Источники</summary>
+      <div class="src">
+        <ol>
+          <li><a href="https://cbr.ru/Collection/Collection/File/64552/credit_m2x_2026-11.pdf">«Денежные агрегаты и кредит экономике» на 01.11.2026</a> — Табл. 1.</li>
+          <li><a href="https://cbr.ru/vfs/statistics/credit_statistics/survey/survey_dc_new.xlsx">«Обзор банковской системы» — временные ряды</a> (объёмы и темпы).</li>
+          <li><a href="https://www.garant.ru/products/ipo/prime/doc/415040259">Информационное сообщение Банка России от 23.10.2026</a> — прогноз.</li>
+        </ol>
+      </div>
+    </details>
+
+
+  <footer>Данные на 01.11.2026 · источник: Банк России, «Денежные агрегаты и кредит экономике» · подготовлено 10.12.2026</footer>
+</div>
+
+<script>
+const SEG = {
+  total:     {name:"Кредит экономике",        upd:[8,11], yy:9.7,  ytd:7.9, bal:170760,
+              vol:[156.9,156.0,156.6,156.9,159.3,161.2,161.8,163.6,165.4,166.4,169.2], base:156.9,
+              scen:{base:[6,11], dis:[8,13], pro:[9,14], risk:[0,5]}},
+  corp:      {name:"Требования к организациям", upd:[9,12], yy:11.3, ytd:9.2, bal:129083,
+              vol:[116.9,115.7,116.4,116.5,118.8,120.5,120.9,122.4,124.1,125.1,127.7], base:116.9,
+              scen:{base:[7,12], dis:[9,14], pro:[10,15], risk:[2,7]}},
+  household: {name:"Требования к населению",   upd:[5,8],  yy:5.0,  ytd:4.2, bal:41677,
+              vol:[40.0,40.2,40.2,40.4,40.5,40.8,41.1,41.3,41.6,41.6,41.7], base:40.0,
+              scen:{base:[5,10], dis:[7,12], pro:[8,13], risk:[-4,1]}}
+};
+const ORDER=["total","corp","household"];
+
+function fmt(v,d){ return v.toLocaleString("ru-RU",{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+function num(v){ return v<0 ? "−"+fmt(Math.abs(v),0) : fmt(v,0); }
+function rangeTxt(lo,hi){ return (lo<0 ? num(lo)+"…" : num(lo)+"–") + num(hi) + "%"; }
+function statusOf(fact,r){
+  if(fact > r[1] + 0.05) return {cls:"above", txt:"выше диапазона"};
+  if(fact < r[0] - 0.05) return {cls:"below", txt:"ниже диапазона"};
+  return {cls:"within", txt:"в диапазоне"};
+}
+function deltaFrom(bal,g){ return bal*g/(100+g); }
+
+function buildChart(key){
+  const s = SEG[key];
+  const rows = [
+    {kind:"group", text:"Текущий прогноз · 23.10.2026"},
+    {kind:"row", label:"Базовый", lo:s.upd[0], hi:s.upd[1], color:"#0f5e56", current:true},
+    {kind:"gap"},
+    {kind:"group", text:"ОНДКП на 2026 год · 27.10.2025"},
+    {kind:"row", label:"Базовый", lo:s.scen.base[0], hi:s.scen.base[1], color:"#123a5a"},
+    {kind:"row", label:"Дезинфляционный", lo:s.scen.dis[0], hi:s.scen.dis[1], color:"#4f7fae"},
+    {kind:"row", label:"Проинфляционный", lo:s.scen.pro[0], hi:s.scen.pro[1], color:"#b5643e"},
+    {kind:"row", label:"Рисковый", lo:s.scen.risk[0], hi:s.scen.risk[1], color:"#8a8579"}
+  ];
+
+  const W=720, padL=176, padR=86;
+  const group1Y=26, row1Y=56, gapEndY=74, group2Y=96;
+  const scenY=[126,160,194,228], axisY=262, H=300;
+
+  const los=[s.upd[0], ...Object.values(s.scen).map(r=>r[0])];
+  const his=[s.upd[1], ...Object.values(s.scen).map(r=>r[1])];
+  let min=Math.min(0,...los), max=Math.max(...his, s.yy);
+  min=Math.floor(min)-1; max=Math.ceil(max)+1;
+  const plotW=W-padL-padR;
+  const x=v=>padL+((v-min)/(max-min))*plotW;
+
+  let out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Прогнозы Банка России и факт: '+s.name+'">';
+  const topY=row1Y-16, botY=scenY[3]+16;
+  const fx=x(s.yy);
+
+  const t0=Math.ceil(min/4)*4;
+  for(let t=t0;t<=max;t+=4){
+    out+='<line x1="'+x(t)+'" y1="'+topY+'" x2="'+x(t)+'" y2="'+botY+'" stroke="#ece6d9" stroke-width="1"/>';
+    out+='<text x="'+x(t)+'" y="'+(axisY+14)+'" text-anchor="middle" font-size="10" fill="#7d786c">'+(t<0?num(t):t)+'%</text>';
+  }
+  out+='<line x1="'+x(0)+'" y1="'+topY+'" x2="'+x(0)+'" y2="'+botY+'" stroke="#cfc7b5" stroke-width="1"/>';
+
+  out+='<text x="6" y="'+group1Y+'" font-size="10.5" letter-spacing="0.06em" fill="#0f5e56" font-weight="700">ТЕКУЩИЙ ПРОГНОЗ · 23.10.2026</text>';
+  out+='<text x="6" y="'+group2Y+'" font-size="10.5" letter-spacing="0.06em" fill="#7d786c" font-weight="700">ОНДКП НА 2026 ГОД · 27.10.2025</text>';
+
+  out+='<rect x="4" y="'+(row1Y-16)+'" width="'+(W-8)+'" height="32" rx="3" fill="rgba(15,94,86,.05)"/>';
+
+  const yFor = i => i===0 ? row1Y : scenY[i-1];
+  let ri=0;
+  rows.forEach(r=>{
+    if(r.kind==="group"||r.kind==="gap") return;
+    const cy=yFor(ri); ri++;
+    const lx=x(r.lo), hx=x(r.hi);
+    out+='<line x1="'+padL+'" y1="'+cy+'" x2="'+(W-padR)+'" y2="'+cy+'" stroke="'+(r.current?"#d6cfbf":"#f0ebe0")+'" stroke-width="1"/>';
+    const tipName=(r.current?"Текущий прогноз":"ОНДКП")+" · "+r.label+": "+rangeTxt(r.lo,r.hi);
+    out+='<rect x="'+Math.min(lx,hx)+'" y="'+(cy-8)+'" width="'+Math.max(3,Math.abs(hx-lx))+'" height="16" rx="3" fill="'+r.color+'" opacity="'+(r.current?1:0.82)+'" data-tip="'+tipName+'" style="cursor:pointer"/>';
+    out+='<text x="'+(padL-12)+'" y="'+(cy+4)+'" text-anchor="end" font-size="'+(r.current?13:12.5)+'" font-weight="'+(r.current?700:500)+'" fill="'+(r.current?"#0f5e56":"#33424f")+'">'+r.label+'</text>';
+    const lbl=rangeTxt(r.lo,r.hi);
+    const estW=lbl.length*7+12;
+    const barL=Math.min(lx,hx), barR=Math.max(lx,hx);
+    const hitsFact = fx > barR-2 && fx < barR+estW+10;
+    const overflow = barR+8+estW > W-6;
+    const placeLeft = (hitsFact || overflow) && (barL-8-estW > padL-2);
+    if(placeLeft){
+      out+='<text x="'+(barL-8)+'" y="'+(cy+4)+'" text-anchor="end" font-size="11.5" font-weight="700" fill="'+r.color+'" style="paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">'+lbl+'</text>';
+    }else{
+      out+='<text x="'+(barR+8)+'" y="'+(cy+4)+'" font-size="11.5" font-weight="700" fill="'+r.color+'" style="paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">'+lbl+'</text>';
+    }
+  });
+
+  out+='<line x1="'+fx+'" y1="'+topY+'" x2="'+fx+'" y2="'+botY+'" stroke="#17252f" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  out+='<circle cx="'+fx+'" cy="'+row1Y+'" r="12" fill="transparent" data-tip="Факт г/г: '+fmt(s.yy,1)+'%" style="cursor:pointer"/>';
+  out+='<circle cx="'+fx+'" cy="'+row1Y+'" r="6" fill="#b5642e" stroke="#fff" stroke-width="1.6" pointer-events="none"/>';
+  out+='<text x="'+fx+'" y="'+(row1Y-22)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17252f" style="paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">факт г/г '+fmt(s.yy,1)+'%</text>';
+
+  out+='</svg>';
+  return out;
+}
+
+function render(key){
+  const s=SEG[key];
+  document.getElementById("chart").innerHTML=buildChart(key);
+  document.getElementById("volume").innerHTML=volumeSVG(key);
+  const st=statusOf(s.yy,s.upd);
+  document.getElementById("summary").innerHTML =
+    '<span>Факт г/г: <b style="color:#b5642e">'+fmt(s.yy,1)+'%</b></span>'+
+    '<span>Прогноз 2026 (г/г): <b>'+rangeTxt(s.upd[0],s.upd[1])+'</b></span>'+
+    '<span class="status '+st.cls+'">'+st.txt+'</span>'+
+    '<span class="muted">С начала года: '+fmt(s.ytd,1)+'% — справочно</span>';
+}
+
+function volumeSVG(key){
+  const s=SEG[key];
+  const vals=s.vol;
+  const ML=["01.01","01.02","01.03","01.04","01.05","01.06","01.07","01.08","01.09","01.10","01.11","01.12","01.01"];
+  const lo=s.base*(1+s.upd[0]/100), hi=s.base*(1+s.upd[1]/100);
+  const all=vals.concat([lo,hi]);
+  let mn=Math.min.apply(null,all), mx=Math.max.apply(null,all);
+  const pad=(mx-mn)*0.07; mn-=pad; mx+=pad;
+  const W=780,H=260,padL=64,padR=130,padT=18,padB=40;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const n=13;
+  const x=i=>padL+i*(plotW/(n-1));
+  const y=v=>padT+(mx-v)/(mx-mn)*plotH;
+
+  function niceTicks(a,b,cnt){
+    const span=b-a, raw=span/cnt;
+    const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+    const norm=raw/mag;
+    let step = norm<=1?1 : norm<=2?2 : norm<=2.5?2.5 : norm<=5?5 : 10;
+    step*=mag;
+    const out=[]; let v=Math.ceil(a/step)*step;
+    for(;v<=b+1e-9;v+=step) out.push(Number(v.toFixed(2)));
+    return out;
+  }
+
+  let g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Объём: '+s.name+'">';
+  niceTicks(mn,mx,5).forEach(t=>{
+    g+='<line x1="'+padL+'" y1="'+y(t)+'" x2="'+(W-padR)+'" y2="'+y(t)+'" stroke="#ece6d9" stroke-width="1"/>';
+    g+='<text x="'+(padL-8)+'" y="'+(y(t)+3.5)+'" text-anchor="end" font-size="10" fill="#7d786c">'+fmt(t,1)+'</text>';
+  });
+  g+='<text x="6" y="12" font-size="10" fill="#7d786c">трлн ₽</text>';
+
+  g+='<rect x="'+(x(12)-10)+'" y="'+y(hi)+'" width="20" height="'+(y(lo)-y(hi))+'" rx="3" fill="#0f5e56" opacity="0.18" data-tip="Коридор на конец года: '+fmt(lo,1)+'–'+fmt(hi,1)+' трлн ₽ ('+rangeTxt(s.upd[0],s.upd[1])+')" style="cursor:pointer"/>';
+  const midY=y((lo+hi)/2);
+  const cur=vals[vals.length-1];
+  const sgn=v=>(v>=0?"+":"−")+fmt(Math.abs(v),1);
+  g+='<text x="'+(x(12)+14)+'" y="'+(y(hi)-4)+'" font-size="10" font-weight="700" fill="#0f5e56">'+fmt(hi,1)+' <tspan font-weight="400">(Δ '+sgn(hi-cur)+')</tspan></text>';
+  g+='<text x="'+(x(12)+14)+'" y="'+(y(lo)+14)+'" font-size="10" font-weight="700" fill="#0f5e56">'+fmt(lo,1)+' <tspan font-weight="400">(Δ '+sgn(lo-cur)+')</tspan></text>';
+  g+='<text x="'+(x(12)+14)+'" y="'+(midY+4)+'" font-size="9.5" fill="#0f5e56">прогноз '+rangeTxt(s.upd[0],s.upd[1])+'</text>';
+
+  let d='';
+  vals.forEach((v,i)=>{ d+=(i?' L':'M')+x(i)+' '+y(v); });
+  g+='<path d="'+d+'" fill="none" stroke="#123a5a" stroke-width="2.4"/>';
+  vals.forEach((v,i)=>{
+    const prev=i>0?vals[i-1]:null;
+    const mm=prev?(v/prev-1)*100:null;
+    const mmTxt=mm===null?"":"<br>м/м "+(mm>=0?"+":"−")+fmt(Math.abs(mm),1)+"%";
+    const tip="<b>"+ML[i]+"</b><br>"+fmt(v,1)+" трлн ₽"+mmTxt;
+    g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="11" fill="transparent" data-tip="'+tip+'" style="cursor:pointer"/>';
+    g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.2" fill="#123a5a" pointer-events="none"/>';
+  });
+
+  const lv=vals[vals.length-1];
+  g+='<text x="'+(x(10)-8)+'" y="'+(y(lv)-8)+'" text-anchor="end" font-size="11" font-weight="700" fill="#123a5a">'+fmt(lv,1)+'</text>';
+
+  ML.forEach((m,i)=>{
+    const col = i===12 ? "#0f5e56" : (i===11 ? "#b9b3a7" : "#7d786c");
+    g+='<text x="'+x(i)+'" y="'+(H-13)+'" text-anchor="middle" font-size="9.5" fill="'+col+'">'+m+'</text>';
+  });
+
+  g+='</svg>';
+  return g;
+}
+
+function setSeg(key){
+  document.querySelectorAll("#seg button, #seg2 button").forEach(b=>{
+    b.setAttribute("aria-pressed", b.dataset.s===key ? "true" : "false");
+  });
+  render(key);
+}
+
+document.querySelectorAll("#seg button, #seg2 button").forEach(b=>{
+  b.addEventListener("click",()=>setSeg(b.dataset.s));
+});
+
+setSeg("total");
+
+const tip=document.getElementById("tip");
+document.addEventListener("mouseover",e=>{
+  const t=e.target.closest("[data-tip]");
+  if(t){ tip.innerHTML=t.getAttribute("data-tip"); tip.style.opacity="1"; }
+});
+document.addEventListener("mousemove",e=>{
+  if(tip.style.opacity==="1"){
+    const x=Math.min(e.clientX+14, window.innerWidth-270);
+    const y=Math.min(e.clientY+16, window.innerHeight-80);
+    tip.style.left=x+"px"; tip.style.top=y+"px";
+  }
+});
+document.addEventListener("mouseout",e=>{
+  if(e.target.closest("[data-tip]")) tip.style.opacity="0";
+});
+const DETAIL=[
+{d:"01.01.26",fin:[13920.1,4960.7,6496.3],non:[82493.2,3662.8,5384.3],hh:40009.5,tot:156927.0},
+{d:"01.02.26",fin:[13363.5,4897.1,6131.7],non:[82084.4,3661.4,5369.1],hh:40266.7,tot:155773.9},
+{d:"01.03.26",fin:[13593.7,4896.8,6108.4],non:[82586.2,3794.7,5416.3],hh:40257.4,tot:156653.6},
+{d:"01.04.26",fin:[13876.8,4929.6,5767.4],non:[83336.4,3562.4,5479.6],hh:40377.2,tot:157329.4},
+{d:"01.05.26",fin:[13977.8,4867.2,5963.5],non:[84385.6,3659.1,5582.9],hh:40482.0,tot:158918.2},
+{d:"01.06.26",fin:[13965.0,4892.6,6261.1],non:[85101.4,3712.5,5704.3],hh:40748.4,tot:160385.3},
+{d:"01.07.26",fin:[14071.5,4956.7,6040.9],non:[86234.3,3781.4,5720.8],hh:41101.6,tot:161907.1},
+{d:"01.08.26",fin:[14206.6,4932.3,5931.3],non:[88897.1,3933.7,5797.0],hh:41319.0,tot:165017.1},
+{d:"01.09.26",fin:[14556.6,4999.2,6198.6],non:[90685.8,3964.5,5767.3],hh:41520.6,tot:167692.5},
+{d:"01.10.26",fin:[14466.4,5200.1,6380.0],non:[91237.5,3901.6,5779.6],hh:41538.7,tot:168504.0},
+{d:"01.11.26",fin:[15031.3,5212.3,6425.7],non:[92556.9,4007.8,5849.2],hh:41676.8,tot:170760.1}
+];
+const COMP=[
+ {k:"fin0",g:"fin",i:0,gn:"Фин.",name:"Кредиты",color:"#4f7fae"},
+ {k:"fin1",g:"fin",i:1,gn:"Фин.",name:"Долговые ЦБ",color:"#7fa6cc"},
+ {k:"fin2",g:"fin",i:2,gn:"Фин.",name:"Прочие",color:"#b0c8de"},
+ {k:"non0",g:"non",i:0,gn:"Нефин.",name:"Кредиты",color:"#123a5a"},
+ {k:"non1",g:"non",i:1,gn:"Нефин.",name:"Долговые ЦБ",color:"#2f5d80"},
+ {k:"non2",g:"non",i:2,gn:"Нефин.",name:"Прочие",color:"#5b86a6"},
+ {k:"hh0",g:"hh",i:0,gn:"Домхоз.",name:"Кредиты",color:"#b5642e"},
+ {k:"hh1",g:"hh",i:1,gn:"Домхоз.",name:"Долговые ЦБ",color:"#d08a5f"},
+ {k:"hh2",g:"hh",i:2,gn:"Домхоз.",name:"Прочие",color:"#e0b08f"}
+];
+const GROUPS=[{g:"fin",t:"Другие финансовые организации"},{g:"non",t:"Нефинансовые организации"},{g:"hh",t:"Домашние хозяйства"}];
+let selected=new Set(COMP.map(c=>c.k));
+let pick=[];
+
+function cval(d,c){ return c.g==="hh" ? (c.i===0?d.hh:0) : d[c.g][c.i]; }
+
+function renderChecks(){
+  document.getElementById("compChecks").innerHTML=GROUPS.map(gr=>{
+    const items=COMP.filter(c=>c.g===gr.g);
+    return '<div class="chk-group">'+
+      '<label class="chk-sector"><input type="checkbox" data-sector="'+gr.g+'" checked><span class="chk-title">'+gr.t+'</span></label>'+
+      items.map(c=>'<label><input type="checkbox" data-k="'+c.k+'"'+(selected.has(c.k)?" checked":"")+'><i style="background:'+c.color+'"></i>'+c.name+'</label>').join("")+
+      '</div>';
+  }).join("");
+  syncSectorChecks();
+}
+function syncSectorChecks(){
+  GROUPS.forEach(gr=>{
+    const items=COMP.filter(c=>c.g===gr.g);
+    const n=items.filter(c=>selected.has(c.k)).length;
+    const cb=document.querySelector('#compChecks input[data-sector="'+gr.g+'"]');
+    if(!cb) return;
+    cb.checked = n===items.length;
+    cb.indeterminate = n>0 && n<items.length;
+  });
+}
+
+function renderStack(){
+  const sel=COMP.filter(c=>selected.has(c.k));
+  const box=document.getElementById("stack");
+  if(sel.length===0){ box.innerHTML='<div class="muted" style="padding:30px 0">Выберите хотя бы один компонент.</div>'; return; }
+  const W=760,H=340,padL=52,padR=20,padT=28,padB=42;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const sums=DETAIL.map(d=>sel.reduce((s,c)=>s+cval(d,c),0)/1000);
+  const rawMax=Math.max.apply(null,sums);
+  const stepV = rawMax>150?50 : rawMax>100?25 : rawMax>50?10 : rawMax>20?5 : 2;
+  const max=Math.max(stepV,Math.ceil(rawMax/stepV)*stepV);
+  const y=v=>padT+(max-v)/max*plotH;
+  const n=DETAIL.length, step=plotW/n, bw=Math.min(46,step*0.6);
+  const xc=i=>padL+step*(i+0.5);
+  let g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Структура кредита экономике по датам, трлн рублей">';
+  for(let t=0;t<=max;t+=stepV){
+    g+='<line x1="'+padL+'" y1="'+y(t)+'" x2="'+(W-padR)+'" y2="'+y(t)+'" stroke="#ece6d9" stroke-width="1"/>';
+    g+='<text x="'+(padL-8)+'" y="'+(y(t)+3.5)+'" text-anchor="end" font-size="11" fill="#7d786c">'+fmt(t,0)+'</text>';
+  }
+  g+='<text x="6" y="14" font-size="10" fill="#7d786c">трлн ₽</text>';
+  DETAIL.forEach((d,i)=>{
+    g+='<rect x="'+(xc(i)-step/2)+'" y="'+padT+'" width="'+step+'" height="'+plotH+'" fill="transparent" data-i="'+i+'" style="cursor:pointer" data-tip="<b>'+d.d+'</b><br>Итого по выбранным: '+fmt(sums[i],1)+' трлн ₽<br>Кликните для выбора"/>';
+    let base=0;
+    sel.forEach(c=>{
+      const vv=cval(d,c)/1000;
+      if(vv<=0) return;
+      const yTop=y(base+vv), h=y(base)-yTop;
+      g+='<rect x="'+(xc(i)-bw/2)+'" y="'+yTop+'" width="'+bw+'" height="'+h+'" fill="'+c.color+'" pointer-events="none"/>';
+      base+=vv;
+    });
+    if(pick.includes(i)){
+      g+='<rect x="'+(xc(i)-bw/2-2)+'" y="'+(y(base)-2)+'" width="'+(bw+4)+'" height="'+(y(0)-y(base)+4)+'" fill="none" stroke="#b5642e" stroke-width="2" pointer-events="none"/>';
+    }
+    g+='<text x="'+xc(i)+'" y="'+(y(base)-6)+'" text-anchor="middle" font-size="9.5" fill="#7d786c" pointer-events="none">'+fmt(sums[i],1)+'</text>';
+    g+='<text x="'+xc(i)+'" y="'+(H-16)+'" text-anchor="middle" font-size="10.5" fill="#7d786c" pointer-events="none">'+d.d.slice(0,5)+'</text>';
+  });
+  g+='</svg>';
+  box.innerHTML=g;
+}
+
+function renderDelta(){
+  const box=document.getElementById("delta");
+  if(pick.length===0){ box.innerHTML='<div class="dhead">Дельта между датами</div><div class="muted">Кликните по столбцу, затем по второму.</div>'; return; }
+  if(pick.length===1){ box.innerHTML='<div class="dhead">Дельта между датами</div><div class="muted"><b>'+DETAIL[pick[0]].d+'</b> выбран — кликните второй столбец.</div>'; return; }
+  const a=Math.min.apply(null,pick), b=Math.max.apply(null,pick);
+  const A=DETAIL[a], B=DETAIL[b];
+  const sel=COMP.filter(c=>selected.has(c.k));
+  const sA=sel.reduce((s,c)=>s+cval(A,c),0);
+  const sB=sel.reduce((s,c)=>s+cval(B,c),0);
+  const dM=sB-sA, pct=sA?dM/sA*100:0, dd=dM/1000;
+  const sg=v=>(v>=0?"+":"−")+fmt(Math.abs(v),1);
+  const rows=sel.map(c=>({c,d:cval(B,c)-cval(A,c)})).filter(x=>Math.abs(x.d)>0.05).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const tbl=rows.length
+    ? '<table class="delta-table"><thead><tr><th>Компонент</th><th>Δ, трлн ₽</th></tr></thead><tbody>'+
+      rows.map(x=>'<tr class="'+(x.d<0?"neg":"")+'"><td><i style="background:'+x.c.color+'"></i>'+x.c.gn+' '+x.c.name+'</td><td>'+sg(x.d/1000)+'</td></tr>').join("")+
+      '</tbody></table>'
+    : '<div class="muted" style="margin-top:8px">Нет изменений по выбранным компонентам.</div>';
+  box.innerHTML='<div class="dhead">'+A.d+' → '+B.d+'</div>'+
+    '<div class="dleft"><div class="dtotal">'+sg(dd)+'</div><div class="dsub">трлн ₽ · '+sg(pct)+'%</div>'+
+    '<button id="resetPick" class="reset">Сбросить</button></div>'+
+    '<div class="dright">'+tbl+'</div>';
+  const rb=document.getElementById("resetPick");
+  if(rb) rb.onclick=()=>{pick=[];renderStack();renderDelta();};
+}
+
+document.getElementById("compChecks").addEventListener("change",e=>{
+  const t=e.target;
+  if(!t.matches("input[type=checkbox]")) return;
+  if(t.dataset.sector){
+    const g=t.dataset.sector;
+    COMP.filter(c=>c.g===g).forEach(c=>{ if(t.checked) selected.add(c.k); else selected.delete(c.k); });
+    document.querySelectorAll('#compChecks input[data-k]').forEach(cb=>{
+      const c=COMP.find(x=>x.k===cb.dataset.k);
+      if(c.g===g) cb.checked=t.checked;
+    });
+  } else if(t.dataset.k){
+    if(t.checked) selected.add(t.dataset.k); else selected.delete(t.dataset.k);
+  }
+  syncSectorChecks(); renderStack(); renderDelta();
+});
+document.getElementById("stack").addEventListener("click",e=>{
+  const t=e.target.closest("[data-i]");
+  if(!t) return;
+  const i=+t.getAttribute("data-i");
+  if(pick.length===0) pick=[i];
+  else if(pick.length===1){ if(pick[0]===i) pick=[]; else pick=[pick[0],i]; }
+  else pick=[i];
+  renderStack(); renderDelta();
+});
+
+renderChecks(); renderStack(); renderDelta();
+
+const PDATES=["2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
+const PREAL=[179, 586, 472, 404, 82, 321, 998, 251, 454, 494, 323, -365, 1212, 2294, 146, -363, 648, 915, 1151, 1100, 798, 575, 923, 165, 522, 748, 1444, 995, 495, 1006, 1292, 1081, 1094, 1281, 909, 662, 2883, 691, -1284, -1170, -1250, 1925, 1627, 447, 2533, 921, 2709, -67, 2081, 1195, 2180, 2115, 2022, 3446, 3124, 2428, 1831, 2273, 1793, 405, 1473, 2501, 2222, 2554, 792, 2262, 2745, 2192, 2668, 2223, -379, -907, -706, 577, 1320, 604, 849, 1997, 2483, 1263, 2587, 1914, -614, -1153, 880, 676, 1589, 1467, 1522, 3110, 2675, 811, 2256];
+const PPROXY=[322.8, -87.1, 348.0, 464.9, -61.3, 236.3, 1188.8, -21.9, 694.2, 557.7, 107.1, 66.4, 1088.6, 3353.9, -183.6, -310.0, 262.3, 1621.0, 1048.8, 1577.3, 872.8, -261.4, 429.7, 2133.2, 270.6, 1021.9, 1506.2, 818.0, 425.5, 1296.2, 1112.6, 1106.6, 863.7, 1464.7, 883.3, 1058.3, 2864.3, 44.1, -2549.9, -1638.2, -2079.6, 2649.5, 1640.6, 1156.7, 2567.9, 1063.8, 3457.2, -120.5, 2079.2, 1471.3, 2357.2, 1238.6, 2252.0, 3075.7, 3017.5, 2416.6, 1854.8, 1790.8, 1837.0, 265.9, 1541.8, 1824.6, 2086.6, 2089.4, 1009.3, 2648.7, 3010.7, 2051.5, 3322.2, 2103.6, -1960.3, -1300.3, -950.7, -26.5, 1116.5, 513.8, 413.2, 2095.9, 2138.1, 1117.2, 2498.3, 1869.9, 135.4, -894.9, 922.1, 1141.7, 1032.1, 1343.4, 1825.6, 3238.4, 2598.7, -133.7, 2263.0];
+const PNOTES={
+"2021-02":"корп. кредиты: разовый учёт в структуре (+1,5 трлн)",
+"2025-01":"облигации: −0,9 трлн расхождения",
+"2022-05":"корп. кредиты: −1,4 трлн",
+"2020-04":"облигации: +0,6 трлн",
+"2026-10":"корп. кредиты: −0,9 трлн"
+};
+function proxyCharts(){
+  const n=PDATES.length, W=760, padL=56, padR=16, plotW=W-padL-padR;
+  const x=i=>padL+i*(plotW/(n-1));
+  const years=[]; PDATES.forEach((d,i)=>{ if(d.endsWith("-01")||i===0) years.push(i); });
+
+  const HA=280,padTA=16,padBA=30;
+  const yA=v=>padTA+(3800-v)/(3800+3200)*(HA-padTA-padBA);
+  let a='<svg class="chart" viewBox="0 0 '+W+' '+HA+'" role="img" aria-label="Месячные изменения: реальность и прокси">';
+  [-3000,-2000,-1000,0,1000,2000,3000].forEach(t=>{
+    a+='<line x1="'+padL+'" y1="'+yA(t)+'" x2="'+(W-padR)+'" y2="'+yA(t)+'" stroke="'+(t===0?"#cfc7b5":"#ece6d9")+'" stroke-width="1"/>';
+    a+='<text x="'+(padL-8)+'" y="'+(yA(t)+3.5)+'" text-anchor="end" font-size="9" fill="#7d786c">'+fmt(t,0)+'</text>';
+  });
+  let dR='',dP='';
+  PREAL.forEach((v,i)=>{ dR+=(i?' L':'M')+x(i)+' '+yA(v); });
+  PPROXY.forEach((v,i)=>{ dP+=(i?' L':'M')+x(i)+' '+yA(v); });
+  a+='<path d="'+dR+'" fill="none" stroke="#123a5a" stroke-width="1.6" opacity="0.9"/>';
+  a+='<path d="'+dP+'" fill="none" stroke="#b5642e" stroke-width="1.6" opacity="0.9"/>';
+  years.forEach(i=>{ a+='<text x="'+x(i)+'" y="'+(HA-10)+'" text-anchor="middle" font-size="9" fill="#7d786c">'+PDATES[i].slice(0,4)+'</text>'; });
+  a+='</svg>';
+
+  const HB=220,padTB=14,padBB=26;
+  const yB=v=>padTB+(2200-v)/(4400)*(HB-padTB-padBB);
+  let b='<svg class="chart" viewBox="0 0 '+W+' '+HB+'" role="img" aria-label="Ошибка прокси">';
+  [-2000,-1000,0,1000,2000].forEach(t=>{
+    b+='<line x1="'+padL+'" y1="'+yB(t)+'" x2="'+(W-padR)+'" y2="'+yB(t)+'" stroke="#ece6d9"/>';
+    b+='<text x="'+(padL-8)+'" y="'+(yB(t)+3.5)+'" text-anchor="end" font-size="9" fill="#7d786c">'+fmt(t,0)+'</text>';
+  });
+  b+='<line x1="'+padL+'" y1="'+yB(1000)+'" x2="'+(W-padR)+'" y2="'+yB(1000)+'" stroke="#7d786c" stroke-dasharray="3 3" opacity="0.5"/>';
+  b+='<line x1="'+padL+'" y1="'+yB(-1000)+'" x2="'+(W-padR)+'" y2="'+yB(-1000)+'" stroke="#7d786c" stroke-dasharray="3 3" opacity="0.5"/>';
+  const err=PREAL.map((v,i)=>PPROXY[i]-v);
+  const bw=Math.max(2,plotW/n*0.7);
+  err.forEach((e,i)=>{
+    const y0=yB(0), y1=yB(e);
+    b+='<rect x="'+(x(i)-bw/2)+'" y="'+Math.min(y0,y1)+'" width="'+bw+'" height="'+Math.max(1,Math.abs(y1-y0))+'" fill="'+(e>=0?"#123a5a":"#b5642e")+'" opacity="0.85"/>';
+  });
+  const top=[...err.map((e,i)=>({e,i}))].sort((u,v)=>Math.abs(v.e)-Math.abs(u.e)).slice(0,3);
+  top.forEach(o=>{
+    const yy=yB(o.e)+(o.e>=0?-6:12);
+    b+='<text x="'+x(o.i)+'" y="'+yy+'" text-anchor="middle" font-size="9" font-weight="700" fill="#17252f">'+(o.e>=0?"+":"−")+fmt(Math.abs(o.e),0)+'</text>';
+    b+='<text x="'+x(o.i)+'" y="'+(o.e>=0?yy-10:yy+10)+'" text-anchor="middle" font-size="8.5" fill="#7d786c">'+PDATES[o.i]+'</text>';
+  });
+  years.forEach(i=>{ b+='<text x="'+x(i)+'" y="'+(HB-8)+'" text-anchor="middle" font-size="9" fill="#7d786c">'+PDATES[i].slice(0,4)+'</text>'; });
+  b+='</svg>';
+
+  document.getElementById("proxyChart").innerHTML=a;
+  document.getElementById("proxyErr").innerHTML=b;
+
+  const top5=[...err.map((e,i)=>({e,i}))].sort((u,v)=>Math.abs(v.e)-Math.abs(u.e)).slice(0,5);
+  document.getElementById("proxyTop").innerHTML=top5.map(o=>{
+    const dt=PDATES[o.i];
+    const sg=v=>(v>=0?"+":"−")+fmt(Math.abs(v),0);
+    return '<tr><td>'+dt+'</td><td style="text-align:right">'+sg(PREAL[o.i])+'</td>'+
+      '<td style="text-align:right">'+sg(PPROXY[o.i])+'</td>'+
+      '<td style="text-align:right;font-weight:700;color:'+(o.e>=0?"#123a5a":"#b5642e")+'">'+sg(o.e)+'</td>'+
+      '<td class="comment">'+(PNOTES[dt]||"")+'</td></tr>';
+  }).join("");
+}
+proxyCharts();
+
+</script>
+</body>
+</html>
