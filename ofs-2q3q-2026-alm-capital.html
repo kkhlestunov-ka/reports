@@ -13,19 +13,19 @@
   @font-face{font-family:"SB Sans Display";src:local("SB Sans Display Semibold"),local("SBSansDisplay-Semibold");font-weight:600;font-display:swap}
 
   :root{
-    --ink:#e9f0eb;
-    --muted:#93a69e;
-    --paper:#0e1513;
-    --card:#131c19;
-    --line:#28352f;
-    --line-soft:#1e2a25;
-    --accent:#8fc7b4;
-    --accent-2:#6fa893;
-    --accent-3:#2f4a42;
-    --accent-soft:#15231f;
-    --warn:#c08a45;
-    --warn-soft:#2a2118;
-    --dark:#0a110f;
+    --ink:#101014;
+    --muted:#74747c;
+    --paper:#ffffff;
+    --card:#f6f6f8;
+    --line:#e6e6ea;
+    --line-soft:#f0f0f3;
+    --accent:#2447ff;
+    --accent-2:#1b38cc;
+    --accent-3:#c9d3ff;
+    --accent-soft:#f3f5ff;
+    --warn:#ff5a3c;
+    --warn-soft:#fff1ed;
+    --dark:#101014;
     --sans:"SB Sans Text","SB Sans","Avenir Next","Helvetica Neue",Arial,sans-serif;
     --display:"SB Sans Display","SB Sans Text","SB Sans","Avenir Next","Helvetica Neue",Arial,sans-serif;
     --mono:"SFMono-Regular",Menlo,Consolas,monospace;
@@ -48,55 +48,55 @@
 
   .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:50}
   .progress span{display:block;height:100%;width:12.5%;background:var(--accent);transition:width .16s linear}
-  body.on-cover .progress span{background:#8fc7b4}
+  body.on-cover .progress span{background:#2447ff}
 
   .brand{position:fixed;top:20px;left:0;right:0;z-index:40;pointer-events:none}
   .brand .inner{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
   .brand small{font-family:var(--sans);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:500}
   .brand .short{display:none}
   .counter{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
-  body.on-cover .brand small,body.on-cover .counter{color:#9dc4b6}
+  body.on-cover .brand small,body.on-cover .counter{color:#2447ff}
 
   .dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:11px}
-  .dots button{width:8px;height:8px;padding:0;border-radius:50%;border:1px solid #40544c;background:transparent;cursor:pointer;transition:transform .15s ease,background .15s ease}
+  .dots button{width:8px;height:8px;padding:0;border-radius:50%;border:1px solid #c4c4cb;background:transparent;cursor:pointer;transition:transform .15s ease,background .15s ease}
   .dots button[aria-current="true"]{background:var(--accent);border-color:var(--accent);transform:scale(1.4)}
-  body.on-cover .dots button{border-color:#3f5a51}
-  body.on-cover .dots button[aria-current="true"]{background:#8fc7b4;border-color:#8fc7b4}
+  body.on-cover .dots button{border-color:#c4c4cb}
+  body.on-cover .dots button[aria-current="true"]{background:#2447ff;border-color:#2447ff}
 
   .pager{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;gap:8px}
   .pager button{width:38px;height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;cursor:pointer;font-size:15px;display:grid;place-items:center;transition:border-color .15s,color .15s}
   .pager button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
   .pager button:disabled{opacity:.3;cursor:default}
-  body.on-cover .pager button{background:transparent;border-color:#33504a;color:#dcebe5}
+  body.on-cover .pager button{background:#fff;border-color:#c4c4cb;color:#101014}
 
   /* cover */
-  .cover{background:var(--dark);color:#f4f2ec;align-items:stretch;padding:0;overflow:hidden}
+  .cover{background:#ffffff;color:#101014;align-items:stretch;padding:0;overflow:hidden}
   .matrix{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .cover-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:
-    linear-gradient(90deg,rgba(10,17,15,.94) 0%,rgba(10,17,15,.78) 42%,rgba(10,17,15,.42) 100%),
-    linear-gradient(180deg,rgba(10,17,15,.35) 0%,rgba(10,17,15,0) 28%,rgba(10,17,15,.82) 100%)}
+    linear-gradient(90deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.72) 42%,rgba(255,255,255,.35) 100%),
+    linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,.85) 100%)}
   .cover .inner{position:relative;z-index:1}
   .cover .inner{display:flex;flex-direction:column;justify-content:center;padding-top:96px;padding-bottom:64px;max-width:1180px}
   .cover-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:70px;align-items:end}
-  .cover-toc{list-style:none;margin:0 0 4px;padding:0;font-size:13px;color:#b9cec5}
-  .cover-toc li{border-top:1px solid #223029}
+  .cover-toc{list-style:none;margin:0 0 4px;padding:0;font-size:13px;color:#3a3a42}
+  .cover-toc li{border-top:1px solid #e6e6ea}
   .cover-toc button{display:flex;gap:12px;width:100%;padding:8px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
-  .cover-toc button:hover b{color:#fff}
+  .cover-toc button:hover b{color:var(--accent)}
   .cover-toc button:hover span{color:var(--accent)}
   .cover-toc button:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
-  .cover-toc li:last-child{border-bottom:1px solid #223029}
-  .cover-toc span{font-family:var(--mono);font-size:10.5px;color:#7e9a91;padding-top:2px}
+  .cover-toc li:last-child{border-bottom:1px solid #e6e6ea}
+  .cover-toc span{font-family:var(--mono);font-size:10.5px;color:#74747c;padding-top:2px}
   .cover-toc b{font-weight:450}
-  .cover .kicker{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8fc7b4;margin:0 0 26px;font-weight:500}
+  .cover .kicker{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#2447ff;margin:0 0 26px;font-weight:500}
   .cover h1{font-family:var(--display);font-weight:600;font-size:clamp(38px,5.2vw,72px);line-height:1.02;letter-spacing:-.025em;margin:0 0 14px;max-width:15ch}
-  .cover .issue{font-family:var(--display);font-size:clamp(17px,1.7vw,22px);color:#b9d6cb;margin:0 0 34px;font-weight:400}
-  .cover .lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;color:#d5e0da;max-width:46ch;margin:0}
-  .cover .lead b{color:#fff;font-weight:500}
-  .cover-kpis{display:grid;grid-template-columns:repeat(5,1fr);margin-top:54px;padding-top:34px;border-top:1px solid #2a3a36}
+  .cover .issue{font-family:var(--display);font-size:clamp(17px,1.7vw,22px);color:#74747c;margin:0 0 34px;font-weight:400}
+  .cover .lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;color:#3a3a42;max-width:46ch;margin:0}
+  .cover .lead b{color:#101014;font-weight:600}
+  .cover-kpis{display:grid;grid-template-columns:repeat(5,1fr);margin-top:54px;padding-top:34px;border-top:1px solid #e6e6ea}
   .cover-kpis div{padding-right:18px}
   .cover-kpis b{display:block;font-family:var(--display);font-size:clamp(24px,2.4vw,32px);line-height:1;font-weight:500;letter-spacing:-.01em}
-  .cover-kpis small{display:block;margin-top:8px;font-size:12px;line-height:1.3;color:#93a8a1}
-  .cover .hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:11.5px;letter-spacing:.08em;color:#7e938c;text-transform:uppercase}
+  .cover-kpis small{display:block;margin-top:8px;font-size:12px;line-height:1.3;color:#74747c}
+  .cover .hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:11.5px;letter-spacing:.08em;color:#74747c;text-transform:uppercase}
 
   /* section header */
   .s-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:30px}
@@ -147,13 +147,13 @@
   svg text{font-family:var(--sans);fill:var(--ink)}
   .lbl{font-size:12.5px;font-weight:450}
   .val{font-size:12px;font-weight:600}
-  .ax{font-size:11px;fill:#8fa39b}
-  .gridline{stroke:#22302b;stroke-width:1}
+  .ax{font-size:11px;fill:#74747c}
+  .gridline{stroke:#e4e4ea;stroke-width:1}
 
   /* css bars */
   .bars{display:grid;gap:18px;margin-top:10px}
   .bar-row{display:grid;grid-template-columns:112px 1fr 64px;align-items:center;gap:10px;font-size:13px}
-  .track{height:26px;background:#eae5db;position:relative;overflow:hidden}
+  .track{height:26px;background:#101014;position:relative;overflow:hidden}
   .fill{height:100%;background:var(--accent-2)}
   .fill.warn{background:var(--warn)}
   .bar-row .n{text-align:right;font-weight:600;font-size:12.5px}
@@ -171,7 +171,7 @@
   .card{background:var(--card);padding:22px 24px 20px}
   .slide:nth-child(even) .card{background:var(--paper)}
   .card h3{margin:0 0 8px;font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:-.01em}
-  .card p{margin:0;font-size:14.5px;line-height:1.45;color:#c6d3cd;max-width:40ch}
+  .card p{margin:0;font-size:14.5px;line-height:1.45;color:#5c5c66;max-width:40ch}
   .card .pref{margin-top:10px}
 
   /* timeline */
@@ -280,12 +280,12 @@
 
 
 
-  .cite{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;width:min(820px,calc(100vw - 160px));background:#121b18;border:1px solid #2b3a34;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--muted)}
+  .cite{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;width:min(820px,calc(100vw - 160px));background:#f6f6f8;border:1px solid #e6e6ea;box-shadow:0 18px 50px rgba(0,0,0,.5);padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--muted)}
   .cite[hidden]{display:none}
   .cite b{font-family:var(--mono);font-size:10.5px;color:var(--accent);letter-spacing:.06em;white-space:nowrap}
-  .cite a{color:var(--ink);text-decoration:none;border-bottom:1px solid #3a4d46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .cite a{color:var(--ink);text-decoration:none;border-bottom:1px solid #c4c4cb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .cite a:hover{color:var(--accent);border-color:var(--accent)}
-  .cite a.local{color:var(--muted);border-bottom-color:#2f403a}
+  .cite a.local{color:var(--muted);border-bottom-color:#d9d9df}
   .cite button{margin-left:auto;background:none;border:1px solid var(--line);color:var(--ink);width:24px;height:24px;border-radius:50%;cursor:pointer;line-height:1;padding:0;flex:0 0 auto}
 
   @media (max-width:620px){
@@ -325,7 +325,7 @@
     .cover{background:#fff;color:#000;border-bottom:2px solid #000}
     .cover h1,.cover .lead{color:#000}
     .cover .kicker,.cover .issue,.cover-kpis small{color:#333}
-    .takeaway{background:#f2f2f0}
+    .takeaway{background:#f6f6f8}
     .cover-kpis{border-top-color:#999}
     a{color:#000;text-decoration:none}
     .pref{border-color:#999;color:#333}
@@ -413,19 +413,19 @@
               <svg viewBox="0 0 620 300" role="img" aria-labelledby="c1t c1d">
             <title id="c1t">Чистый долг к EBITDA по отраслям и изменение к 2025 году</title>
             <desc id="c1d">Первое полугодие 2026: уголь 12,3 (минус 1,65 к 2025), прочие 2,74 (плюс 0,14), удобрения 2,51 (минус 0,04), энергетика 2,46 (плюс 0,30), транспорт 2,46 (минус 0,06), металлургия 2,15 (плюс 0,29), нефтегаз 1,55 (минус 0,21).</desc>
-            <line class="gridline" x1="155.0" y1="12" x2="155.0" y2="270"/><line class="gridline" x1="270.4" y1="12" x2="270.4" y2="270"/><line class="gridline" x1="385.8" y1="12" x2="385.8" y2="270"/><line x1="155" y1="270" x2="455" y2="270" stroke="#3c4d46"/>
-            <text class="lbl" x="145" y="34" text-anchor="end">Уголь</text><rect x="155" y="18" width="284.5" height="22" fill="#c08a45"/><text class="val" x="445.5" y="34">12,33</text><text x="480" y="34" font-size="11,5" fill="#8fc7b4">▼ 1,65</text><text class="lbl" x="145" y="70" text-anchor="end">Прочие</text><rect x="155" y="54" width="63.2" height="22" fill="#6fa893"/><text class="val" x="224.2" y="70">2,74</text><text x="480" y="70" font-size="11,5" fill="#c08a45">▲ 0,14</text><text class="lbl" x="145" y="106" text-anchor="end">Удобрения</text><rect x="155" y="90" width="57.9" height="22" fill="#6fa893"/><text class="val" x="218.9" y="106">2,51</text><text x="480" y="106" font-size="11,5" fill="#8fc7b4">▼ 0,04</text><text class="lbl" x="145" y="142" text-anchor="end">Энергетика</text><rect x="155" y="126" width="56.8" height="22" fill="#6fa893"/><text class="val" x="217.8" y="142">2,46</text><text x="480" y="142" font-size="11,5" fill="#c08a45">▲ 0,30</text><text class="lbl" x="145" y="178" text-anchor="end">Транспорт</text><rect x="155" y="162" width="56.8" height="22" fill="#6fa893"/><text class="val" x="217.8" y="178">2,46</text><text x="480" y="178" font-size="11,5" fill="#8fc7b4">▼ 0,06</text><text class="lbl" x="145" y="214" text-anchor="end">Металлургия</text><rect x="155" y="198" width="49.6" height="22" fill="#6fa893"/><text class="val" x="210.6" y="214">2,15</text><text x="480" y="214" font-size="11,5" fill="#c08a45">▲ 0,29</text><text class="lbl" x="145" y="250" text-anchor="end">Нефтегаз</text><rect x="155" y="234" width="35.8" height="22" fill="#6fa893"/><text class="val" x="196.8" y="250">1,55</text><text x="480" y="250" font-size="11,5" fill="#8fc7b4">▼ 0,21</text>
+            <line class="gridline" x1="155.0" y1="12" x2="155.0" y2="270"/><line class="gridline" x1="270.4" y1="12" x2="270.4" y2="270"/><line class="gridline" x1="385.8" y1="12" x2="385.8" y2="270"/><line x1="155" y1="270" x2="455" y2="270" stroke="#c4c4cb"/>
+            <text class="lbl" x="145" y="34" text-anchor="end">Уголь</text><rect x="155" y="18" width="284.5" height="22" fill="#ff5a3c"/><text class="val" x="445.5" y="34">12,33</text><text x="480" y="34" font-size="11,5" fill="#2447ff">▼ 1,65</text><text class="lbl" x="145" y="70" text-anchor="end">Прочие</text><rect x="155" y="54" width="63.2" height="22" fill="#1b38cc"/><text class="val" x="224.2" y="70">2,74</text><text x="480" y="70" font-size="11,5" fill="#ff5a3c">▲ 0,14</text><text class="lbl" x="145" y="106" text-anchor="end">Удобрения</text><rect x="155" y="90" width="57.9" height="22" fill="#1b38cc"/><text class="val" x="218.9" y="106">2,51</text><text x="480" y="106" font-size="11,5" fill="#2447ff">▼ 0,04</text><text class="lbl" x="145" y="142" text-anchor="end">Энергетика</text><rect x="155" y="126" width="56.8" height="22" fill="#1b38cc"/><text class="val" x="217.8" y="142">2,46</text><text x="480" y="142" font-size="11,5" fill="#ff5a3c">▲ 0,30</text><text class="lbl" x="145" y="178" text-anchor="end">Транспорт</text><rect x="155" y="162" width="56.8" height="22" fill="#1b38cc"/><text class="val" x="217.8" y="178">2,46</text><text x="480" y="178" font-size="11,5" fill="#2447ff">▼ 0,06</text><text class="lbl" x="145" y="214" text-anchor="end">Металлургия</text><rect x="155" y="198" width="49.6" height="22" fill="#1b38cc"/><text class="val" x="210.6" y="214">2,15</text><text x="480" y="214" font-size="11,5" fill="#ff5a3c">▲ 0,29</text><text class="lbl" x="145" y="250" text-anchor="end">Нефтегаз</text><rect x="155" y="234" width="35.8" height="22" fill="#1b38cc"/><text class="val" x="196.8" y="250">1,55</text><text x="480" y="250" font-size="11,5" fill="#2447ff">▼ 0,21</text>
             <text class="ax" x="155.0" y="290" text-anchor="middle">0</text><text class="ax" x="270.4" y="290" text-anchor="middle">5</text><text class="ax" x="385.8" y="290" text-anchor="middle">10</text><text class="ax" x="455" y="290" text-anchor="end">×</text>
           </svg>
               <p class="chart-note">Источник: файл данных, лист «рис. 12»; агрегированные показатели по отраслям.</p>
             </div>
             <div class="pg-page" aria-hidden="true">
               <p class="pg-cap">Долг выборки крупнейших компаний по уровню ICR, %</p>
-              <div class="pg-legend"><span><i style="background:#c08a45;height:10px;width:10px"></i>ICR ниже 1</span><span><i style="background:#6fa893;height:10px;width:10px"></i>от 1 до 3</span><span><i style="background:#3e6b5d;height:10px;width:10px"></i>выше 3</span></div>
+              <div class="pg-legend"><span><i style="background:#ff5a3c;height:10px;width:10px"></i>ICR ниже 1</span><span><i style="background:#1b38cc;height:10px;width:10px"></i>от 1 до 3</span><span><i style="background:#7a5cff;height:10px;width:10px"></i>выше 3</span></div>
               <svg viewBox="0 0 660 232" role="img" aria-labelledby="ic-t ic-d">
   <title id="ic-t">Распределение долга компаний по покрытию процентов</title>
   <desc id="ic-d">2025 год: ICR ниже 1 — 10,1 процента, от 1 до 3 — 60,9, выше 3 — 29. Первое полугодие 2026: 10,1, 62,4, 27,5. Прогноз 2026: 10,7, 56,9, 32,4.</desc>
-  <text class="lbl" x="138" y="52" text-anchor="end">2025</text><rect x="150.0" y="30" width="47.5" height="34" fill="#c08a45"/><text x="173.7" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#101917">10,1</text><rect x="197.5" y="30" width="286.2" height="34" fill="#6fa893"/><text x="340.6" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#101917">60,9</text><rect x="483.7" y="30" width="136.3" height="34" fill="#3e6b5d"/><text x="551.9" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#e9f0eb">29,0</text><text class="lbl" x="138" y="124" text-anchor="end">1П26</text><rect x="150.0" y="102" width="47.5" height="34" fill="#c08a45"/><text x="173.7" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#101917">10,1</text><rect x="197.5" y="102" width="293.3" height="34" fill="#6fa893"/><text x="344.1" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#101917">62,4</text><rect x="490.8" y="102" width="129.2" height="34" fill="#3e6b5d"/><text x="555.4" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#e9f0eb">27,5</text><text class="lbl" x="138" y="196" text-anchor="end">2026П</text><rect x="150.0" y="174" width="50.3" height="34" fill="#c08a45"/><text x="175.1" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#101917">10,7</text><rect x="200.3" y="174" width="267.4" height="34" fill="#6fa893"/><text x="334.0" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#101917">56,9</text><rect x="467.7" y="174" width="152.3" height="34" fill="#3e6b5d"/><text x="543.9" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#e9f0eb">32,4</text>
+  <text class="lbl" x="138" y="52" text-anchor="end">2025</text><rect x="150.0" y="30" width="47.5" height="34" fill="#ff5a3c"/><text x="173.7" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#f6f6f8">10,1</text><rect x="197.5" y="30" width="286.2" height="34" fill="#1b38cc"/><text x="340.6" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#f6f6f8">60,9</text><rect x="483.7" y="30" width="136.3" height="34" fill="#7a5cff"/><text x="551.9" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#101014">29,0</text><text class="lbl" x="138" y="124" text-anchor="end">1П26</text><rect x="150.0" y="102" width="47.5" height="34" fill="#ff5a3c"/><text x="173.7" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#f6f6f8">10,1</text><rect x="197.5" y="102" width="293.3" height="34" fill="#1b38cc"/><text x="344.1" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#f6f6f8">62,4</text><rect x="490.8" y="102" width="129.2" height="34" fill="#7a5cff"/><text x="555.4" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#101014">27,5</text><text class="lbl" x="138" y="196" text-anchor="end">2026П</text><rect x="150.0" y="174" width="50.3" height="34" fill="#ff5a3c"/><text x="175.1" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#f6f6f8">10,7</text><rect x="200.3" y="174" width="267.4" height="34" fill="#1b38cc"/><text x="334.0" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#f6f6f8">56,9</text><rect x="467.7" y="174" width="152.3" height="34" fill="#7a5cff"/><text x="543.9" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#101014">32,4</text>
 </svg>
               <p class="chart-note">Источник: файл данных, лист «Рис13». Доля долга с ICR ниже 1 не меняется: 10,1% в 2025 и 1П26, 10,7% — прогноз.</p>
             </div>
@@ -465,23 +465,23 @@
             <line class="gridline" x1="46" y1="55" x2="480" y2="55"/>
             <line class="gridline" x1="46" y1="116" x2="480" y2="116"/>
             <line class="gridline" x1="46" y1="177" x2="480" y2="177"/>
-            <line x1="46" y1="250" x2="480" y2="250" stroke="#3c4d46"/>
+            <line x1="46" y1="250" x2="480" y2="250" stroke="#c4c4cb"/>
 
             <text class="ax" x="38" y="59" text-anchor="end">15</text>
             <text class="ax" x="38" y="120" text-anchor="end">10</text>
             <text class="ax" x="38" y="181" text-anchor="end">5</text>
             <text class="ax" x="38" y="254" text-anchor="end">0</text>
 
-            <rect x="60" y="189" width="64" height="61" fill="#6fa893"/>
+            <rect x="60" y="189" width="64" height="61" fill="#1b38cc"/>
             <text class="val" x="92" y="181" text-anchor="middle">5,0</text>
 
-            <rect x="176" y="152" width="64" height="25" fill="#2f4a42" stroke="#8fc7b4"/>
+            <rect x="176" y="152" width="64" height="25" fill="#e6e6ea" stroke="#2447ff"/>
             <text class="val" x="208" y="144" text-anchor="middle">6–8</text>
 
-            <rect x="292" y="81" width="64" height="169" fill="#6fa893"/>
+            <rect x="292" y="81" width="64" height="169" fill="#1b38cc"/>
             <text class="val" x="324" y="73" text-anchor="middle">13,8</text>
 
-            <rect x="408" y="56" width="64" height="194" fill="#8fc7b4"/>
+            <rect x="408" y="56" width="64" height="194" fill="#2447ff"/>
             <text class="val" x="440" y="48" text-anchor="middle">15,9</text>
 
             <text class="ax" x="92" y="270" text-anchor="middle">Рыночная</text>
@@ -495,11 +495,11 @@
             </div>
             <div class="pg-page" aria-hidden="true">
               <p class="pg-cap">Накопленная переоценка облигаций по кварталам, трлн ₽</p>
-              <div class="pg-legend"><span><i style="background:#d09a5a"></i>по справедливой стоимости</span><span><i style="background:#8fc7b4"></i>до погашения</span></div>
+              <div class="pg-legend"><span><i style="background:#ff5a3c"></i>по справедливой стоимости</span><span><i style="background:#2447ff"></i>до погашения</span></div>
               <svg viewBox="0 0 660 320" role="img" aria-labelledby="rv-t rv-d">
             <title id="rv-t">Накопленная переоценка облигаций по кварталам, трлн рублей</title>
             <desc id="rv-d">Сумма двух портфелей: по справедливой стоимости и до погашения. Максимум — сентябрь 2024 года, минус 1,78 трлн рублей; к сентябрю 2026 года — минус 1,33 трлн.</desc>
-            <line class="gridline" x1="70" y1="40.0" x2="620" y2="40.0"/><text class="ax" x="62" y="44.0" text-anchor="end">0</text><line class="gridline" x1="70" y1="100.0" x2="620" y2="100.0"/><text class="ax" x="62" y="104.0" text-anchor="end">−0,5</text><line class="gridline" x1="70" y1="160.0" x2="620" y2="160.0"/><text class="ax" x="62" y="164.0" text-anchor="end">−1,0</text><line class="gridline" x1="70" y1="220.0" x2="620" y2="220.0"/><text class="ax" x="62" y="224.0" text-anchor="end">−1,5</text><line class="gridline" x1="70" y1="280.0" x2="620" y2="280.0"/><text class="ax" x="62" y="284.0" text-anchor="end">−2,0</text><rect x="77.3" y="40" width="22" height="3.7" fill="#d09a5a"/><rect x="77.3" y="43.7" width="22" height="21.6" fill="#8fc7b4"/><rect x="114.0" y="40" width="22" height="4.5" fill="#d09a5a"/><rect x="114.0" y="44.5" width="22" height="23.8" fill="#8fc7b4"/><rect x="150.7" y="40" width="22" height="35.5" fill="#d09a5a"/><rect x="150.7" y="75.5" width="22" height="51.0" fill="#8fc7b4"/><rect x="187.3" y="40" width="22" height="28.9" fill="#d09a5a"/><rect x="187.3" y="68.9" width="22" height="46.4" fill="#8fc7b4"/><rect x="224.0" y="40" width="22" height="54.3" fill="#d09a5a"/><rect x="224.0" y="94.3" width="22" height="60.6" fill="#8fc7b4"/><rect x="260.7" y="40" width="22" height="87.2" fill="#d09a5a"/><rect x="260.7" y="127.2" width="22" height="79.5" fill="#8fc7b4"/><rect x="297.3" y="40" width="22" height="116.6" fill="#d09a5a"/><rect x="297.3" y="156.6" width="22" height="96.8" fill="#8fc7b4"/><rect x="334.0" y="40" width="22" height="117.2" fill="#d09a5a"/><rect x="334.0" y="157.2" width="22" height="88.7" fill="#8fc7b4"/><rect x="370.7" y="40" width="22" height="102.8" fill="#d09a5a"/><rect x="370.7" y="142.8" width="22" height="78.7" fill="#8fc7b4"/><rect x="407.3" y="40" width="22" height="70.1" fill="#d09a5a"/><rect x="407.3" y="110.1" width="22" height="56.8" fill="#8fc7b4"/><rect x="444.0" y="40" width="22" height="69.3" fill="#d09a5a"/><rect x="444.0" y="109.3" width="22" height="59.0" fill="#8fc7b4"/><rect x="480.7" y="40" width="22" height="58.4" fill="#d09a5a"/><rect x="480.7" y="98.4" width="22" height="51.4" fill="#8fc7b4"/><rect x="517.3" y="40" width="22" height="50.8" fill="#d09a5a"/><rect x="517.3" y="90.8" width="22" height="42.8" fill="#8fc7b4"/><rect x="554.0" y="40" width="22" height="77.2" fill="#d09a5a"/><rect x="554.0" y="117.2" width="22" height="60.7" fill="#8fc7b4"/><rect x="590.7" y="40" width="22" height="89.0" fill="#d09a5a"/><rect x="590.7" y="129.0" width="22" height="71.2" fill="#8fc7b4"/><text class="ax" x="88.3" y="302" text-anchor="middle">2023</text><text class="ax" x="235.0" y="302" text-anchor="middle">2024</text><text class="ax" x="381.7" y="302" text-anchor="middle">2025</text><text class="ax" x="528.3" y="302" text-anchor="middle">2026</text><text x="308.3" y="22" text-anchor="middle" font-size="11.5" fill="#93a69e">сен. 2024: −1,78</text><text x="612" y="22" text-anchor="end" font-size="11.5" fill="#93a69e">сен. 2026: −1,33</text>
+            <line class="gridline" x1="70" y1="40.0" x2="620" y2="40.0"/><text class="ax" x="62" y="44.0" text-anchor="end">0</text><line class="gridline" x1="70" y1="100.0" x2="620" y2="100.0"/><text class="ax" x="62" y="104.0" text-anchor="end">−0,5</text><line class="gridline" x1="70" y1="160.0" x2="620" y2="160.0"/><text class="ax" x="62" y="164.0" text-anchor="end">−1,0</text><line class="gridline" x1="70" y1="220.0" x2="620" y2="220.0"/><text class="ax" x="62" y="224.0" text-anchor="end">−1,5</text><line class="gridline" x1="70" y1="280.0" x2="620" y2="280.0"/><text class="ax" x="62" y="284.0" text-anchor="end">−2,0</text><rect x="77.3" y="40" width="22" height="3.7" fill="#ff5a3c"/><rect x="77.3" y="43.7" width="22" height="21.6" fill="#2447ff"/><rect x="114.0" y="40" width="22" height="4.5" fill="#ff5a3c"/><rect x="114.0" y="44.5" width="22" height="23.8" fill="#2447ff"/><rect x="150.7" y="40" width="22" height="35.5" fill="#ff5a3c"/><rect x="150.7" y="75.5" width="22" height="51.0" fill="#2447ff"/><rect x="187.3" y="40" width="22" height="28.9" fill="#ff5a3c"/><rect x="187.3" y="68.9" width="22" height="46.4" fill="#2447ff"/><rect x="224.0" y="40" width="22" height="54.3" fill="#ff5a3c"/><rect x="224.0" y="94.3" width="22" height="60.6" fill="#2447ff"/><rect x="260.7" y="40" width="22" height="87.2" fill="#ff5a3c"/><rect x="260.7" y="127.2" width="22" height="79.5" fill="#2447ff"/><rect x="297.3" y="40" width="22" height="116.6" fill="#ff5a3c"/><rect x="297.3" y="156.6" width="22" height="96.8" fill="#2447ff"/><rect x="334.0" y="40" width="22" height="117.2" fill="#ff5a3c"/><rect x="334.0" y="157.2" width="22" height="88.7" fill="#2447ff"/><rect x="370.7" y="40" width="22" height="102.8" fill="#ff5a3c"/><rect x="370.7" y="142.8" width="22" height="78.7" fill="#2447ff"/><rect x="407.3" y="40" width="22" height="70.1" fill="#ff5a3c"/><rect x="407.3" y="110.1" width="22" height="56.8" fill="#2447ff"/><rect x="444.0" y="40" width="22" height="69.3" fill="#ff5a3c"/><rect x="444.0" y="109.3" width="22" height="59.0" fill="#2447ff"/><rect x="480.7" y="40" width="22" height="58.4" fill="#ff5a3c"/><rect x="480.7" y="98.4" width="22" height="51.4" fill="#2447ff"/><rect x="517.3" y="40" width="22" height="50.8" fill="#ff5a3c"/><rect x="517.3" y="90.8" width="22" height="42.8" fill="#2447ff"/><rect x="554.0" y="40" width="22" height="77.2" fill="#ff5a3c"/><rect x="554.0" y="117.2" width="22" height="60.7" fill="#2447ff"/><rect x="590.7" y="40" width="22" height="89.0" fill="#ff5a3c"/><rect x="590.7" y="129.0" width="22" height="71.2" fill="#2447ff"/><text class="ax" x="88.3" y="302" text-anchor="middle">2023</text><text class="ax" x="235.0" y="302" text-anchor="middle">2024</text><text class="ax" x="381.7" y="302" text-anchor="middle">2025</text><text class="ax" x="528.3" y="302" text-anchor="middle">2026</text><text x="308.3" y="22" text-anchor="middle" font-size="11.5" fill="#74747c">сен. 2024: −1,78</text><text x="612" y="22" text-anchor="end" font-size="11.5" fill="#74747c">сен. 2026: −1,33</text>
           </svg>
               <p class="chart-note">Столбцы складывают оба портфеля. Сентябрь 2024 — максимум −1,78 трлн; к марту 2026 — −0,78 трлн, к сентябрю 2026 — −1,33 трлн. Источник: лист «рис. 52».</p>
             </div>
@@ -546,29 +546,29 @@
             <text class="ax" x="14" y="71" text-anchor="end">15</text>
             <text class="ax" x="14" y="34" text-anchor="end">%</text>
 
-            <rect x="30" y="167.5" width="66" height="82.5" fill="#8fc7b4"/>
+            <rect x="30" y="167.5" width="66" height="82.5" fill="#2447ff"/>
             <text class="val" x="63" y="159" text-anchor="middle">13,9</text>
 
-            <rect x="126" y="48.3" width="66" height="119.2" fill="#4f8f7c"/>
+            <rect x="126" y="48.3" width="66" height="119.2" fill="#2447ff"/>
             <text class="val" x="159" y="40" text-anchor="middle">+1,3</text>
 
-            <rect x="222" y="48.3" width="66" height="73.4" fill="#c08a45"/>
+            <rect x="222" y="48.3" width="66" height="73.4" fill="#ff5a3c"/>
             <text class="val" x="255" y="40" text-anchor="middle">−0,8</text>
 
-            <rect x="318" y="121.7" width="66" height="73.4" fill="#c08a45"/>
+            <rect x="318" y="121.7" width="66" height="73.4" fill="#ff5a3c"/>
             <text class="val" x="351" y="113" text-anchor="middle">−0,8</text>
 
-            <rect x="414" y="185.8" width="66" height="9.2" fill="#6fa893"/>
+            <rect x="414" y="185.8" width="66" height="9.2" fill="#1b38cc"/>
             <text class="val" x="447" y="177" text-anchor="middle">+0,1</text>
 
-            <rect x="510" y="185.8" width="66" height="64.2" fill="#8fc7b4"/>
+            <rect x="510" y="185.8" width="66" height="64.2" fill="#2447ff"/>
             <text class="val" x="543" y="177" text-anchor="middle">13,7</text>
 
-            <line x1="96" y1="167.5" x2="126" y2="167.5" stroke="#4d6059" stroke-dasharray="3 3"/>
-            <line x1="192" y1="48.3" x2="222" y2="48.3" stroke="#4d6059" stroke-dasharray="3 3"/>
-            <line x1="288" y1="121.7" x2="318" y2="121.7" stroke="#4d6059" stroke-dasharray="3 3"/>
-            <line x1="384" y1="195" x2="414" y2="195" stroke="#4d6059" stroke-dasharray="3 3"/>
-            <line x1="480" y1="185.8" x2="510" y2="185.8" stroke="#4d6059" stroke-dasharray="3 3"/>
+            <line x1="96" y1="167.5" x2="126" y2="167.5" stroke="#74747c" stroke-dasharray="3 3"/>
+            <line x1="192" y1="48.3" x2="222" y2="48.3" stroke="#74747c" stroke-dasharray="3 3"/>
+            <line x1="288" y1="121.7" x2="318" y2="121.7" stroke="#74747c" stroke-dasharray="3 3"/>
+            <line x1="384" y1="195" x2="414" y2="195" stroke="#74747c" stroke-dasharray="3 3"/>
+            <line x1="480" y1="185.8" x2="510" y2="185.8" stroke="#74747c" stroke-dasharray="3 3"/>
 
             <text class="ax" x="63" y="272" text-anchor="middle">01.04</text>
             <text class="ax" x="159" y="272" text-anchor="middle">прибыль</text>
@@ -586,7 +586,7 @@
   <title id="cp-t">Запас капитала сверх надбавок</title>
   <desc id="cp-d">С 5,7 п.п. в начале 2024 года до 4,1&nbsp;п.п. на 1 октября 2026 года. Значения по кварталам: 5.7, 5.4, 5.2, 4.4, 4.7, 4.7, 5.2, 4.2, 4.5, 4.4, 4.5, 4.1.</desc>
   <line class="gridline" x1="70" y1="270.0" x2="620" y2="270.0"/><text class="ax" x="62" y="274.0" text-anchor="end">0</text><line class="gridline" x1="70" y1="196.7" x2="620" y2="196.7"/><text class="ax" x="62" y="200.7" text-anchor="end">2</text><line class="gridline" x1="70" y1="123.3" x2="620" y2="123.3"/><text class="ax" x="62" y="127.3" text-anchor="end">4</text><line class="gridline" x1="70" y1="50.0" x2="620" y2="50.0"/><text class="ax" x="62" y="54.0" text-anchor="end">6</text>
-  <rect x="77.9" y="60.7" width="30" height="209.3" fill="#4a7d6d"/><text class="val" x="92.9" y="53.7" text-anchor="middle">5,7</text><rect x="123.8" y="71.5" width="30" height="198.5" fill="#4a7d6d"/><text class="val" x="138.8" y="64.5" text-anchor="middle">5,4</text><rect x="169.6" y="78.5" width="30" height="191.5" fill="#4a7d6d"/><text class="val" x="184.6" y="71.5" text-anchor="middle">5,2</text><rect x="215.4" y="110.2" width="30" height="159.8" fill="#4a7d6d"/><text class="val" x="230.4" y="103.2" text-anchor="middle">4,4</text><rect x="261.2" y="97.6" width="30" height="172.4" fill="#4a7d6d"/><text class="val" x="276.2" y="90.6" text-anchor="middle">4,7</text><rect x="307.1" y="98.4" width="30" height="171.6" fill="#4a7d6d"/><text class="val" x="322.1" y="91.4" text-anchor="middle">4,7</text><rect x="352.9" y="80.6" width="30" height="189.4" fill="#4a7d6d"/><text class="val" x="367.9" y="73.6" text-anchor="middle">5,2</text><rect x="398.8" y="115.9" width="30" height="154.1" fill="#4a7d6d"/><text class="val" x="413.8" y="108.9" text-anchor="middle">4,2</text><rect x="444.6" y="106.5" width="30" height="163.5" fill="#4a7d6d"/><text class="val" x="459.6" y="99.5" text-anchor="middle">4,5</text><rect x="490.4" y="109.0" width="30" height="161.0" fill="#4a7d6d"/><text class="val" x="505.4" y="102.0" text-anchor="middle">4,4</text><rect x="536.2" y="104.0" width="30" height="166.0" fill="#4a7d6d"/><text class="val" x="551.2" y="97.0" text-anchor="middle">4,5</text><rect x="582.1" y="120.1" width="30" height="149.9" fill="#8fc7b4"/><text class="val" x="597.1" y="113.1" text-anchor="middle">4,1</text>
+  <rect x="77.9" y="60.7" width="30" height="209.3" fill="#7a5cff"/><text class="val" x="92.9" y="53.7" text-anchor="middle">5,7</text><rect x="123.8" y="71.5" width="30" height="198.5" fill="#7a5cff"/><text class="val" x="138.8" y="64.5" text-anchor="middle">5,4</text><rect x="169.6" y="78.5" width="30" height="191.5" fill="#7a5cff"/><text class="val" x="184.6" y="71.5" text-anchor="middle">5,2</text><rect x="215.4" y="110.2" width="30" height="159.8" fill="#7a5cff"/><text class="val" x="230.4" y="103.2" text-anchor="middle">4,4</text><rect x="261.2" y="97.6" width="30" height="172.4" fill="#7a5cff"/><text class="val" x="276.2" y="90.6" text-anchor="middle">4,7</text><rect x="307.1" y="98.4" width="30" height="171.6" fill="#7a5cff"/><text class="val" x="322.1" y="91.4" text-anchor="middle">4,7</text><rect x="352.9" y="80.6" width="30" height="189.4" fill="#7a5cff"/><text class="val" x="367.9" y="73.6" text-anchor="middle">5,2</text><rect x="398.8" y="115.9" width="30" height="154.1" fill="#7a5cff"/><text class="val" x="413.8" y="108.9" text-anchor="middle">4,2</text><rect x="444.6" y="106.5" width="30" height="163.5" fill="#7a5cff"/><text class="val" x="459.6" y="99.5" text-anchor="middle">4,5</text><rect x="490.4" y="109.0" width="30" height="161.0" fill="#7a5cff"/><text class="val" x="505.4" y="102.0" text-anchor="middle">4,4</text><rect x="536.2" y="104.0" width="30" height="166.0" fill="#7a5cff"/><text class="val" x="551.2" y="97.0" text-anchor="middle">4,5</text><rect x="582.1" y="120.1" width="30" height="149.9" fill="#2447ff"/><text class="val" x="597.1" y="113.1" text-anchor="middle">4,1</text>
   <text class="ax" x="138.8" y="300" text-anchor="middle">2024</text><text class="ax" x="322.1" y="300" text-anchor="middle">2025</text><text class="ax" x="505.4" y="300" text-anchor="middle">2026</text>
 </svg>
               <p class="chart-note">Источник: файл данных, лист «рис. 58». С учётом макробуфера в 1,2 трлн ₽ запас на 01.10.2026 — 4,8&nbsp;п.п.</p>
@@ -622,7 +622,7 @@
           <div class="pg-pages">
             <div class="pg-page is-on">
               <p class="pg-cap">Притоки средств физлиц по инструментам, трлн ₽ за 12 месяцев</p>
-              <div class="legend"><span><i style="background:#2f5d4f;height:10px;width:10px"></i>депозиты</span><span><i style="background:#5d917f;height:10px;width:10px"></i>наличные</span><span><i style="background:#93c4b1;height:10px;width:10px"></i>бумаги и ПИФ</span><span><i style="background:#cfe4da;height:10px;width:10px"></i>иностранные</span></div>
+              <div class="legend"><span><i style="background:#e6e6ea;height:10px;width:10px"></i>депозиты</span><span><i style="background:#1b38cc;height:10px;width:10px"></i>наличные</span><span><i style="background:#2447ff;height:10px;width:10px"></i>бумаги и ПИФ</span><span><i style="background:#101014;height:10px;width:10px"></i>иностранные</span></div>
                             <svg viewBox="0 0 690 300" role="img" aria-labelledby="flow-t flow-d">
 <title id="flow-t">Притоки средств физлиц по инструментам, трлн ₽ за 12 месяцев</title>
 <desc id="flow-d">Всего 14,27 трлн в 2024, 12,38 в 2025 и 13,54 в 2026. Депозиты упали с 12,3 до 6,06, бумаги и ПИФ выросли с 1,61 до 3,53, наличные — с 0,22 до 3,49 трлн.</desc>
@@ -632,36 +632,36 @@
 <text class="ax" x="290.0" y="292" text-anchor="middle">5</text>
 <line class="gridline" x1="410.0" y1="56" x2="410.0" y2="272"/>
 <text class="ax" x="410.0" y="292" text-anchor="middle">10</text>
-<line x1="170.0" y1="56" x2="170.0" y2="272" stroke="#3c4d46"/>
+<line x1="170.0" y1="56" x2="170.0" y2="272" stroke="#c4c4cb"/>
 <text class="lbl" x="156.0" y="86.0" text-anchor="end">2024</text>
-<rect x="170.0" y="66" width="295.2" height="30" fill="#2f5d4f"/>
-<text class="val" x="317.6" y="86.0" text-anchor="middle" fill="#e9f0eb">12,3</text>
-<rect x="465.2" y="66" width="38.6" height="30" fill="#93c4b1"/>
-<text class="val" x="484.5" y="86.0" text-anchor="middle" fill="#0f1714">1,61</text>
-<rect x="503.8" y="66" width="12.2" height="30" fill="#cfe4da"/>
+<rect x="170.0" y="66" width="295.2" height="30" fill="#e6e6ea"/>
+<text class="val" x="317.6" y="86.0" text-anchor="middle" fill="#101014">12,3</text>
+<rect x="465.2" y="66" width="38.6" height="30" fill="#2447ff"/>
+<text class="val" x="484.5" y="86.0" text-anchor="middle" fill="#ffffff">1,61</text>
+<rect x="503.8" y="66" width="12.2" height="30" fill="#101014"/>
 <text class="val" x="524.1" y="86.0">14,27</text>
 <text class="lbl" x="156.0" y="170.0" text-anchor="end">2025</text>
-<rect x="170.0" y="150" width="258.2" height="30" fill="#2f5d4f"/>
-<text class="val" x="299.1" y="170.0" text-anchor="middle" fill="#e9f0eb">10,76</text>
-<rect x="428.2" y="150" width="5.3" height="30" fill="#5d917f"/>
-<rect x="433.5" y="150" width="43.2" height="30" fill="#93c4b1"/>
-<text class="val" x="455.1" y="170.0" text-anchor="middle" fill="#0f1714">1,8</text>
+<rect x="170.0" y="150" width="258.2" height="30" fill="#e6e6ea"/>
+<text class="val" x="299.1" y="170.0" text-anchor="middle" fill="#101014">10,76</text>
+<rect x="428.2" y="150" width="5.3" height="30" fill="#1b38cc"/>
+<rect x="433.5" y="150" width="43.2" height="30" fill="#2447ff"/>
+<text class="val" x="455.1" y="170.0" text-anchor="middle" fill="#ffffff">1,8</text>
 <text class="val" x="484.7" y="170.0">12,38</text>
 <text class="lbl" x="156.0" y="254.0" text-anchor="end">2026</text>
-<rect x="170.0" y="234" width="145.4" height="30" fill="#2f5d4f"/>
-<text class="val" x="242.7" y="254.0" text-anchor="middle" fill="#e9f0eb">6,06</text>
-<rect x="315.4" y="234" width="83.8" height="30" fill="#5d917f"/>
-<text class="val" x="357.3" y="254.0" text-anchor="middle" fill="#e9f0eb">3,49</text>
-<rect x="399.2" y="234" width="84.7" height="30" fill="#93c4b1"/>
-<text class="val" x="441.6" y="254.0" text-anchor="middle" fill="#0f1714">3,53</text>
-<rect x="483.9" y="234" width="11.0" height="30" fill="#cfe4da"/>
+<rect x="170.0" y="234" width="145.4" height="30" fill="#e6e6ea"/>
+<text class="val" x="242.7" y="254.0" text-anchor="middle" fill="#101014">6,06</text>
+<rect x="315.4" y="234" width="83.8" height="30" fill="#1b38cc"/>
+<text class="val" x="357.3" y="254.0" text-anchor="middle" fill="#101014">3,49</text>
+<rect x="399.2" y="234" width="84.7" height="30" fill="#2447ff"/>
+<text class="val" x="441.6" y="254.0" text-anchor="middle" fill="#ffffff">3,53</text>
+<rect x="483.9" y="234" width="11.0" height="30" fill="#101014"/>
 <text class="val" x="503.0" y="254.0">13,54</text>
-<line x1="242.7" y1="230" x2="242.7" y2="218" stroke="#8fa39b" stroke-width="1.5"/>
-<text x="242.7" y="212" text-anchor="middle" fill="#b7e6d3" style="font-size:15px;font-weight:600;letter-spacing:.01em">↓ −44%</text>
-<line x1="357.3" y1="230" x2="357.3" y2="218" stroke="#8fa39b" stroke-width="1.5"/>
-<text x="357.3" y="212" text-anchor="middle" fill="#b7e6d3" style="font-size:15px;font-weight:600;letter-spacing:.01em">↑ ×16</text>
-<line x1="441.6" y1="230" x2="441.6" y2="218" stroke="#8fa39b" stroke-width="1.5"/>
-<text x="441.6" y="212" text-anchor="middle" fill="#b7e6d3" style="font-size:15px;font-weight:600;letter-spacing:.01em">↑ ×2</text>
+<line x1="242.7" y1="230" x2="242.7" y2="218" stroke="#74747c" stroke-width="1.5"/>
+<text x="242.7" y="212" text-anchor="middle" fill="#2447ff" style="font-size:15px;font-weight:600;letter-spacing:.01em">↓ −44%</text>
+<line x1="357.3" y1="230" x2="357.3" y2="218" stroke="#74747c" stroke-width="1.5"/>
+<text x="357.3" y="212" text-anchor="middle" fill="#2447ff" style="font-size:15px;font-weight:600;letter-spacing:.01em">↑ ×16</text>
+<line x1="441.6" y1="230" x2="441.6" y2="218" stroke="#74747c" stroke-width="1.5"/>
+<text x="441.6" y="212" text-anchor="middle" fill="#2447ff" style="font-size:15px;font-weight:600;letter-spacing:.01em">↑ ×2</text>
 </svg>
               <p class="chart-note">Сумма притоков почти не изменилась, но депозиты сократились на 44% за год, бумаги и ПИФ выросли вдвое, наличные — в 16 раз. Столбцы считаются по положительным притокам: небольшие оттоки (наличные −0,15 в 2024 году, иностранные −0,40 в 2025-м) в них не входят. Источник: с. 79; рис. 76 — с. 80.</p>
             </div>
@@ -676,7 +676,7 @@
             <line class="gridline" x1="62" y1="96.8" x2="560" y2="96.8"/>
             <line class="gridline" x1="62" y1="144.5" x2="560" y2="144.5"/>
             <line class="gridline" x1="62" y1="192.3" x2="560" y2="192.3"/>
-            <line x1="62" y1="240" x2="560" y2="240" stroke="#3c4d46"/>
+            <line x1="62" y1="240" x2="560" y2="240" stroke="#c4c4cb"/>
 
             <text class="ax" x="54" y="53" text-anchor="end">130</text>
             <text class="ax" x="54" y="100.8" text-anchor="end">125</text>
@@ -689,21 +689,21 @@
             <text class="ax" x="568" y="104">6</text>
             <text class="ax" x="568" y="34">9</text>
 
-            <polyline fill="none" stroke="#c08a45" stroke-width="1.5" stroke-dasharray="4 4"
+            <polyline fill="none" stroke="#ff5a3c" stroke-width="1.5" stroke-dasharray="4 4"
               points="62,240 107.3,240 152.5,188 197.8,183.3 243.1,142.9 288.4,171.4 333.6,160.7 378.9,219.7 424.2,156.9 469.5,123.6 514.7,64.1 560,80.9"/>
 
-            <polyline fill="none" stroke="#8fc7b4" stroke-width="2.5"
+            <polyline fill="none" stroke="#2447ff" stroke-width="2.5"
               points="62,130.6 107.3,155 152.5,142.7 197.8,107 243.1,59.8 288.4,121.8 333.6,133 378.9,150.2 424.2,162.9 469.5,165.4 514.7,192.8 560,200.1"/>
 
-            <g fill="#8fc7b4">
+            <g fill="#2447ff">
               <circle cx="62" cy="130.6" r="3"/><circle cx="107.3" cy="155" r="3"/><circle cx="152.5" cy="142.7" r="3"/>
               <circle cx="197.8" cy="107" r="3"/><circle cx="243.1" cy="59.8" r="3"/><circle cx="288.4" cy="121.8" r="3"/>
               <circle cx="333.6" cy="133" r="3"/><circle cx="378.9" cy="150.2" r="3"/><circle cx="424.2" cy="162.9" r="3"/>
               <circle cx="469.5" cy="165.4" r="3"/><circle cx="514.7" cy="192.8" r="3"/><circle cx="560" cy="200.1" r="3"/>
             </g>
 
-            <text class="val" x="243.1" y="50" text-anchor="middle" fill="#8fc7b4">129</text>
-            <text class="val" x="536" y="220" text-anchor="middle" fill="#8fc7b4">114</text>
+            <text class="val" x="243.1" y="50" text-anchor="middle" fill="#2447ff">129</text>
+            <text class="val" x="536" y="220" text-anchor="middle" fill="#2447ff">114</text>
 
             <text class="ax" x="62" y="264" text-anchor="middle">ноя</text><text class="ax" x="197.8" y="264" text-anchor="middle">фев</text><text class="ax" x="333.6" y="264" text-anchor="middle">май</text><text class="ax" x="469.5" y="264" text-anchor="middle">авг</text><text class="ax" x="560" y="264" text-anchor="end">окт</text>
           </svg>
@@ -734,7 +734,7 @@
           <svg viewBox="0 0 660 330" role="img" aria-labelledby="ofz-t ofz-d">
   <title id="ofz-t">Доля госбумаг в активах банков</title>
   <desc id="ofz-d">Бразилия 29%, Индия 23,1%, ЮАР 17,1%, Турция 14,3%, Мексика 9,5%, еврозона 9,3%, Россия 8,8%, США 8%, Япония 7%, Великобритания 2,2%.</desc>
-  <line class="gridline" x1="155.0" y1="20" x2="155.0" y2="296"/><line class="gridline" x1="303.3" y1="20" x2="303.3" y2="296"/><line class="gridline" x1="451.7" y1="20" x2="451.7" y2="296"/><line class="gridline" x1="600.0" y1="20" x2="600.0" y2="296"/><line x1="155" y1="296" x2="600" y2="296" stroke="#3c4d46"/><text class="lbl" x="145" y="40" text-anchor="end">Бразилия</text><rect x="155" y="26" width="430.2" height="18" fill="#4a7d6d"/><text class="val" x="591.2" y="40">29,0</text><text class="lbl" x="145" y="68" text-anchor="end">Индия</text><rect x="155" y="54" width="342.7" height="18" fill="#4a7d6d"/><text class="val" x="503.7" y="68">23,1</text><text class="lbl" x="145" y="96" text-anchor="end">ЮАР</text><rect x="155" y="82" width="253.7" height="18" fill="#4a7d6d"/><text class="val" x="414.7" y="96">17,1</text><text class="lbl" x="145" y="124" text-anchor="end">Турция</text><rect x="155" y="110" width="212.1" height="18" fill="#4a7d6d"/><text class="val" x="373.1" y="124">14,3</text><text class="lbl" x="145" y="152" text-anchor="end">Мексика</text><rect x="155" y="138" width="140.9" height="18" fill="#4a7d6d"/><text class="val" x="301.9" y="152">9,5</text><text class="lbl" x="145" y="180" text-anchor="end">Еврозона</text><rect x="155" y="166" width="137.9" height="18" fill="#4a7d6d"/><text class="val" x="298.9" y="180">9,3</text><text class="lbl" x="145" y="208" text-anchor="end" font-weight="600" fill="#e9f0eb">Россия</text><rect x="155" y="194" width="130.5" height="18" fill="#8fc7b4"/><text class="val" x="291.5" y="208" fill="#8fc7b4">8,8</text><text class="lbl" x="145" y="236" text-anchor="end">США</text><rect x="155" y="222" width="118.7" height="18" fill="#4a7d6d"/><text class="val" x="279.7" y="236">8,0</text><text class="lbl" x="145" y="264" text-anchor="end">Япония</text><rect x="155" y="250" width="103.8" height="18" fill="#4a7d6d"/><text class="val" x="264.8" y="264">7,0</text><text class="lbl" x="145" y="292" text-anchor="end">Великобритания</text><rect x="155" y="278" width="32.6" height="18" fill="#4a7d6d"/><text class="val" x="193.6" y="292">2,2</text><text class="ax" x="155.0" y="314" text-anchor="middle">0</text><text class="ax" x="303.3" y="314" text-anchor="middle">10</text><text class="ax" x="451.7" y="314" text-anchor="middle">20</text><text class="ax" x="600.0" y="314" text-anchor="middle">30</text>
+  <line class="gridline" x1="155.0" y1="20" x2="155.0" y2="296"/><line class="gridline" x1="303.3" y1="20" x2="303.3" y2="296"/><line class="gridline" x1="451.7" y1="20" x2="451.7" y2="296"/><line class="gridline" x1="600.0" y1="20" x2="600.0" y2="296"/><line x1="155" y1="296" x2="600" y2="296" stroke="#c4c4cb"/><text class="lbl" x="145" y="40" text-anchor="end">Бразилия</text><rect x="155" y="26" width="430.2" height="18" fill="#7a5cff"/><text class="val" x="591.2" y="40">29,0</text><text class="lbl" x="145" y="68" text-anchor="end">Индия</text><rect x="155" y="54" width="342.7" height="18" fill="#7a5cff"/><text class="val" x="503.7" y="68">23,1</text><text class="lbl" x="145" y="96" text-anchor="end">ЮАР</text><rect x="155" y="82" width="253.7" height="18" fill="#7a5cff"/><text class="val" x="414.7" y="96">17,1</text><text class="lbl" x="145" y="124" text-anchor="end">Турция</text><rect x="155" y="110" width="212.1" height="18" fill="#7a5cff"/><text class="val" x="373.1" y="124">14,3</text><text class="lbl" x="145" y="152" text-anchor="end">Мексика</text><rect x="155" y="138" width="140.9" height="18" fill="#7a5cff"/><text class="val" x="301.9" y="152">9,5</text><text class="lbl" x="145" y="180" text-anchor="end">Еврозона</text><rect x="155" y="166" width="137.9" height="18" fill="#7a5cff"/><text class="val" x="298.9" y="180">9,3</text><text class="lbl" x="145" y="208" text-anchor="end" font-weight="600" fill="#101014">Россия</text><rect x="155" y="194" width="130.5" height="18" fill="#2447ff"/><text class="val" x="291.5" y="208" fill="#2447ff">8,8</text><text class="lbl" x="145" y="236" text-anchor="end">США</text><rect x="155" y="222" width="118.7" height="18" fill="#7a5cff"/><text class="val" x="279.7" y="236">8,0</text><text class="lbl" x="145" y="264" text-anchor="end">Япония</text><rect x="155" y="250" width="103.8" height="18" fill="#7a5cff"/><text class="val" x="264.8" y="264">7,0</text><text class="lbl" x="145" y="292" text-anchor="end">Великобритания</text><rect x="155" y="278" width="32.6" height="18" fill="#7a5cff"/><text class="val" x="193.6" y="292">2,2</text><text class="ax" x="155.0" y="314" text-anchor="middle">0</text><text class="ax" x="303.3" y="314" text-anchor="middle">10</text><text class="ax" x="451.7" y="314" text-anchor="middle">20</text><text class="ax" x="600.0" y="314" text-anchor="middle">30</text>
 </svg>
           <p class="chart-note">Источник: с. 72. Россия — 8,8%; в среднем по странам с формирующимися рынками — 19%.</p>
         </figure>
@@ -773,16 +773,16 @@
 <line class="gridline" x1="281.0" y1="26" x2="281.0" y2="186"/>
 <line class="gridline" x1="479.0" y1="26" x2="479.0" y2="186"/>
 <line class="gridline" x1="578.0" y1="26" x2="578.0" y2="186"/>
-<line x1="380.0" y1="26" x2="380.0" y2="186" stroke="#5c7068"/>
-<line x1="182" y1="186" x2="590" y2="186" stroke="#3c4d46"/>
+<line x1="380.0" y1="26" x2="380.0" y2="186" stroke="#c4c4cb"/>
+<line x1="182" y1="186" x2="590" y2="186" stroke="#c4c4cb"/>
 <text class="lbl" x="168" y="65" text-anchor="end">2024</text>
-<rect x="380.0" y="48" width="168.3" height="24" fill="#3e6b5d"/>
+<rect x="380.0" y="48" width="168.3" height="24" fill="#7a5cff"/>
 <text class="val" x="556.3" y="65">0,51</text>
 <text class="lbl" x="168" y="113" text-anchor="end">2025</text>
-<rect x="248.0" y="96" width="132.0" height="24" fill="#6fa893"/>
+<rect x="248.0" y="96" width="132.0" height="24" fill="#1b38cc"/>
 <text class="val" x="240.0" y="113" text-anchor="end">−0,4</text>
 <text class="lbl" x="168" y="161" text-anchor="end">2026</text>
-<rect x="380.0" y="144" width="151.8" height="24" fill="#8fc7b4"/>
+<rect x="380.0" y="144" width="151.8" height="24" fill="#2447ff"/>
 <text class="val" x="539.8" y="161">0,46</text>
 <text class="ax" x="182.0" y="212" text-anchor="middle">−0,6</text>
 <text class="ax" x="281.0" y="212" text-anchor="middle">−0,3</text>
@@ -882,7 +882,7 @@
         var y = (head - k) * fs;
         if (y < 0 || y > h) continue;
         var a = 0.55 * (1 - k / len);
-        ctx.fillStyle = 'rgba(140,205,182,' + a.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(36,71,255,' + (a*0.45).toFixed(2) + ')';
         ctx.fillText(glyphs.charAt(Math.floor(Math.random() * glyphs.length)), i * fs, y);
       }
     }
@@ -906,14 +906,14 @@
   function frame(){
     raf = 0;
     if (!active || document.hidden) return;
-    ctx.fillStyle = 'rgba(10,17,15,0.055)';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.fillRect(0, 0, w, h);
     ctx.font = fs + 'px "SFMono-Regular",Menlo,Consolas,monospace';
     for (var i = 0; i < cols; i++){
       var cell = Math.floor(drops[i]);
       if (cell !== cells[i] && cell * fs < h + fs){
         var ch = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
-        ctx.fillStyle = Math.random() < 0.08 ? 'rgba(216,255,239,0.95)' : 'rgba(138,203,180,0.62)';
+        ctx.fillStyle = Math.random() < 0.08 ? 'rgba(36,71,255,0.55)' : 'rgba(120,120,130,0.30)';
         ctx.fillText(ch, i * fs, cell * fs);
         cells[i] = cell;
       }
@@ -1141,11 +1141,11 @@
 </script>
 <style>
 /* Кнопка возврата в каталог */
-.back-cat{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(19,28,25,.92);border:1px solid #28352f;color:#e9f0eb;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;letter-spacing:.04em;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);transition:border-color .15s,color .15s}
-.back-cat:hover{border-color:#8fc7b4;color:#8fc7b4}
-@media (max-width:620px){.back-cat{left:auto;right:12px;transform:none;top:8px;padding:6px 10px;font-size:11px}}
+.back-cat{position:fixed;left:18px;bottom:18px;z-index:80;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#fff;border:1.5px solid #101014;color:#101014;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;text-decoration:none;letter-spacing:.02em;box-shadow:0 8px 20px rgba(0,0,0,.10);transition:background .15s,color .15s}
+.back-cat:hover{background:#101014;color:#fff}
+@media (max-width:620px){.back-cat{left:12px;bottom:12px;padding:9px 14px}}
 @media print{.back-cat{display:none}}
 </style>
-<a class="back-cat" href="index.html" aria-label="Вернуться в каталог отчётов">← Каталог</a>
+<a class="back-cat" href="index.html" aria-label="Вернуться в каталог">← Каталог</a>
 </body>
 </html>
