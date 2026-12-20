@@ -677,5 +677,12 @@ function proxyCharts(){
 proxyCharts();
 
 </script>
+<style>
+/* Кнопка возврата в каталог */
+.back-cat{position:fixed;left:16px;bottom:16px;z-index:100;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.95);border:1px solid #ded7c8;color:#123a5a;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;text-decoration:none;box-shadow:0 6px 18px rgba(18,58,90,.18);transition:background .15s,color .15s,border-color .15s}
+.back-cat:hover{background:#123a5a;color:#fff;border-color:#123a5a}
+@media print{.back-cat{display:none}}
+</style>
+<a class="back-cat" href="index.html" aria-label="Вернуться в каталог отчётов">← Каталог</a>
 </body>
 </html>

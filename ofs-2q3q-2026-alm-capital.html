@@ -1139,5 +1139,13 @@
   });
 })();
 </script>
+<style>
+/* Кнопка возврата в каталог */
+.back-cat{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(19,28,25,.92);border:1px solid #28352f;color:#e9f0eb;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;letter-spacing:.04em;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px);transition:border-color .15s,color .15s}
+.back-cat:hover{border-color:#8fc7b4;color:#8fc7b4}
+@media (max-width:620px){.back-cat{left:auto;right:12px;transform:none;top:8px;padding:6px 10px;font-size:11px}}
+@media print{.back-cat{display:none}}
+</style>
+<a class="back-cat" href="index.html" aria-label="Вернуться в каталог отчётов">← Каталог</a>
 </body>
 </html>
