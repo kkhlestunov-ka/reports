@@ -339,9 +339,8 @@
       <div class="ctrl ctrl-wrap">
         <span class="lbl">Вид:</span>
         <div class="seg" id="segSeaMode" role="group" aria-label="Вид сезонности">
-          <button data-sm="month" aria-pressed="true">месяц по годам</button>
-          <button data-sm="last12" aria-pressed="false">12 месяцев</button>
-          <button data-sm="year" aria-pressed="false">год по месяцам</button>
+          <button data-sm="month" aria-pressed="true">месяц</button>
+          <button data-sm="year" aria-pressed="false">год</button>
         </div>
       </div>
       <div class="ctrl ctrl-wrap" id="seaMonthRow">
@@ -1653,6 +1652,7 @@ function seaDrawYear(cfg){
   hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
 }
 function renderSeason(){
+  if(SEA.mode==='last12') SEA.mode='month';
   const defs=seasonFactors(FAC.mode);
   if(!defs.some(d=>d.id===SEA.factor)) SEA.factor='cash';
   if(!defs.some(d=>d.id===SEA.factor)) SEA.factor=defs[0].id;
@@ -1679,7 +1679,7 @@ function renderSeason(){
     if(!SEA.years.length) SEA.years=avail.slice(-5);
   }
   const yearsRow=document.getElementById('seaYearsRow');
-  yearsRow.style.display=SEA.mode==='last12'?'none':'';
+  yearsRow.style.display='';
   document.getElementById('seaYears').innerHTML=avail.map(y=>{
     const on=SEA.years.indexOf(y)>=0;
     return '<button type="button" class="year-chip'+(on?' active':'')+'" data-y="'+y+'" aria-pressed="'+on+'">'+y+'</button>';
@@ -1689,8 +1689,8 @@ function renderSeason(){
     ? 'вклад в изменение дефицита ликвидности (обратный знак фактора ЦБ)'
     : 'вклад в изменение корсчетов (знак как в таблице ЦБ)';
   document.getElementById('seaLinkNote').textContent='Показан один фактор: «'+factorName+'» — '+signTxt+', млрд ₽. Ряд факторов доступен с '+ruDate(FEFF_FIRST)+'; до 09.01.2017 бюджетные операции в архиве даны без разбивки.';
-  document.getElementById('seaLinkNote').textContent+=' Среднее рассчитывается только по выбранным годам (для «последних 12 месяцев» — по всем показанным месяцам).';
-  document.getElementById('seaNoteText').textContent='Значения — вклад выбранного фактора (млрд ₽). Переключатель «Значения»: «по периодам» показывает дневной (для годового вида — месячный) вклад, «накопленно» — накопленный итог с начала месяца (для годового вида — с начала года). «Месяц по годам» сопоставляет один и тот же календарный месяц за выбранные годы по дням месяца. «Последние 12 месяцев» сопоставляет последние 12 календарных месяцев по дням месяца. «Год по месяцам» суммирует дневные значения внутри каждого месяца. Годы выбираются чипами: на графике и в таблице остаются только отмеченные годы, и среднее считается только по ним; неполные месяцы (начало ряда в январе 2014 года и текущий декабрь 2026 года) отмечены звёздочкой. Цвета: выбранный последний год — синий, предыдущие выбранные годы — приглушённые серо-синие, среднее — жирная пунктирная тёмная линия.';
+  document.getElementById('seaLinkNote').textContent+=' Среднее рассчитывается только по выбранным годам.';
+  document.getElementById('seaNoteText').textContent='Значения — вклад выбранного фактора (млрд ₽). Переключатель «Значения»: «по периодам» показывает дневной (для вида «год» — месячный) вклад, «накопленно» — накопленный итог с начала месяца (для вида «год» — с начала года). Вид «месяц» сопоставляет один и тот же календарный месяц за выбранные годы по дням месяца. Вид «год» суммирует дневные значения внутри каждого месяца. Годы выбираются чипами: на графике и в таблице остаются только отмеченные годы, и среднее считается только по ним; неполные месяцы (начало ряда в январе 2014 года и текущий декабрь 2026 года) отмечены звёздочкой. Цвета: выбранный последний год — синий, предыдущие выбранные годы — приглушённые серо-синие, среднее — жирная пунктирная тёмная линия.';
   if(!rr.rows.length){
     seaEmpty('Нет данных по выбранному фактору.');
     return;
@@ -1700,7 +1700,7 @@ function renderSeason(){
   if(mode==='month'){
     const flow=seaBuildMonth(SEA.month, SEA.years);
     const view=SEA.cum?seaCumSeries(flow.lines,flow.avg,31):{lines:flow.lines,avg:flow.avg};
-    hint.textContent='по дням выбранного месяца · линии — годы'+(SEA.cum?' · накопленный итог':'')+' · млрд ₽';
+    hint.textContent='вид «месяц» · выбранный месяц по годам'+(SEA.cum?' · накопленный итог':'')+' · млрд ₽';
     document.getElementById('seaTblHead').textContent='Детализация '+cumWord+'по дням месяца · '+seaCap(FULLM[SEA.month-1])+' · млрд ₽';
     seaDrawDay({
       lines:view.lines,avg:view.avg,maxDays:31,
@@ -1720,32 +1720,10 @@ function renderSeason(){
     const avgSum=use.reduce((a,b)=>a+b,0)/use.length;
     const li=flow.lines.length-1, lastL=flow.lines[li], lastSum=sums[li];
     document.getElementById('seaNote').innerHTML='<b>'+seaCap(FULLM[SEA.month-1])+'</b> · сумма фактора «'+factorName+'» за месяц: в среднем по '+(fullSums.length?'полным годам':'годам')+' <b>'+sgn(avgSum)+'</b> млрд ₽; в '+lastL.label+' году — <b>'+sgn(lastSum)+'</b>'+(lastL.partial?' (неполный месяц, данные по '+ruDate(LAST)+')':'')+'.';
-  }else if(mode==='last12'){
-    const flow=seaBuildLast12();
-    const view=SEA.cum?seaCumSeries(flow.lines,flow.avg,31):{lines:flow.lines,avg:flow.avg};
-    const rng=flow.months.length?flow.months[0].label+'–'+flow.months[flow.months.length-1].label:'';
-    hint.textContent='по дням месяца · линии — последние 12 месяцев'+(SEA.cum?' · накопленный итог':'')+' · млрд ₽';
-    document.getElementById('seaTblHead').textContent='Детализация '+cumWord+'по дням последних 12 месяцев · '+rng+' · млрд ₽';
-    seaDrawDay({
-      lines:view.lines,avg:view.avg,maxDays:31,
-      tipTitle:d=>'День '+d+' · '+rng,
-      unitText:SEA.cum?'накопленный вклад, млрд ₽ с начала месяца':'вклад фактора, млрд ₽ за день',
-      axisLabel:'день месяца'+(SEA.cum?' · накопленно':''),
-      aria:'Сезонность фактора по дням последних 12 месяцев'
-    });
-    document.getElementById('seaLegend').innerHTML=seaLegendHtml(view.lines,view.avg);
-    const rowKeys=Array.from({length:31},(_,i)=>i+1);
-    seaRenderTable(view.lines,view.avg,rowKeys,k=>String(k),'День месяца');
-    const sums=flow.lines.map(l=>{
-      let s=0; for(let d=1;d<=31;d++){ const v=l.values[d]; if(v!==null && v!==undefined) s+=v; } return s;
-    });
-    const total=sums.reduce((a,b)=>a+b,0);
-    const li=flow.lines.length-1, lastL=flow.lines[li], lastSum=sums[li];
-    document.getElementById('seaNote').innerHTML='Последние '+flow.lines.length+' месяцев ('+rng+'): сумма фактора «'+factorName+'» <b>'+sgn(total)+'</b> млрд ₽, в среднем <b>'+sgn(total/flow.lines.length)+'</b> в месяц; '+lastL.label+' — <b>'+sgn(lastSum)+'</b>'+(lastL.partial?' (неполный месяц, данные по '+ruDate(LAST)+')':'')+'.';
   }else{
     const flow=seaBuildYear(SEA.years);
     const view=SEA.cum?seaCumSeries(flow.lines,flow.avg,12):{lines:flow.lines,avg:flow.avg};
-    hint.textContent='по месяцам года · линии — годы'+(SEA.cum?' · накопленный итог':'')+' · млрд ₽';
+    hint.textContent='вид «год» · месяцы года по годам'+(SEA.cum?' · накопленный итог':'')+' · млрд ₽';
     document.getElementById('seaTblHead').textContent='Детализация '+cumWord+'по месяцам года · млрд ₽';
     seaDrawYear({
       lines:view.lines,avg:view.avg,
