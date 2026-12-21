@@ -86,6 +86,19 @@
   .mini-head{font-size:13px;font-weight:700;color:var(--navy);margin:0 0 6px}
   .mini-head span{font-weight:500;color:var(--muted);font-size:12px}
 
+  .fac-tbl{border-collapse:collapse;font-size:12px;min-width:max-content}
+  .fac-tbl th,.fac-tbl td{padding:6px 9px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+  .fac-tbl thead th{background:#f6f6f8}
+  .fac-tbl th.num,.fac-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .fac-tbl th:first-child,.fac-tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;min-width:190px;max-width:230px;white-space:normal}
+  .fac-tbl thead th:first-child{background:#f6f6f8;z-index:2}
+  .fac-tbl tr.row-total td{font-weight:800;background:rgba(36,71,255,.05)}
+  .fac-tbl tr.row-total td:first-child{color:var(--navy)}
+  .fac-tbl tr.row-group td{font-weight:700;background:#f6f6f8}
+  .fac-tbl tr.row-child td:first-child{padding-left:24px;color:#3a3a42}
+  .fac-tbl tr.row-unexp td{font-weight:700;background:repeating-linear-gradient(45deg,rgba(16,16,20,.06) 0 2px,transparent 2px 7px)}
+  .fac-tbl tr.row-unexp td:first-child{padding-left:8px}
+
   #tip{position:fixed;pointer-events:none;background:#2447ff;color:#fff;font-size:12px;padding:7px 10px;border-radius:4px;opacity:0;transition:opacity .12s;z-index:50;max-width:270px;box-shadow:0 6px 18px rgba(0,0,0,.22);line-height:1.45}
   #tip b{color:#ffd166}
 
@@ -97,6 +110,9 @@
     .seg button{padding:7px 10px;font-size:12.5px}
   }
   @media(max-width:560px){
+    .fac-tbl th:first-child,.fac-tbl td:first-child{min-width:140px;max-width:140px;font-size:11px}
+    .fac-tbl th,.fac-tbl td{padding:5px 6px}
+    .fac-tbl tr.row-child td:first-child{padding-left:16px}
     table.snap{min-width:0;font-size:11px}
     .snap th,.snap td{padding:6px 4px}
     .snap th{font-size:8.5px;letter-spacing:.01em}
@@ -239,6 +255,10 @@
       <div class="chart-scroll"><div id="chartFac"></div></div>
       <div class="legend" id="facLegend"></div>
       <p class="muted" id="facNote" style="margin:12px 0 0"></p>
+      <div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
+      <div class="mini-head" id="facTblHead">Детализация по периодам</div>
+      <div class="tbl-scroll"><div id="facTableWrap"></div></div>
+      <p class="tbl-note" id="facTblNote"></p>
     </div>
   </section>
 
@@ -672,8 +692,7 @@ function weightFn(idxs,agg){
     return (n-lo)/n;
   };
 }
-function buildFacModel(mode){
-  const comps=facComps(mode);
+function buildFacModelFrom(mode,comps){
   const sign=facSign(mode);
   const N=B.length;
   const dc=comps.map(()=>new Float64Array(N));
@@ -695,8 +714,25 @@ function buildFacModel(mode){
 const FAC_MODELS={};
 function facModel(mode){
   const key=mode+'|'+FAC.rp;
-  if(!FAC_MODELS[key]) FAC_MODELS[key]=buildFacModel(mode);
+  if(!FAC_MODELS[key]) FAC_MODELS[key]=buildFacModelFrom(mode, facComps(mode));
   return FAC_MODELS[key];
+}
+function facTableDefs(mode){
+  const defs=[
+    {id:'cash',label:'Наличные',level:0,calc:f=>f[1]},
+    {id:'budget',label:'Бюджетный канал',level:1,group:'budgetOps',calc:f=>f[2]-f[3]-f[4]-f[5]-f[6]},
+    {id:'fk',label:'ФК',level:1,group:'budgetOps',calc:f=>f[4]+f[5]},
+    {id:'debt',label:'Госдолг',level:1,group:'budgetOps',calc:f=>f[3]},
+    {id:'minfin',label:'Операции с валютой',level:1,group:'budgetOps',calc:f=>f[6]},
+    {id:'cbrfx',label:'Операции с валютой ЦБ',level:0,calc:f=>f[7]}
+  ];
+  if(mode==='acc') defs.push({id:'cb',label:'Операции ЦБ по предоставлению/абсорбированию',level:0,calc:f=>f[8]});
+  return defs;
+}
+const FAC_TBL_MODELS={};
+function facTableModel(mode){
+  if(!FAC_TBL_MODELS[mode]) FAC_TBL_MODELS[mode]=buildFacModelFrom(mode, facTableDefs(mode));
+  return FAC_TBL_MODELS[mode];
 }
 
 function facPrevBucketIdxs(firstBucket){
@@ -712,7 +748,7 @@ function facPrevBucketIdxs(firstBucket){
   const a=[]; for(let j=start;j<=p;j++) a.push(j);
   return a;
 }
-function factorCalc(){
+function factorCalcFor(model){
   let a=MAIN.from, b=MAIN.to;
   if(a>b){ const t=a; a=b; b=t; }
   const selected=[];
@@ -727,7 +763,6 @@ function factorCalc(){
   }
   const fb=groups.filter(g=>B[g.idxs[g.idxs.length-1]][0]>=FEFF_FIRST);
   if(!fb.length) return {buckets:[]};
-  const model=facModel(FAC.mode);
   const out=[];
   let prevIdxs=facPrevBucketIdxs(fb[0]);
   for(let bi=0; bi<fb.length; bi++){
@@ -750,6 +785,7 @@ function factorCalc(){
   }
   return {buckets:out};
 }
+function factorCalc(){ return factorCalcFor(facModel(FAC.mode)); }
 
 function facLegend(mode){
   const comps=facModel(mode).comps;
@@ -943,6 +979,60 @@ function facCumChart(buckets){
   };
   mountFac(out,comps,buckets,idx=>y(cumAct[idx]),hover);
 }
+function renderFacTable(mode){
+  const wrap=document.getElementById('facTableWrap');
+  const noteEl=document.getElementById('facTblNote');
+  const headEl=document.getElementById('facTblHead');
+  const model=facTableModel(mode);
+  const buckets=factorCalcFor(model).buckets;
+  if(!buckets.length){
+    wrap.innerHTML='';
+    noteEl.textContent='';
+    headEl.textContent='Детализация по периодам';
+    return;
+  }
+  const defs=model.comps;
+  const idx={};
+  defs.forEach((c,i)=>{ idx[c.id]=i; });
+  const childIdx=defs.map((c,i)=>c.group==='budgetOps'?i:-1).filter(i=>i>=0);
+  let shown=buckets, truncated=false;
+  if(buckets.length>48){ shown=buckets.slice(-48); truncated=true; }
+  const totalLabel=mode==='def'?'Изменение индикатора ликвидности':'Изменение корсчетов';
+  function rowHtml(label,getter,cls){
+    let cells='';
+    let total=0;
+    shown.forEach(b=>{
+      const v=getter(b); total+=v;
+      cells+='<td class="num">'+sgn(v)+'</td>';
+    });
+    cells+='<td class="num"><b>'+sgn(total)+'</b></td>';
+    return '<tr class="'+(cls||'')+'"><td>'+label+'</td>'+cells+'</tr>';
+  }
+  let h='<table class="fac-tbl" aria-label="Детализация факторов ликвидности по периодам"><colgroup><col style="width:210px">'+shown.map(()=>'<col style="width:84px">').join('')+'<col style="width:84px"></colgroup><thead><tr><th>Показатель</th>';
+  shown.forEach(b=>{ h+='<th class="num">'+bucketTick(b)+'</th>'; });
+  h+='<th class="num">Итого</th></tr></thead><tbody>';
+  h+=rowHtml(totalLabel,b=>b.actual,'row-total');
+  h+=rowHtml('Наличные',b=>b.comps[idx.cash],'');
+  h+=rowHtml('Операции бюджета',b=>childIdx.reduce((a,i)=>a+b.comps[i],0),'row-group');
+  const children=defs.filter(c=>c.group==='budgetOps');
+  children.forEach(c=>{ h+=rowHtml(c.label,b=>b.comps[idx[c.id]],'row-child'); });
+  h+=rowHtml('Операции с валютой ЦБ',b=>b.comps[idx.cbrfx],'');
+  if(mode==='acc'){
+    h+=rowHtml('Операции ЦБ по предоставлению/абсорбированию',b=>b.comps[idx.cb],'');
+  }
+  h+=rowHtml('Необъясненные факторы',b=>b.resid,'row-unexp');
+  h+='</tbody></table>';
+  wrap.innerHTML=h;
+  const sc=wrap.closest('.tbl-scroll');
+  if(sc){ const run=()=>{ sc.scrollLeft=sc.scrollWidth; }; requestAnimationFrame(run); setTimeout(run,80); }
+  headEl.textContent='Детализация по периодам · '+FAC_LINK[MAIN.gran]+' · '+FAC_LINK[MAIN.agg]+' · млрд ₽';
+  let note='';
+  if(truncated) note+='Показаны последние 48 периодов из '+buckets.length+'. ';
+  note+='Строки «Операции бюджета» и вложенные в неё «Бюджетный канал», «ФК», «Госдолг», «Операции с валютой» показываются всегда, независимо от переключателя «Операции РП». Значения — по периодам, млрд ₽.';
+  if(mode==='acc') note+=' В режиме объяснения корсчетов добавлена строка операций ЦБ по предоставлению/абсорбированию, чтобы сумма строк сходилась с итогом.';
+  noteEl.textContent=note;
+}
+
 function renderFac(){
   const mode=FAC.mode;
   document.querySelectorAll('#segFacMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fm===mode?'true':'false'));
@@ -969,6 +1059,8 @@ function renderFac(){
   if(!buckets.length){
     document.getElementById('chartFac').innerHTML='<p class="muted" style="padding:24px 0">Нет данных: выбранный период не пересекается с рядом факторов ликвидности (доступен с 11.01.2021).</p>';
     sumEl.innerHTML='Нет данных за выбранный период.';
+    document.getElementById('facTableWrap').innerHTML='';
+    document.getElementById('facTblNote').textContent='';
     return;
   }
   if(FAC.view==='cum') facCumChart(buckets); else facBarChart(buckets);
@@ -976,6 +1068,7 @@ function renderFac(){
   buckets.forEach(b=>{ for(let ci=0;ci<comps.length;ci++) tot.comps[ci]+=b.comps[ci]; tot.resid+=b.resid; tot.actual+=b.actual; });
   const parts=comps.map((c,ci)=>c.short+' <b>'+sgn(tot.comps[ci])+'</b>').join(' · ');
   sumEl.innerHTML=(FAC.view==='cum'?'Накопленный итог за выбранный период — ':'')+(mode==='def'?'изменение дефицита ликвидности':'изменение корсчетов')+': <b>'+sgn(tot.actual)+'</b> млрд ₽ = объяснено факторами <b>'+sgn(tot.actual-tot.resid)+'</b> ('+parts+') + необъяснённый фактор <b>'+sgn(tot.resid)+'</b>.';
+  renderFacTable(mode);
   if(window.innerWidth<=760){
     const sc=document.getElementById('chartFac').closest('.chart-scroll');
     if(sc){ const run=()=>{ sc.scrollLeft=sc.scrollWidth; }; requestAnimationFrame(run); setTimeout(run,100); }
