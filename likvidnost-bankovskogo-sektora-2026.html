@@ -219,6 +219,13 @@
           </div>
         </div>
         <div class="ctrl">
+          <span class="lbl">Операции РП:</span>
+          <div class="seg" id="segFacRp" role="group" aria-label="Операции расширенного правительства">
+            <button data-rp="expanded" aria-pressed="true">развернуто</button>
+            <button data-rp="compact" aria-pressed="false">одним фактором</button>
+          </div>
+        </div>
+        <div class="ctrl">
           <span class="lbl">Вид:</span>
           <div class="seg" id="segFacView" role="group" aria-label="Вид факторного графика">
             <button data-fv="bars" aria-pressed="false">по периодам</button>
@@ -620,22 +627,7 @@ document.querySelectorAll('#segRange button').forEach(b=>{
   b.addEventListener('click',()=>applyRange(b.dataset.r));
 });
 /* ---------- Факторы формирования ликвидности ---------- */
-const FAC={mode:'def',view:'cum'};
-const FAC_DEF_COMPS=[
-  {id:'cash',name:'Наличные деньги',short:'Наличные',c:'#ff5a3c',calc:f=>f[1]},
-  {id:'fx',name:'Операции с валютой (Минфин + ЦБ)',short:'Валюта',c:'#ffb020',calc:f=>f[6]+f[7]},
-  {id:'fk',name:'Средства Федерального казначейства',short:'Средства ФК',c:'#0fb5a5',calc:f=>f[4]+f[5]},
-  {id:'debt',name:'Госдолг (внутренний)',short:'Госдолг',c:'#7a5cff',calc:f=>f[3]},
-  {id:'budget',name:'Бюджетный канал (прочие операции РП)',short:'Бюджетный канал',c:'#8b93a8',calc:f=>f[2]-f[3]-f[4]-f[5]-f[6]}
-];
-const FAC_ACC_COMPS=[
-  {id:'cash',name:'Наличные деньги',short:'Наличные',c:'#ff5a3c',calc:f=>f[1]},
-  {id:'fx',name:'Операции с валютой (Минфин + ЦБ)',short:'Валюта',c:'#ffb020',calc:f=>f[6]+f[7]},
-  {id:'fk',name:'Средства Федерального казначейства',short:'Средства ФК',c:'#0fb5a5',calc:f=>f[4]+f[5]},
-  {id:'debt',name:'Госдолг (внутренний)',short:'Госдолг',c:'#7a5cff',calc:f=>f[3]},
-  {id:'budget',name:'Бюджетный канал (прочие операции РП)',short:'Бюджетный канал',c:'#8b93a8',calc:f=>f[2]-f[3]-f[4]-f[5]-f[6]},
-  {id:'cb',name:'Операции ЦБ по предоставлению/абсорбированию',short:'Операции ЦБ',c:'#8ecb00',calc:f=>f[8]}
-];
+const FAC={mode:'def',view:'cum',rp:'expanded'};
 const FAC_LINK={d:'по дням',m:'по месяцам',q:'по кварталам',y:'по годам',last:'на дату',avg:'среднее по дням периода'};
 const F_EFF=new Map();
 let FEFF_FIRST=null;
@@ -650,6 +642,24 @@ let FEFF_FIRST=null;
   }
 })();
 function facSign(mode){ return mode==='def'?-1:1; }
+function facComps(mode){
+  const arr=[{id:'cash',name:'Наличные деньги',short:'Наличные',c:'#ff5a3c',calc:f=>f[1]}];
+  if(FAC.rp==='expanded'){
+    arr.push(
+      {id:'fx',name:'Операции с валютой (Минфин + ЦБ)',short:'Валюта',c:'#ffb020',calc:f=>f[6]+f[7]},
+      {id:'fk',name:'Средства Федерального казначейства',short:'Средства ФК',c:'#0fb5a5',calc:f=>f[4]+f[5]},
+      {id:'debt',name:'Госдолг (внутренний)',short:'Госдолг',c:'#7a5cff',calc:f=>f[3]},
+      {id:'budget',name:'Бюджетный канал (прочие операции РП)',short:'Бюджетный канал',c:'#8b93a8',calc:f=>f[2]-f[3]-f[4]-f[5]-f[6]}
+    );
+  }else{
+    arr.push(
+      {id:'rp',name:'Остатки РП и прочие операции',short:'Остатки РП',c:'#2447ff',calc:f=>f[2]},
+      {id:'cbrfx',name:'Операции ЦБ на валютном рынке',short:'ЦБ на валюте',c:'#ffb020',calc:f=>f[7]}
+    );
+  }
+  if(mode==='acc') arr.push({id:'cb',name:'Операции ЦБ по предоставлению/абсорбированию',short:'Операции ЦБ',c:'#8ecb00',calc:f=>f[8]});
+  return arr;
+}
 function weightFn(idxs,agg){
   const n=idxs.length;
   if(agg==='last'){
@@ -663,7 +673,7 @@ function weightFn(idxs,agg){
   };
 }
 function buildFacModel(mode){
-  const comps=mode==='def'?FAC_DEF_COMPS:FAC_ACC_COMPS;
+  const comps=facComps(mode);
   const sign=facSign(mode);
   const N=B.length;
   const dc=comps.map(()=>new Float64Array(N));
@@ -682,7 +692,12 @@ function buildFacModel(mode){
   }
   return {comps:comps,dailyComp:dc,dailyRes:resid,dailyActual:actual};
 }
-const FAC_MODEL={def:buildFacModel('def'),acc:buildFacModel('acc')};
+const FAC_MODELS={};
+function facModel(mode){
+  const key=mode+'|'+FAC.rp;
+  if(!FAC_MODELS[key]) FAC_MODELS[key]=buildFacModel(mode);
+  return FAC_MODELS[key];
+}
 
 function facPrevBucketIdxs(firstBucket){
   const gran=MAIN.gran, firstKey=firstBucket.key, firstIdx=firstBucket.idxs[0];
@@ -712,7 +727,7 @@ function factorCalc(){
   }
   const fb=groups.filter(g=>B[g.idxs[g.idxs.length-1]][0]>=FEFF_FIRST);
   if(!fb.length) return {buckets:[]};
-  const model=FAC_MODEL[FAC.mode];
+  const model=facModel(FAC.mode);
   const out=[];
   let prevIdxs=facPrevBucketIdxs(fb[0]);
   for(let bi=0; bi<fb.length; bi++){
@@ -737,7 +752,7 @@ function factorCalc(){
 }
 
 function facLegend(mode){
-  const comps=FAC_MODEL[mode].comps;
+  const comps=facModel(mode).comps;
   let h=comps.map(c=>'<span><i style="background:'+c.c+'"></i>'+c.name+'</span>').join('');
   if(FAC.view==='cum'){
     h+='<span><span style="display:inline-block;width:22px;border-top:2.5px dashed #101014;vertical-align:middle"></span>Необъяснённый фактор</span>';
@@ -792,7 +807,7 @@ function mountFac(svgHtml,comps,buckets,yOf,hoverHtml){
   hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
 }
 function facBarChart(buckets){
-  const comps=FAC_MODEL[FAC.mode].comps;
+  const comps=facModel(FAC.mode).comps;
   const n=buckets.length;
   let maxPos=0, maxNeg=0;
   buckets.forEach(b=>{
@@ -861,7 +876,7 @@ function facBarChart(buckets){
   mountFac(out,comps,buckets,idx=>y0-scale*buckets[idx].actual,null);
 }
 function facCumChart(buckets){
-  const comps=FAC_MODEL[FAC.mode].comps;
+  const comps=facModel(FAC.mode).comps;
   const n=buckets.length;
   const cum=comps.map(()=>[]);
   const cumRes=[], cumAct=[];
@@ -932,18 +947,22 @@ function renderFac(){
   const mode=FAC.mode;
   document.querySelectorAll('#segFacMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fm===mode?'true':'false'));
   document.querySelectorAll('#segFacView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fv===FAC.view?'true':'false'));
+  document.querySelectorAll('#segFacRp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rp===FAC.rp?'true':'false'));
   const data=factorCalc(), buckets=data.buckets;
-  const comps=FAC_MODEL[mode].comps;
+  const comps=facModel(mode).comps;
   document.getElementById('facHint').textContent=mode==='def'?'объясняем изменение дефицита ликвидности, млрд ₽':'объясняем изменение корсчетов, млрд ₽';
   facLegend(mode);
   let aa=MAIN.from, bb=MAIN.to; if(aa>bb){ const t=aa; aa=bb; bb=t; }
   const truncated=aa<FEFF_FIRST;
   document.getElementById('facLinkNote').textContent='Настройки основного графика: шаг — '+FAC_LINK[MAIN.gran]+', значение — '+FAC_LINK[MAIN.agg]+', период '+ruDate(aa)+'–'+ruDate(bb)+'.'+(truncated?' Факторы доступны с 11.01.2021, поэтому более ранние периоды не показаны.':'');
   const noteEl=document.getElementById('facNote');
+  const rpTxt=FAC.rp==='expanded'
+    ? '«Остатки РП и прочие операции» разложены: «Средства ФК» = депозиты и «репо» Федерального казначейства; «Госдолг» = движение средств по государственному внутреннему долгу; «Операции с валютой» = операции Минфина с валютой и операции ЦБ на внутреннем валютном рынке; «Бюджетный канал» = «Остатки РП и прочие операции» минус госдолг, средства ФК и операции Минфина с валютой. '
+    : '«Остатки РП и прочие операции» показаны одним фактором; операции ЦБ на валютном рынке выделены отдельно. ';
   if(mode==='def'){
-    noteEl.textContent='Все компоненты показаны с обратным знаком: приток ликвидности сокращает дефицит, отток — увеличивает (вклад = −фактор). «Остатки РП и прочие операции» разложены так: «Средства ФК» = депозиты и «репо» Федерального казначейства; «Госдолг» = движение средств по государственному внутреннему долгу; «Операции с валютой» = операции Минфина с валютой и операции ЦБ на внутреннем валютном рынке; «Бюджетный канал» = «Остатки РП и прочие операции» минус госдолг, средства ФК и операции Минфина с валютой. Операции Банка России по предоставлению и абсорбированию ликвидности не учитываются: они одновременно меняют требования/обязательства и корсчета. Необъяснённый фактор = фактическое изменение дефицита − сумма учтённых факторов (прочие операции, операции на возвратной основе, изменение УОР, округления и пропуски дат).';
+    noteEl.textContent='Все компоненты показаны с обратным знаком: приток ликвидности сокращает дефицит, отток — увеличивает (вклад = −фактор). '+rpTxt+'Операции Банка России по предоставлению и абсорбированию ликвидности не учитываются: они одновременно меняют требования/обязательства и корсчета. Необъяснённый фактор = фактическое изменение дефицита − сумма учтённых факторов (прочие операции, операции на возвратной основе, изменение УОР, округления и пропуски дат).';
   }else{
-    noteEl.textContent='Знак факторов — как в таблице ЦБ (положительный фактор увеличивает корсчета). «Остатки РП и прочие операции» разложены на средства ФК (депозиты и «репо» Федерального казначейства), госдолг, операции Минфина с валютой и бюджетный канал (остальное); в «Операции с валютой» также включены операции ЦБ на внутреннем валютном рынке. Учитываются все факторы, включая операции ЦБ по предоставлению и абсорбированию ликвидности. Необъяснённый фактор = фактическое изменение корсчетов − сумма факторов (прочие операции, округления и пропуски дат).';
+    noteEl.textContent='Знак факторов — как в таблице ЦБ (положительный фактор увеличивает корсчета). '+rpTxt+'Учитываются все факторы, включая операции ЦБ по предоставлению и абсорбированию ликвидности. Необъяснённый фактор = фактическое изменение корсчетов − сумма факторов (прочие операции, округления и пропуски дат).';
   }
   noteEl.textContent+=' Шаг и значение унаследованы от основного графика; для «среднее» вклад каждого фактора взвешивается по числу дней, чтобы сумма вкладов и необъяснённого остатка точно равнялась изменению среднего значения между периодами.';
   const sumEl=document.getElementById('facSummary');
@@ -967,6 +986,9 @@ document.querySelectorAll('#segFacMode button').forEach(b=>{
 });
 document.querySelectorAll('#segFacView button').forEach(b=>{
   b.addEventListener('click',()=>{ FAC.view=b.dataset.fv; renderFac(); });
+});
+document.querySelectorAll('#segFacRp button').forEach(b=>{
+  b.addEventListener('click',()=>{ FAC.rp=b.dataset.rp; renderFac(); });
 });
 
 /* ---------- общий тултип ---------- */
