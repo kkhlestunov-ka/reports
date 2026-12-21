@@ -209,13 +209,15 @@
         <span><i style="background:#ffb020"></i>Обязательства: депозиты, аукционы</span>
         <span><i style="background:#ff5a3c"></i>Обязательства: депозиты, ОПД</span>
         <span><i style="background:#a78bff"></i>Обязательства: КОБР</span>
+        <span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Дефицит (+)/профицит (−) ликвидности</span>
       </div>
       <div id="noteDef">
         <div class="formula">Дефицит = требования Банка России (стр. 4) − обязательства Банка России (стр. 9) + операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13) − (средства банков на корсчетах (стр. 14) − обязательные резервы, подлежащие усреднению (стр. 15)).</div>
         <p class="muted" style="margin:0">Ряд «без учета корсчетов» (стр. 3) исключает влияние остатков на корреспондентских счетах и обязательных резервов. «Шаг» задаёт группировку точек, «Значение» — последнее значение периода или среднее по дням периода. Наведите курсор или коснитесь графика, чтобы увидеть значения.</p>
       </div>
       <div id="noteStruct" style="display:none">
-        <p class="muted" style="margin:0">Требования (стр. 4 = 5 + 6 + 7 + 8) показаны вверх от нуля, обязательства (стр. 9 = 10 + 11 + 12) — вниз; цвета — компоненты. «Шаг» и «Значение» работают и здесь: «на дату» — последнее значение периода, «среднее» — среднее по дням периода. Отдельно, вне требований и обязательств, учитываются операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13): на 18.12.2026 — 273,3 млрд ₽. Наведите курсор или коснитесь графика для расшифровки.</p>
+        <div class="formula">Дефицит = требования (стр. 4 = 5 + 6 + 7 + 8) − обязательства (стр. 9 = 10 + 11 + 12) + операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13) − (средства банков на корсчетах (стр. 14) − обязательные резервы, подлежащие усреднению (стр. 15)). Чёрная линия на графике — именно дефицит ликвидности.</div>
+        <p class="muted" style="margin:0">Требования показаны вверх от нуля, обязательства — вниз; цвета — компоненты. Линия дефицита всегда выше (или ниже) зоны обязательств на величину операций на возвратной основе и разницы корсчетов и УОР; так график позволяет видеть не только структуру, но и итоговый дефицит с учётом всех слагаемых формулы. «Шаг» и «Значение» работают и здесь. Наведите курсор или коснитесь графика для расшифровки.</p>
       </div>
     </div>
   </section>
@@ -491,12 +493,14 @@ function renderMainDef(buckets){
 /* ---------- Режим «Структура» ---------- */
 function renderMainStruct(buckets){
   const n=buckets.length;
-  let maxV=0;
+  let maxV=0, maxDef=0, minDef=0;
   buckets.forEach(r=>{
     let rq=0, ob=0;
     REQ.forEach(c=>rq+=r[c.i]); OBL.forEach(c=>ob+=r[c.i]);
     if(rq>maxV)maxV=rq; if(ob>maxV)maxV=ob;
+    if(r[1]>maxDef)maxDef=r[1]; if(r[1]<minDef)minDef=r[1];
   });
+  maxV=Math.max(maxV,maxDef,Math.abs(minDef));
   const raw=Math.max(maxV,1)*1.15/4, mag=Math.pow(10,Math.floor(Math.log10(raw))), norm=raw/mag;
   let st = norm<=1?1 : norm<=2?2 : norm<=2.5?2.5 : norm<=5?5 : 10; st*=mag;
   const maxAll=Math.ceil(Math.max(maxV,1)*1.15/st)*st;
@@ -541,9 +545,23 @@ function renderMainStruct(buckets){
     const anchor=idx===0?'start':(idx===n-1?'end':'middle');
     out+='<text x="'+x(idx).toFixed(1)+'" y="'+(H-12)+'" text-anchor="'+anchor+'" font-size="10" fill="#74747c">'+bucketTick(buckets[idx])+'</text>';
   });
+  /* Линия дефицита/профицита: разность требований и обязательств с учётом стр. 13, -корсчетов и +УОР */
+  const defVals=buckets.map(r=>r[1]);
+  if(n>1){
+    let dd='';
+    for(let i=0;i<n;i++) dd+=(i?' L':'M')+x(i).toFixed(1)+' '+y(defVals[i]).toFixed(1);
+    out+='<path d="'+dd+'" fill="none" stroke="#101014" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  if(n<=40){
+    for(let i=0;i<n;i++){
+      out+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(defVals[i]).toFixed(1)+'" r="'+(n===1?6:3.4)+'" fill="#101014" stroke="#fff" stroke-width="1.5"/>';
+    }
+  }
   const lx=x(n-1)+9;
   out+='<text x="'+lx.toFixed(1)+'" y="'+(y(reqTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#2447ff">'+fmt(reqTotals[n-1])+'</text>';
   out+='<text x="'+lx.toFixed(1)+'" y="'+(y(-oblTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#ff5a3c">'+fmt(oblTotals[n-1])+'</text>';
+  out+='<text x="'+lx.toFixed(1)+'" y="'+(y(defVals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="800" fill="#101014">'+num(defVals[n-1])+'</text>';
+  out+='<text x="'+lx.toFixed(1)+'" y="'+(y(defVals[n-1])+16).toFixed(1)+'" font-size="9.5" fill="#74747c">дефицит</text>';
   out+='<rect id="mainHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
   out+='<g id="mainHover" pointer-events="none"></g>';
   out+='</svg>';
@@ -557,15 +575,16 @@ function renderMainStruct(buckets){
     if(n===1) idx=0;
     else { idx=Math.round((sx-padL)/plotW*(n-1)); idx=Math.max(0,Math.min(n-1,idx)); }
     const r=buckets[idx], xx=x(idx);
-    const yReq=y(reqTotals[idx]), yObl=y(-oblTotals[idx]);
+    const yReq=y(reqTotals[idx]), yObl=y(-oblTotals[idx]), yDef=y(defVals[idx]);
     hov.innerHTML='<line x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#101014" stroke-width="1" opacity=".35"/>'+
       '<circle cx="'+xx.toFixed(1)+'" cy="'+yReq.toFixed(1)+'" r="4" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>'+
-      '<circle cx="'+xx.toFixed(1)+'" cy="'+yObl.toFixed(1)+'" r="4" fill="#ff5a3c" stroke="#fff" stroke-width="1.5"/>';
+      '<circle cx="'+xx.toFixed(1)+'" cy="'+yObl.toFixed(1)+'" r="4" fill="#ff5a3c" stroke="#fff" stroke-width="1.5"/>'+
+      '<circle cx="'+xx.toFixed(1)+'" cy="'+yDef.toFixed(1)+'" r="4.2" fill="#101014" stroke="#fff" stroke-width="1.5"/>';
     let html='<b>'+bucketTitle(r)+'</b><br><span style="opacity:.8">'+aggNote(r)+'</span><br>Требования: <b>'+fmt(r[3])+'</b><br>';
     REQ.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+fmt(r[c.i])+'<br>'; });
     html+='Обязательства: <b>'+fmt(r[8])+'</b><br>';
     OBL.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+fmt(r[c.i])+'<br>'; });
-    html+='Дефицит ликвидности: <b>'+num(r[1])+'</b>';
+    html+='Дефицит ликвидности: <b>'+num(r[1])+'</b><br>Операции на возвратной основе (стр. 13): '+fmt(r[11])+'<br>Корсчета (стр. 14): '+fmt(r[13])+' · УОР (стр. 15): '+fmt(r[14]);
     placeTip(html,clientX,clientY);
   }
   function hide(){ hov.innerHTML=''; tip.style.opacity='0'; }
