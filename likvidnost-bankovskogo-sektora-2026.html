@@ -218,6 +218,13 @@
             <button data-fm="acc" aria-pressed="false">Изменение корсчетов</button>
           </div>
         </div>
+        <div class="ctrl">
+          <span class="lbl">Вид:</span>
+          <div class="seg" id="segFacView" role="group" aria-label="Вид факторного графика">
+            <button data-fv="bars" aria-pressed="false">по периодам</button>
+            <button data-fv="cum" aria-pressed="true">накопленно</button>
+          </div>
+        </div>
       </div>
       <p class="muted" id="facLinkNote" style="margin:0 0 10px"></p>
       <div class="formula" id="facSummary"></div>
@@ -225,10 +232,6 @@
       <div class="chart-scroll"><div id="chartFac"></div></div>
       <div class="legend" id="facLegend"></div>
       <p class="muted" id="facNote" style="margin:12px 0 0"></p>
-      <div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
-      <div class="mini-head" id="facTblHead">По периодам</div>
-      <div class="tbl-scroll" id="facTableWrap"></div>
-      <p class="tbl-note" id="facTblNote"></p>
     </div>
   </section>
 
@@ -617,21 +620,25 @@ document.querySelectorAll('#segRange button').forEach(b=>{
   b.addEventListener('click',()=>applyRange(b.dataset.r));
 });
 /* ---------- Факторы формирования ликвидности ---------- */
-const FAC={mode:'def'};
-const FAC_COMP_DEF=[
-  {k:1,sign:-1,name:'Изменение наличных денег',short:'Наличные',c:'#ff5a3c'},
-  {k:2,sign:-1,name:'Остатки РП и прочие операции',short:'РП и прочие',c:'#7a5cff'},
-  {k:7,sign:-1,name:'Операции ЦБ на валютном рынке',short:'ЦБ FX',c:'#ffb020'}
+const FAC={mode:'def',view:'cum'};
+const FAC_DEF_COMPS=[
+  {id:'cash',name:'Наличные деньги',short:'Наличные',c:'#ff5a3c',calc:f=>f[1]},
+  {id:'fx',name:'Операции с валютой (Минфин + ЦБ)',short:'Валюта',c:'#ffb020',calc:f=>f[6]+f[7]},
+  {id:'fk',name:'Средства Федерального казначейства',short:'Средства ФК',c:'#0fb5a5',calc:f=>f[4]+f[5]},
+  {id:'debt',name:'Госдолг (внутренний)',short:'Госдолг',c:'#7a5cff',calc:f=>f[3]},
+  {id:'budget',name:'Бюджетный канал (прочие операции РП)',short:'Бюджетный канал',c:'#8b93a8',calc:f=>f[2]-f[3]-f[4]-f[5]-f[6]}
 ];
-const FAC_COMP_ACC=[
-  {k:1,sign:+1,name:'Изменение наличных денег',short:'Наличные',c:'#ff5a3c'},
-  {k:2,sign:+1,name:'Остатки РП и прочие операции',short:'РП и прочие',c:'#7a5cff'},
-  {k:7,sign:+1,name:'Операции ЦБ на валютном рынке',short:'ЦБ FX',c:'#ffb020'},
-  {k:8,sign:+1,name:'Операции ЦБ по предоставлению/абсорбированию',short:'Операции ЦБ',c:'#2447ff'}
+const FAC_ACC_COMPS=[
+  {id:'cash',name:'Наличные деньги',short:'Наличные',c:'#ff5a3c',calc:f=>f[1]},
+  {id:'fx',name:'Операции с валютой (Минфин + ЦБ)',short:'Валюта',c:'#ffb020',calc:f=>f[6]+f[7]},
+  {id:'fk',name:'Средства Федерального казначейства',short:'Средства ФК',c:'#0fb5a5',calc:f=>f[4]+f[5]},
+  {id:'debt',name:'Госдолг (внутренний)',short:'Госдолг',c:'#7a5cff',calc:f=>f[3]},
+  {id:'budget',name:'Бюджетный канал (прочие операции РП)',short:'Бюджетный канал',c:'#8b93a8',calc:f=>f[2]-f[3]-f[4]-f[5]-f[6]},
+  {id:'cb',name:'Операции ЦБ по предоставлению/абсорбированию',short:'Операции ЦБ',c:'#8ecb00',calc:f=>f[8]}
 ];
 const FAC_LINK={d:'по дням',m:'по месяцам',q:'по кварталам',y:'по годам',last:'на дату',avg:'среднее по дням периода'};
 const F_EFF=new Map();
-let FEFF_FIRST=null, FEFF_LAST=null;
+let FEFF_FIRST=null;
 (function(){
   let bi=0;
   for(const r of F){
@@ -639,10 +646,10 @@ let FEFF_FIRST=null, FEFF_LAST=null;
     if(bi<B.length){
       F_EFF.set(B[bi][0],r);
       if(!FEFF_FIRST) FEFF_FIRST=B[bi][0];
-      FEFF_LAST=B[bi][0];
     }
   }
 })();
+function facSign(mode){ return mode==='def'?-1:1; }
 function weightFn(idxs,agg){
   const n=idxs.length;
   if(agg==='last'){
@@ -656,7 +663,8 @@ function weightFn(idxs,agg){
   };
 }
 function buildFacModel(mode){
-  const comps=mode==='def'?FAC_COMP_DEF:FAC_COMP_ACC;
+  const comps=mode==='def'?FAC_DEF_COMPS:FAC_ACC_COMPS;
+  const sign=facSign(mode);
   const N=B.length;
   const dc=comps.map(()=>new Float64Array(N));
   const actual=new Float64Array(N), resid=new Float64Array(N);
@@ -667,8 +675,7 @@ function buildFacModel(mode){
     actual[i]=a;
     let sum=0;
     for(let ci=0;ci<comps.length;ci++){
-      const raw=f?f[comps[ci].k]:0;
-      const v=comps[ci].sign*raw;
+      const v=f?sign*comps[ci].calc(f):0;
       dc[ci][i]=v; sum+=v;
     }
     resid[i]=a-sum;
@@ -704,9 +711,8 @@ function factorCalc(){
     g.idxs.push(i);
   }
   const fb=groups.filter(g=>B[g.idxs[g.idxs.length-1]][0]>=FEFF_FIRST);
-  if(!fb.length) return {buckets:[],totalBuckets:groups.length};
+  if(!fb.length) return {buckets:[]};
   const model=FAC_MODEL[FAC.mode];
-  const ti=FAC.mode==='def'?1:13;
   const out=[];
   let prevIdxs=facPrevBucketIdxs(fb[0]);
   for(let bi=0; bi<fb.length; bi++){
@@ -724,31 +730,69 @@ function factorCalc(){
       for(let ci=0;ci<comps.length;ci++) comps[ci]+=c*model.dailyComp[ci][s];
       resid+=c*model.dailyRes[s];
     }
-    const curVals=curIdxs.map(i=>B[i][ti]);
-    const prevVals=prevIdxs?prevIdxs.map(i=>B[i][ti]):null;
-    let vCur, vPrev;
-    if(MAIN.agg==='last'){
-      vCur=curVals[curVals.length-1];
-      vPrev=prevVals?prevVals[prevVals.length-1]:vCur;
-    }else{
-      vCur=curVals.reduce((s,v)=>s+v,0)/curVals.length;
-      vPrev=prevVals?prevVals.reduce((s,v)=>s+v,0)/prevVals.length:vCur;
-    }
-    out.push({key:g.key,n:curIdxs.length,start:B[curIdxs[0]][0],end:B[curIdxs[curIdxs.length-1]][0],comps:comps,resid:resid,actual:actualSum,actualDirect:vCur-vPrev});
+    out.push({key:g.key,n:curIdxs.length,start:B[curIdxs[0]][0],end:B[curIdxs[curIdxs.length-1]][0],comps:comps,resid:resid,actual:actualSum});
     prevIdxs=curIdxs;
   }
-  return {buckets:out,totalBuckets:groups.length};
+  return {buckets:out};
 }
 
 function facLegend(mode){
-  const comps=mode==='def'?FAC_COMP_DEF:FAC_COMP_ACC;
+  const comps=FAC_MODEL[mode].comps;
   let h=comps.map(c=>'<span><i style="background:'+c.c+'"></i>'+c.name+'</span>').join('');
-  h+='<span><i style="background:repeating-linear-gradient(45deg,#101014 0 2px,#e6e6ea 2px 5px)"></i>Необъяснённый фактор</span>';
+  if(FAC.view==='cum'){
+    h+='<span><span style="display:inline-block;width:22px;border-top:2.5px dashed #101014;vertical-align:middle"></span>Необъяснённый фактор</span>';
+    h+='<span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Итого (фактическое изменение)</span>';
+  }else{
+    h+='<span><i style="background:repeating-linear-gradient(45deg,#101014 0 2px,#e6e6ea 2px 5px)"></i>Необъяснённый фактор</span>';
+  }
   document.getElementById('facLegend').innerHTML=h;
 }
-function facChart(buckets){
-  const mode=FAC.mode;
-  const comps=FAC_MODEL[mode].comps;
+function facTipInfo(mode){
+  return mode==='def'?'изменение дефицита':'изменение корсчетов';
+}
+function mountFac(svgHtml,comps,buckets,yOf,hoverHtml){
+  const box=document.getElementById('chartFac');
+  box.innerHTML=svgHtml;
+  const svg=box.querySelector('svg'), hit=box.querySelector('#facHit'), hov=box.querySelector('#facHover');
+  const n=buckets.length;
+  function move(clientX,clientY){
+    const rect=svg.getBoundingClientRect();
+    const sx=(clientX-rect.left)*(960/rect.width);
+    let idx, xx;
+    if(FAC.view==='cum'){
+      const padL=64, plotW=960-64-28;
+      idx=n===1?0:Math.round((sx-padL)/plotW*(n-1));
+      idx=Math.max(0,Math.min(n-1,idx));
+      xx=n===1?padL+plotW/2:padL+idx*plotW/(n-1);
+    }else{
+      const padL=64, plotW=960-64-24, slot=plotW/n;
+      idx=Math.floor((sx-padL)/slot);
+      idx=Math.max(0,Math.min(n-1,idx));
+      xx=padL+slot*(idx+0.5);
+    }
+    const b=buckets[idx];
+    const yy=yOf(idx);
+    hov.innerHTML='<line x1="'+xx.toFixed(1)+'" y1="28" x2="'+xx.toFixed(1)+'" y2="'+(28+360-28-46).toFixed(1)+'" stroke="#101014" stroke-width="1" opacity=".35"/><circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="3.8" fill="#101014" stroke="#fff" stroke-width="1.4"/>';
+    let h;
+    if(hoverHtml){
+      h=hoverHtml(idx);
+    }else{
+      const note=MAIN.agg==='avg'?('среднее за период ('+b.n+' торг. дн.)'):(MAIN.gran==='d'?'на дату':'последняя дата периода — '+ruDate(b.end));
+      h='<b>'+bucketTitle(b)+'</b><br><span style="opacity:.8">'+note+'</span><br>'+facTipInfo(FAC.mode)+': <b>'+sgn(b.actual)+'</b> млрд ₽<br>';
+      comps.forEach((c,ci)=>{ h+=sq(c.c)+' '+c.name+': '+sgn(b.comps[ci])+'<br>'; });
+      h+='<span style="color:#101014">■</span> Необъяснённый фактор: <b>'+sgn(b.resid)+'</b>';
+    }
+    placeTip(h,clientX,clientY);
+  }
+  function hide(){ hov.innerHTML=''; tip.style.opacity='0'; }
+  hit.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  hit.addEventListener('mouseleave',hide);
+  hit.addEventListener('touchstart',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  hit.addEventListener('touchmove',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
+}
+function facBarChart(buckets){
+  const comps=FAC_MODEL[FAC.mode].comps;
   const n=buckets.length;
   let maxPos=0, maxNeg=0;
   buckets.forEach(b=>{
@@ -814,53 +858,80 @@ function facChart(buckets){
   out+='<rect id="facHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
   out+='<g id="facHover" pointer-events="none"></g>';
   out+='</svg>';
-  const box=document.getElementById('chartFac');
-  box.innerHTML=out;
-  const svg=box.querySelector('svg'), hit=box.querySelector('#facHit'), hov=box.querySelector('#facHover');
-  function move(clientX,clientY){
-    const rect=svg.getBoundingClientRect();
-    const sx=(clientX-rect.left)*(W/rect.width);
-    let idx=Math.floor((sx-padL)/slot);
-    idx=Math.max(0,Math.min(n-1,idx));
-    const b=buckets[idx], xc=padL+slot*(idx+0.5);
-    hov.innerHTML='<line x1="'+xc.toFixed(1)+'" y1="'+padT+'" x2="'+xc.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#101014" stroke-width="1" opacity=".35"/><circle cx="'+xc.toFixed(1)+'" cy="'+(y0-scale*b.actual).toFixed(1)+'" r="3.8" fill="#101014" stroke="#fff" stroke-width="1.4"/>';
-    const note=MAIN.agg==='avg'?('среднее за период ('+b.n+' торг. дн.)'):(MAIN.gran==='d'?'на дату':'последняя дата периода — '+ruDate(b.end));
-    let h='<b>'+bucketTitle(b)+'</b><br><span style="opacity:.8">'+note+'</span><br>'+
-      (FAC.mode==='def'?'Изменение дефицита': 'Изменение корсчетов')+': <b>'+sgn(b.actual)+'</b> млрд ₽<br>';
-    comps.forEach((c,ci)=>{ h+=sq(c.c)+' '+c.name+': '+sgn(b.comps[ci])+'<br>'; });
-    h+='<span style="color:#101014">■</span> Необъяснённый фактор: <b>'+sgn(b.resid)+'</b>';
-    placeTip(h,clientX,clientY);
-  }
-  function hide(){ hov.innerHTML=''; tip.style.opacity='0'; }
-  hit.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
-  hit.addEventListener('mouseleave',hide);
-  hit.addEventListener('touchstart',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
-  hit.addEventListener('touchmove',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
-  hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
+  mountFac(out,comps,buckets,idx=>y0-scale*buckets[idx].actual,null);
 }
-function facTable(buckets){
+function facCumChart(buckets){
   const comps=FAC_MODEL[FAC.mode].comps;
-  const total=buckets.length;
-  let shown=buckets, truncated=false;
-  if(buckets.length>24){ shown=buckets.slice(-24); truncated=true; }
-  let h='<table aria-label="Факторы формирования ликвидности по периодам"><thead><tr><th>Период</th>';
-  comps.forEach(c=>{ h+='<th class="num">'+c.short+'</th>'; });
-  h+='<th class="num">Необъяснено</th><th class="num">Итого</th></tr></thead><tbody>';
-  shown.forEach(b=>{
-    h+='<tr><td>'+bucketTick(b)+'</td>';
-    comps.forEach((c,ci)=>{ h+='<td class="num">'+sgn(b.comps[ci])+'</td>'; });
-    h+='<td class="num"><b>'+sgn(b.resid)+'</b></td><td class="num"><b>'+sgn(b.actual)+'</b></td></tr>';
+  const n=buckets.length;
+  const cum=comps.map(()=>[]);
+  const cumRes=[], cumAct=[];
+  const s=comps.map(()=>0);
+  let sr=0, sa=0;
+  buckets.forEach(b=>{
+    b.comps.forEach((v,ci)=>{ s[ci]+=v; cum[ci].push(s[ci]); });
+    sr+=b.resid; sa+=b.actual;
+    cumRes.push(sr); cumAct.push(sa);
   });
-  h+='</tbody></table>';
-  document.getElementById('facTableWrap').innerHTML=h;
-  document.getElementById('facTblHead').textContent='· шаг: '+FAC_LINK[MAIN.gran]+' · '+FAC_LINK[MAIN.agg]+' · млрд ₽';
-  let note=truncated?('Показаны последние 24 периода из '+total+'. '):'';
-  note+='Ряд факторов начинается 11.01.2021 (первое изменение — с 12.01.2021). Первый показанный период сравнивается с предыдущим периодом.';
-  document.getElementById('facTblNote').textContent=note;
+  let mn=0, mx=0;
+  for(let i=0;i<n;i++){
+    for(let ci=0;ci<comps.length;ci++){ const v=cum[ci][i]; if(v<mn)mn=v; if(v>mx)mx=v; }
+    if(cumRes[i]<mn)mn=cumRes[i]; if(cumRes[i]>mx)mx=cumRes[i];
+    if(cumAct[i]<mn)mn=cumAct[i]; if(cumAct[i]>mx)mx=cumAct[i];
+  }
+  const pad=(mx-mn)*0.08; mn-=pad; mx+=pad;
+  const ticks=niceTicks(mn,mx,6);
+  const W=960,H=360,padL=64,padR=28,padT=28,padB=46;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const x=i=> n===1 ? padL+plotW/2 : padL+i*plotW/(n-1);
+  const y=v=>padT+(mx-v)/(mx-mn)*plotH;
+  let out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Накопленные факторы формирования ликвидности">';
+  out+='<text x="6" y="13" font-size="10" fill="#74747c">млрд ₽</text>';
+  ticks.forEach(t=>{
+    const yy=y(t).toFixed(1);
+    const zero=Math.abs(t)<1e-9;
+    out+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="'+(zero?'#101014':'#f0f0f3')+'" stroke-width="1"'+(zero?' stroke-dasharray="3 3"':'')+'/>';
+    out+='<text x="'+(padL-8)+'" y="'+(y(t)+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#74747c">'+num(t,0)+'</text>';
+  });
+  if(n>=2){
+    comps.forEach((c,ci)=>{
+      let d='';
+      for(let i=0;i<n;i++) d+=(i?' L':'M')+x(i).toFixed(1)+' '+y(cum[ci][i]).toFixed(1);
+      out+='<path d="'+d+'" fill="none" stroke="'+c.c+'" stroke-width="2"/>';
+    });
+    let dr='';
+    for(let i=0;i<n;i++) dr+=(i?' L':'M')+x(i).toFixed(1)+' '+y(cumRes[i]).toFixed(1);
+    out+='<path d="'+dr+'" fill="none" stroke="#101014" stroke-width="2" stroke-dasharray="5 3"/>';
+    let da='';
+    for(let i=0;i<n;i++) da+=(i?' L':'M')+x(i).toFixed(1)+' '+y(cumAct[i]).toFixed(1);
+    out+='<path d="'+da+'" fill="none" stroke="#101014" stroke-width="2.6"/>';
+  }else{
+    comps.forEach((c,ci)=>{ out+='<circle cx="'+x(0).toFixed(1)+'" cy="'+y(cum[ci][0]).toFixed(1)+'" r="3.2" fill="'+c.c+'"/>'; });
+    out+='<circle cx="'+x(0).toFixed(1)+'" cy="'+y(cumAct[0]).toFixed(1)+'" r="4" fill="#101014"/>';
+  }
+  const lx=x(n-1);
+  out+='<circle cx="'+lx.toFixed(1)+'" cy="'+y(cumAct[n-1]).toFixed(1)+'" r="4.2" fill="#101014" stroke="#fff" stroke-width="1.5"/>';
+  out+='<text x="'+(lx-8).toFixed(1)+'" y="'+(y(cumAct[n-1])-9).toFixed(1)+'" text-anchor="end" font-size="11" font-weight="700" fill="#101014">'+sgn(cumAct[n-1])+'</text>';
+  const idxs=tickIdxs(n);
+  idxs.forEach(idx=>{
+    const anchor=idx===0?'start':(idx===n-1?'end':'middle');
+    out+='<text x="'+x(idx).toFixed(1)+'" y="'+(H-12)+'" text-anchor="'+anchor+'" font-size="10" fill="#74747c">'+bucketTick(buckets[idx])+'</text>';
+  });
+  out+='<rect id="facHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
+  out+='<g id="facHover" pointer-events="none"></g>';
+  out+='</svg>';
+  const hover=function(idx){
+    const b=buckets[idx];
+    let h='<b>'+bucketTitle(b)+'</b><br><span style="opacity:.8">накопленно с начала периода</span><br>'+facTipInfo(FAC.mode)+': <b>'+sgn(cumAct[idx])+'</b> млрд ₽<br>';
+    comps.forEach((c,ci)=>{ h+=sq(c.c)+' '+c.name+': '+sgn(cum[ci][idx])+'<br>'; });
+    h+='<span style="color:#101014">■</span> Необъяснённый фактор: <b>'+sgn(cumRes[idx])+'</b>';
+    return h;
+  };
+  mountFac(out,comps,buckets,idx=>y(cumAct[idx]),hover);
 }
 function renderFac(){
   const mode=FAC.mode;
-  guiFacMode(mode);
+  document.querySelectorAll('#segFacMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fm===mode?'true':'false'));
+  document.querySelectorAll('#segFacView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fv===FAC.view?'true':'false'));
   const data=factorCalc(), buckets=data.buckets;
   const comps=FAC_MODEL[mode].comps;
   document.getElementById('facHint').textContent=mode==='def'?'объясняем изменение дефицита ликвидности, млрд ₽':'объясняем изменение корсчетов, млрд ₽';
@@ -870,38 +941,32 @@ function renderFac(){
   document.getElementById('facLinkNote').textContent='Настройки основного графика: шаг — '+FAC_LINK[MAIN.gran]+', значение — '+FAC_LINK[MAIN.agg]+', период '+ruDate(aa)+'–'+ruDate(bb)+'.'+(truncated?' Факторы доступны с 11.01.2021, поэтому более ранние периоды не показаны.':'');
   const noteEl=document.getElementById('facNote');
   if(mode==='def'){
-    noteEl.textContent='Изменение дефицита ликвидности объясняется автономными факторами с обратным знаком: приток ликвидности банковской системы (положительный фактор ЦБ) сокращает дефицит, отток — увеличивает; вклад = −фактор. Операции Банка России по предоставлению и абсорбированию ликвидности не учитываются: они одновременно меняют требования/обязательства и корсчета. Необъяснённый фактор = фактическое изменение дефицита − сумма учтённых факторов (прочие операции, операции на возвратной основе, изменение УОР, округления и пропуски дат).';
+    noteEl.textContent='Все компоненты показаны с обратным знаком: приток ликвидности сокращает дефицит, отток — увеличивает (вклад = −фактор). «Остатки РП и прочие операции» разложены так: «Средства ФК» = депозиты и «репо» Федерального казначейства; «Госдолг» = движение средств по государственному внутреннему долгу; «Операции с валютой» = операции Минфина с валютой и операции ЦБ на внутреннем валютном рынке; «Бюджетный канал» = «Остатки РП и прочие операции» минус госдолг, средства ФК и операции Минфина с валютой. Операции Банка России по предоставлению и абсорбированию ликвидности не учитываются: они одновременно меняют требования/обязательства и корсчета. Необъяснённый фактор = фактическое изменение дефицита − сумма учтённых факторов (прочие операции, операции на возвратной основе, изменение УОР, округления и пропуски дат).';
   }else{
-    noteEl.textContent='Изменение остатков банков на корсчетах объясняется всеми факторами, включая операции ЦБ по предоставлению и абсорбированию ликвидности; знак — как в таблице ЦБ (положительный фактор увеличивает ликвидность). Необъяснённый фактор = фактическое изменение корсчетов − сумма факторов (прочие операции, округления и пропуски дат).';
+    noteEl.textContent='Знак факторов — как в таблице ЦБ (положительный фактор увеличивает корсчета). «Остатки РП и прочие операции» разложены на средства ФК (депозиты и «репо» Федерального казначейства), госдолг, операции Минфина с валютой и бюджетный канал (остальное); в «Операции с валютой» также включены операции ЦБ на внутреннем валютном рынке. Учитываются все факторы, включая операции ЦБ по предоставлению и абсорбированию ликвидности. Необъяснённый фактор = фактическое изменение корсчетов − сумма факторов (прочие операции, округления и пропуски дат).';
   }
   noteEl.textContent+=' Шаг и значение унаследованы от основного графика; для «среднее» вклад каждого фактора взвешивается по числу дней, чтобы сумма вкладов и необъяснённого остатка точно равнялась изменению среднего значения между периодами.';
   const sumEl=document.getElementById('facSummary');
   if(!buckets.length){
     document.getElementById('chartFac').innerHTML='<p class="muted" style="padding:24px 0">Нет данных: выбранный период не пересекается с рядом факторов ликвидности (доступен с 11.01.2021).</p>';
     sumEl.innerHTML='Нет данных за выбранный период.';
-    document.getElementById('facTableWrap').innerHTML='';
-    document.getElementById('facTblNote').textContent='';
     return;
   }
-  let tot={comps:comps.map(()=>0),resid:0,actual:0};
-  buckets.forEach(b=>{
-    for(let ci=0;ci<comps.length;ci++) tot.comps[ci]+=b.comps[ci];
-    tot.resid+=b.resid; tot.actual+=b.actual;
-  });
-  let s=comps.map((c,ci)=>c.short+' <b>'+sgn(tot.comps[ci])+'</b>').join(' · ');
-  sumEl.innerHTML=(mode==='def'?'Изменение дефицита ликвидности':'Изменение корсчетов')+' за выбранный период: <b>'+sgn(tot.actual)+'</b> млрд ₽ = объяснено факторами <b>'+sgn(tot.actual-tot.resid)+'</b> ('+s+') + необъяснённый фактор <b>'+sgn(tot.resid)+'</b>.';
-  facChart(buckets);
-  facTable(buckets);
+  if(FAC.view==='cum') facCumChart(buckets); else facBarChart(buckets);
+  const tot={comps:comps.map(()=>0),resid:0,actual:0};
+  buckets.forEach(b=>{ for(let ci=0;ci<comps.length;ci++) tot.comps[ci]+=b.comps[ci]; tot.resid+=b.resid; tot.actual+=b.actual; });
+  const parts=comps.map((c,ci)=>c.short+' <b>'+sgn(tot.comps[ci])+'</b>').join(' · ');
+  sumEl.innerHTML=(FAC.view==='cum'?'Накопленный итог за выбранный период — ':'')+(mode==='def'?'изменение дефицита ликвидности':'изменение корсчетов')+': <b>'+sgn(tot.actual)+'</b> млрд ₽ = объяснено факторами <b>'+sgn(tot.actual-tot.resid)+'</b> ('+parts+') + необъяснённый фактор <b>'+sgn(tot.resid)+'</b>.';
   if(window.innerWidth<=760){
     const sc=document.getElementById('chartFac').closest('.chart-scroll');
-    if(sc){ requestAnimationFrame(()=>{ sc.scrollLeft=sc.scrollWidth; }); }
+    if(sc){ const run=()=>{ sc.scrollLeft=sc.scrollWidth; }; requestAnimationFrame(run); setTimeout(run,100); }
   }
-}
-function guiFacMode(mode){
-  document.querySelectorAll('#segFacMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fm===mode?'true':'false'));
 }
 document.querySelectorAll('#segFacMode button').forEach(b=>{
   b.addEventListener('click',()=>{ FAC.mode=b.dataset.fm; renderFac(); });
+});
+document.querySelectorAll('#segFacView button').forEach(b=>{
+  b.addEventListener('click',()=>{ FAC.view=b.dataset.fv; renderFac(); });
 });
 
 /* ---------- общий тултип ---------- */
