@@ -101,18 +101,25 @@
   .mini-head{font-size:13px;font-weight:700;color:var(--navy);margin:0 0 6px}
   .mini-head span{font-weight:500;color:var(--muted);font-size:12px}
 
-  .fac-tbl{border-collapse:collapse;font-size:12px;min-width:max-content}
-  .fac-tbl th,.fac-tbl td{padding:6px 9px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+  .fac-tbl{border-collapse:separate;border-spacing:0;font-size:12px;min-width:max-content}
+  .fac-tbl th,.fac-tbl td{padding:6px 9px;border-bottom:1px solid var(--line-soft);white-space:nowrap;background:#fff}
   .fac-tbl thead th{background:#f6f6f8}
   .fac-tbl th.num,.fac-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}
-  .fac-tbl th:first-child,.fac-tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;min-width:190px;max-width:230px;white-space:normal}
+  .fac-tbl th:first-child,.fac-tbl td:first-child{position:sticky;left:0;z-index:1;text-align:left;min-width:190px;max-width:230px;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+  .fac-tbl td:first-child{background:#fff}
   .fac-tbl thead th:first-child{background:#f6f6f8;z-index:2}
+  .fac-tbl td:first-child:after,.fac-tbl th:first-child:after{content:"";position:absolute;top:0;right:-8px;bottom:0;width:8px;background:linear-gradient(to right,rgba(16,16,20,.10),rgba(16,16,20,0));pointer-events:none}
   .fac-tbl tr.row-total td{font-weight:800;background:rgba(36,71,255,.05)}
-  .fac-tbl tr.row-total td:first-child{color:var(--navy)}
+  .fac-tbl tr.row-total td:first-child{color:var(--navy);background:linear-gradient(rgba(36,71,255,.05),rgba(36,71,255,.05)),#fff;background-color:#fff}
   .fac-tbl tr.row-group td{font-weight:700;background:#f6f6f8}
-  .fac-tbl tr.row-child td:first-child{padding-left:24px;color:#3a3a42}
-  .fac-tbl tr.row-unexp td{font-weight:700;background:repeating-linear-gradient(45deg,rgba(16,16,20,.06) 0 2px,transparent 2px 7px)}
-  .fac-tbl tr.row-unexp td:first-child{padding-left:8px}
+  .fac-tbl tr.row-child td{background:#fff}
+  .fac-tbl tr.row-group td:first-child{background:#f6f6f8}
+  .fac-tbl tr.row-child td:first-child{padding-left:24px;color:#3a3a42;background:#fff}
+  .fac-tbl tr.row-unexp td{font-weight:700;background:repeating-linear-gradient(45deg,rgba(16,16,20,.06) 0 2px,#fff 2px 7px);background-color:#fff}
+  .fac-tbl tr.row-unexp td:first-child{background:#fff;padding-left:8px}
+  .fac-tbl.fac-cum{width:100%;max-width:560px;min-width:0;table-layout:fixed}
+  .fac-tbl.fac-cum th:first-child,.fac-tbl.fac-cum td:first-child{min-width:0;max-width:none;width:auto;overflow:visible;text-overflow:clip}
+  .fac-tbl.fac-cum th:last-child,.fac-tbl.fac-cum td:last-child{width:170px}
 
   #tip{position:fixed;pointer-events:none;background:#2447ff;color:#fff;font-size:12px;padding:7px 10px;border-radius:4px;opacity:0;transition:opacity .12s;z-index:50;max-width:270px;box-shadow:0 6px 18px rgba(0,0,0,.22);line-height:1.45}
   #tip b{color:#ffd166}
@@ -126,6 +133,8 @@
   }
   @media(max-width:560px){
     .fac-tbl th:first-child,.fac-tbl td:first-child{min-width:140px;max-width:140px;font-size:11px}
+    .fac-tbl.fac-cum th:first-child,.fac-tbl.fac-cum td:first-child{min-width:0;max-width:none;width:auto}
+    .fac-tbl.fac-cum th:last-child,.fac-tbl.fac-cum td:last-child{width:132px}
     .fac-tbl th,.fac-tbl td{padding:5px 6px}
     .fac-tbl tr.row-child td:first-child{padding-left:16px}
     table.snap{min-width:0;font-size:11px}
@@ -1036,11 +1045,26 @@ function renderFacTable(mode){
   const idx={};
   defs.forEach((c,i)=>{ idx[c.id]=i; });
   const childIdx=defs.map((c,i)=>c.group==='budgetOps'?i:-1).filter(i=>i>=0);
-  let shown=buckets, truncated=false;
-  if(buckets.length>48){ shown=buckets.slice(-48); truncated=true; }
   const totalLabel=mode==='def'?'Изменение индикатора ликвидности':'Изменение корсчетов';
+  const sums={comps:defs.map(()=>0),resid:0,actual:0};
+  buckets.forEach(b=>{
+    b.comps.forEach((v,ci)=>{ sums.comps[ci]+=v; });
+    sums.resid+=b.resid; sums.actual+=b.actual;
+  });
+  const cum=FAC.view==='cum';
+  let shown=[], truncated=false;
+  if(cum){
+    shown=[{label:'Накопленный итог за период',sums:sums}];
+  }else{
+    if(buckets.length>48){ shown=buckets.slice(-48); truncated=true; } else { shown=buckets; }
+  }
   function rowHtml(label,getter,cls){
     let cells='';
+    if(cum){
+      const v=getter(sums);
+      cells='<td class="num"><b>'+sgn(v)+'</b></td>';
+      return '<tr class="'+(cls||'')+'"><td>'+label+'</td>'+cells+'</tr>';
+    }
     let total=0;
     shown.forEach(b=>{
       const v=getter(b); total+=v;
@@ -1049,28 +1073,48 @@ function renderFacTable(mode){
     cells+='<td class="num"><b>'+sgn(total)+'</b></td>';
     return '<tr class="'+(cls||'')+'"><td>'+label+'</td>'+cells+'</tr>';
   }
-  let h='<table class="fac-tbl" aria-label="Детализация факторов ликвидности по периодам"><colgroup><col style="width:210px">'+shown.map(()=>'<col style="width:84px">').join('')+'<col style="width:84px"></colgroup><thead><tr><th>Показатель</th>';
-  shown.forEach(b=>{ h+='<th class="num">'+bucketTick(b)+'</th>'; });
-  h+='<th class="num">Итого</th></tr></thead><tbody>';
+  const getSum=(id)=>(src)=>src.comps?src.comps[idx[id]]:0;
+  let h;
+  if(cum){
+    h='<table class="fac-tbl fac-cum" aria-label="Накопленный итог факторов ликвидности"><thead><tr><th>Показатель</th><th class="num">Итог за период</th></tr></thead><tbody>';
+  }else{
+    h='<table class="fac-tbl fac-periods" aria-label="Детализация факторов ликвидности по периодам"><colgroup><col style="width:210px">'+shown.map(()=>'<col style="width:84px">').join('')+'<col style="width:84px"></colgroup><thead><tr><th>Показатель</th>';
+    shown.forEach(b=>{ h+='<th class="num">'+bucketTick(b)+'</th>'; });
+    h+='<th class="num">Итого</th></tr></thead><tbody>';
+  }
   h+=rowHtml(totalLabel,b=>b.actual,'row-total');
-  h+=rowHtml('Наличные',b=>b.comps[idx.cash],'');
-  h+=rowHtml('Операции бюджета',b=>childIdx.reduce((a,i)=>a+b.comps[i],0),'row-group');
+  h+=rowHtml('Наличные',getSum('cash'),'');
+  h+=rowHtml('Операции бюджета',b=>childIdx.reduce((a,i)=>a+(b.comps?b.comps[i]:0),0),'row-group');
   const children=defs.filter(c=>c.group==='budgetOps');
-  children.forEach(c=>{ h+=rowHtml(c.label,b=>b.comps[idx[c.id]],'row-child'); });
-  h+=rowHtml('Операции с валютой ЦБ',b=>b.comps[idx.cbrfx],'');
+  children.forEach(c=>{ h+=rowHtml(c.label,getSum(c.id),'row-child'); });
+  h+=rowHtml('Операции с валютой ЦБ',getSum('cbrfx'),'');
   if(mode==='acc'){
-    h+=rowHtml('Операции ЦБ по предоставлению/абсорбированию',b=>b.comps[idx.cb],'');
+    h+=rowHtml('Операции ЦБ по предоставлению/абсорбированию',getSum('cb'),'');
   }
   h+=rowHtml('Необъясненные факторы',b=>b.resid,'row-unexp');
   h+='</tbody></table>';
   wrap.innerHTML=h;
   const sc=wrap.closest('.tbl-scroll');
-  if(sc){ const run=()=>{ sc.scrollLeft=sc.scrollWidth; }; requestAnimationFrame(run); setTimeout(run,80); }
-  headEl.textContent='Детализация по периодам · '+FAC_LINK[MAIN.gran]+' · '+FAC_LINK[MAIN.agg]+' · млрд ₽';
+  if(sc){
+    if(cum){
+      sc.scrollLeft=0;
+    }else if(window.innerWidth<=760){
+      const run=()=>{ sc.scrollLeft=sc.scrollWidth; };
+      requestAnimationFrame(run); setTimeout(run,80);
+    }else{
+      sc.scrollLeft=0;
+    }
+  }
+  headEl.textContent=cum?'Детализация итогов за выбранный период · млрд ₽'
+    :('Детализация по периодам · '+FAC_LINK[MAIN.gran]+' · '+FAC_LINK[MAIN.agg]+' · млрд ₽');
   let note='';
-  if(truncated) note+='Показаны последние 48 периодов из '+buckets.length+'. ';
-  note+='Строки «Операции бюджета» и вложенные в неё «Бюджетный канал», «ФК», «Госдолг», «Операции с валютой» показываются всегда, независимо от переключателя «Операции РП». Значения — по периодам, млрд ₽.';
-  if(mode==='acc') note+=' В режиме объяснения корсчетов добавлена строка операций ЦБ по предоставлению/абсорбированию, чтобы сумма строк сходилась с итогом.';
+  if(cum){
+    note='Показан один столбец — накопленный итог всех вкладов за выбранный период; строки «Операции бюджета» и вложенные в неё сохраняют разбивку по источникам. ';
+  }else{
+    if(truncated) note+='Показаны последние 48 периодов из '+buckets.length+'. ';
+    note+='Строки «Операции бюджета» и вложенные в неё «Бюджетный канал», «ФК», «Госдолг», «Операции с валютой» показываются всегда, независимо от переключателя «Операции РП». Значения — по периодам, млрд ₽. ';
+  }
+  if(mode==='acc') note+='В режиме объяснения корсчетов добавлена строка операций ЦБ по предоставлению/абсорбированию, чтобы сумма строк сходилась с итогом.';
   noteEl.textContent=note;
 }
 
