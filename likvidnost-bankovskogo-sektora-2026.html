@@ -57,6 +57,17 @@
   .seg button:focus-visible{outline:2px solid #ffb020;outline-offset:2px}
   .range-row input[type="date"]{font-family:inherit;font-size:12.5px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;max-width:150px}
   .range-row input[type="date"]:focus-visible{outline:2px solid #ffb020;outline-offset:1px}
+  .sel{font-family:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;max-width:100%}
+  .sel:focus-visible{outline:2px solid #ffb020;outline-offset:1px}
+  .ctrl-wrap{margin-bottom:10px}
+  .sea-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:max-content}
+  .sea-tbl th,.sea-tbl td{padding:6px 9px;border-bottom:1px solid var(--line-soft);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+  .sea-tbl th:first-child,.sea-tbl td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:100px;width:100px}
+  .sea-tbl thead th{background:#f6f6f8}
+  .sea-tbl thead th:first-child{background:#f6f6f8;z-index:2}
+  .sea-tbl tr:last-child td{border-bottom:0}
+  .sea-tbl tbody tr:nth-child(even) td{background:#fafafb}
+  .sea-tbl tbody tr:nth-child(even) td:first-child{background:#fafafb}
 
   svg.chart{width:100%;height:auto;display:block;overflow:visible}
   .chart-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
@@ -133,6 +144,8 @@
     .chart-scroll svg.chart{min-width:860px}
     .swipe-hint{display:block}
     .seg button{padding:7px 10px;font-size:12.5px}
+    #segSeaMode{flex-wrap:wrap;border-radius:14px}
+    #segSeaMode button{flex:1 1 auto;padding:7px 9px;font-size:12px}
   }
   @media(max-width:560px){
     .fac-tbl th:first-child,.fac-tbl td:first-child{min-width:140px;max-width:140px;font-size:11px}
@@ -172,6 +185,7 @@
     <a href="#snap" data-t="snap">На сегодня</a>
     <a href="#main" data-t="main">Динамика ликвидности</a>
     <a href="#factors" data-t="factors">Факторы формирования</a>
+    <a href="#season" data-t="season">Сезонность факторов</a>
   </nav>
 
   <section id="snap">
@@ -300,6 +314,45 @@
         <summary>Примечания</summary>
         <p class="muted" id="facNote" style="margin:0 0 8px"></p>
         <p class="tbl-note" id="facTblNote" style="margin:0"></p>
+      </details>
+    </div>
+  </section>
+
+  <section id="season">
+    <div class="sec-head">
+      <h2>Сезонность факторов</h2>
+      <span class="hint" id="seaHint">сезонность одного фактора, млрд ₽</span>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctrl">
+          <span class="lbl">Фактор:</span>
+          <select id="seaFactor" class="sel" aria-label="Фактор"></select>
+        </div>
+      </div>
+      <div class="ctrl ctrl-wrap">
+        <span class="lbl">Вид:</span>
+        <div class="seg" id="segSeaMode" role="group" aria-label="Вид сезонности">
+          <button data-sm="month" aria-pressed="true">месяц по годам</button>
+          <button data-sm="last12" aria-pressed="false">12 месяцев</button>
+          <button data-sm="year" aria-pressed="false">год по месяцам</button>
+        </div>
+      </div>
+      <div class="ctrl ctrl-wrap" id="seaMonthRow">
+        <span class="lbl">Месяц:</span>
+        <select id="seaMonth" class="sel" aria-label="Месяц"></select>
+      </div>
+      <div class="formula" id="seaNote"></div>
+      <p class="swipe-hint">График прокручивается по горизонтали →</p>
+      <div class="chart-scroll"><div id="chartSea"></div></div>
+      <div class="legend" id="seaLegend"></div>
+      <div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
+      <div class="mini-head" id="seaTblHead">Детализация по годам</div>
+      <div class="tbl-scroll"><div id="seaTableWrap"></div></div>
+      <details class="notes">
+        <summary>Примечания</summary>
+        <p class="muted" id="seaLinkNote" style="margin:0 0 8px"></p>
+        <p class="muted" id="seaNoteText" style="margin:0"></p>
       </details>
     </div>
   </section>
@@ -1165,6 +1218,7 @@ function renderFac(){
   document.querySelectorAll('#segFacMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fm===mode?'true':'false'));
   document.querySelectorAll('#segFacView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fv===FAC.view?'true':'false'));
   document.querySelectorAll('#segFacRp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rp===FAC.rp?'true':'false'));
+  renderSeason();
   const data=factorCalc(), buckets=data.buckets;
   const comps=facModel(mode).comps;
   document.getElementById('facHint').textContent=mode==='def'?'объясняем изменение дефицита ликвидности, млрд ₽':'объясняем изменение корсчетов, млрд ₽';
@@ -1209,6 +1263,436 @@ document.querySelectorAll('#segFacView button').forEach(b=>{
 });
 document.querySelectorAll('#segFacRp button').forEach(b=>{
   b.addEventListener('click',()=>{ FAC.rp=b.dataset.rp; renderFac(); });
+});
+
+
+/* ---------- Сезонность факторов ---------- */
+const SEA={mode:'month',month:+LAST.slice(5,7),factor:'cash'};
+const SEA_CACHE={};
+
+function seasonFactors(mode){
+  const comps=facModel(mode).comps;
+  const arr=comps.map((c,i)=>({id:c.id,label:c.name,kind:'comp',ci:i}));
+  arr.push({id:'resid',label:'Необъяснённый фактор',kind:'resid'});
+  arr.push({id:'actual',label:mode==='def'?'Изменение дефицита ликвидности (итого)':'Изменение корсчетов (итого)',kind:'actual'});
+  return arr;
+}
+function seasonRows(){
+  const key=FAC.mode+'|'+FAC.rp+'|'+SEA.factor;
+  if(SEA_CACHE[key]) return SEA_CACHE[key];
+  const model=facModel(FAC.mode);
+  const defs=seasonFactors(FAC.mode);
+  const def=defs.find(d=>d.id===SEA.factor)||defs[0];
+  const rows=[];
+  for(let i=1;i<B.length;i++){
+    const date=B[i][0];
+    let v=null;
+    if(def.kind==='comp'){
+      const c=model.comps[def.ci];
+      const needX=(c.id==='rr'||c.id==='interest');
+      const has=F_EFF.has(date) && (!needX || NEW_EFF.has(date));
+      if(has) v=model.dailyComp[def.ci][i];
+    }else if(def.kind==='resid'){
+      if(F_EFF.has(date) && NEW_EFF.has(date)) v=model.dailyRes[i];
+    }else{
+      v=model.dailyActual[i];
+    }
+    if(v!==null && isFinite(v)) rows.push({date:date,y:+date.slice(0,4),m:+date.slice(5,7),d:+date.slice(8,10),v:v});
+  }
+  const out={def:def,rows:rows};
+  SEA_CACHE[key]=out;
+  return out;
+}
+function seaDaysInMonth(y,m){ return new Date(Date.UTC(y,m,0)).getUTCDate(); }
+function seaMonthPartialYM(ym){
+  const y=+ym.slice(0,4), m=+ym.slice(5,7);
+  const end=ym+'-'+String(seaDaysInMonth(y,m)).padStart(2,'0');
+  if(ym===FEFF_FIRST.slice(0,7) && +FEFF_FIRST.slice(8,10)>1) return true;
+  if(ym===LAST.slice(0,7) && LAST<end) return true;
+  return false;
+}
+function seaLineColor(i,n){
+  const l=n<=1?36:82-(82-36)*i/(n-1);
+  return 'hsl(223,82%,'+l.toFixed(0)+'%)';
+}
+function seaAvgLineDay(lines,maxDays){
+  const vals=new Array(maxDays+1).fill(null);
+  const full=lines.filter(l=>!l.partial);
+  const base=full.length?full:lines;
+  for(let d=1;d<=maxDays;d++){
+    let s=0,n=0;
+    base.forEach(l=>{ const v=l.values[d]; if(v!==null && v!==undefined){ s+=v; n++; } });
+    if(n) vals[d]=s/n;
+  }
+  return vals;
+}
+function seaBuildMonth(month){
+  const rr=seasonRows();
+  const byY=new Map();
+  rr.rows.forEach(r=>{ if(r.m!==month) return; let a=byY.get(r.y); if(!a){ a=[]; byY.set(r.y,a); } a.push(r); });
+  const years=[...byY.keys()].sort((a,b)=>a-b);
+  const maxDays=31;
+  const lines=years.map((y,i)=>{
+    const arr=new Array(maxDays+1).fill(null);
+    byY.get(y).forEach(r=>{ arr[r.d]=r.v; });
+    const partial=seaMonthPartialYM(y+'-'+String(month).padStart(2,'0'));
+    return {key:String(y),label:String(y),short:String(y),values:arr,partial:partial,
+      color:seaLineColor(i,years.length),width:i===years.length-1?2.8:1.5};
+  });
+  return {rows:rr,lines:lines,avg:{label:'Среднее',color:'#101014',dashed:true,width:1.8,values:seaAvgLineDay(lines,maxDays)},maxDays:maxDays,month:month,years:years};
+}
+function seaBuildLast12(){
+  const rr=seasonRows();
+  const seen=new Set(), keys=[];
+  rr.rows.forEach(r=>{ const k=r.date.slice(0,7); if(!seen.has(k)){ seen.add(k); keys.push(k); } });
+  keys.sort();
+  const use=keys.slice(-12);
+  const maxDays=31;
+  const months=use.map(k=>({key:k,label:MONTHS[+k.slice(5,7)-1]+' '+k.slice(2,4)}));
+  const lines=use.map((k,i)=>{
+    const arr=new Array(maxDays+1).fill(null);
+    rr.rows.forEach(r=>{ if(r.date.slice(0,7)===k) arr[r.d]=r.v; });
+    return {key:k,label:months[i].label,short:months[i].label,values:arr,partial:seaMonthPartialYM(k),
+      color:seaLineColor(i,use.length),width:i===use.length-1?2.8:1.5};
+  });
+  return {rows:rr,lines:lines,avg:{label:'Среднее',color:'#101014',dashed:true,width:1.8,values:seaAvgLineDay(lines,maxDays)},maxDays:maxDays,months:months};
+}
+function seaBuildYear(){
+  const rr=seasonRows();
+  const byY=new Map();
+  rr.rows.forEach(r=>{
+    let y=byY.get(r.y); if(!y){ y={vals:new Array(13).fill(null),part:new Set()}; byY.set(r.y,y); }
+    if(y.vals[r.m]===null) y.vals[r.m]=0;
+    y.vals[r.m]+=r.v;
+    if(seaMonthPartialYM(r.date.slice(0,7))) y.part.add(r.m);
+  });
+  const years=[...byY.keys()].sort((a,b)=>a-b);
+  const lines=years.map((y,i)=>{
+    const o=byY.get(y);
+    return {key:String(y),label:String(y),short:String(y),values:o.vals,partialMonths:o.part,
+      color:seaLineColor(i,years.length),width:i===years.length-1?2.8:1.5};
+  });
+  const avg={label:'Среднее',color:'#101014',dashed:true,width:1.8,values:new Array(13).fill(null)};
+  for(let m=1;m<=12;m++){
+    const full=lines.filter(l=>l.values[m]!==null && !l.partialMonths.has(m));
+    const use=full.length?full:lines.filter(l=>l.values[m]!==null);
+    if(use.length){ let s=0; use.forEach(l=>{ s+=l.values[m]; }); avg.values[m]=s/use.length; }
+  }
+  return {rows:rr,lines:lines,avg:avg,years:years};
+}
+function seaLegendHtml(lines,avg){
+  let h='';
+  lines.forEach(l=>{
+    const st='display:inline-block;width:16px;height:0;border-top:2px '+(l.dashed?'dashed ':'solid ')+l.color+';vertical-align:middle';
+    h+='<span><span style="'+st+'"></span>'+(l.width>=2.5?'<b>'+l.label+'</b>':l.label)+(l.partial?'*':'')+'</span>';
+  });
+  if(avg) h+='<span><span style="display:inline-block;width:16px;height:0;border-top:2px dashed #101014;vertical-align:middle"></span>'+avg.label+'</span>';
+  return h;
+}
+function seaCap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function seaRenderTable(lines,avg,rowKeys,rowLabel,firstCol){
+  const wrap=document.getElementById('seaTableWrap');
+  let h='<table class="sea-tbl"><thead><tr><th>'+firstCol+'</th>';
+  lines.forEach(l=>{ h+='<th>'+l.label+(l.partial?'*':'')+'</th>'; });
+  if(avg) h+='<th>'+avg.label+'</th>';
+  h+='</tr></thead><tbody>';
+  rowKeys.forEach(k=>{
+    h+='<tr><td>'+rowLabel(k)+'</td>';
+    lines.forEach(l=>{
+      const v=l.values[k];
+      h+='<td>'+(v===null||v===undefined?'—':sgn(v))+'</td>';
+    });
+    if(avg){
+      const av=avg.values[k];
+      h+='<td><b>'+(av===null||av===undefined?'—':sgn(av))+'</b></td>';
+    }
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  wrap.innerHTML=h;
+}
+function seaEmpty(msg){
+  document.getElementById('chartSea').innerHTML='<p class="muted" style="padding:24px 0">'+msg+'</p>';
+  document.getElementById('seaLegend').innerHTML='';
+  document.getElementById('seaTableWrap').innerHTML='';
+  document.getElementById('seaNote').textContent='Нет данных за выбранный период.';
+  document.getElementById('seaTblHead').textContent='Детализация';
+}
+function seaDrawDay(cfg){
+  const lines=cfg.lines, avg=cfg.avg, maxDays=cfg.maxDays||31;
+  if(!lines.length){ seaEmpty('Нет данных для выбранного месяца.'); return; }
+  let mn=0,mx=0;
+  function consider(v){ if(v!==null && v!==undefined && isFinite(v)){ if(v<mn)mn=v; if(v>mx)mx=v; } }
+  lines.forEach(l=>l.values.forEach(consider));
+  if(avg) avg.values.forEach(consider);
+  if(mx-mn<1e-9){ mx=mn+1; mn-=1; }
+  const pad=(mx-mn)*0.08; mn-=pad; mx+=pad;
+  const ticks=niceTicks(mn,mx,6);
+  const W=960,H=360,padL=64,padR=24,padT=28,padB=46;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const x=d=>maxDays===1?padL+plotW/2:padL+(d-1)*plotW/(maxDays-1);
+  const y=v=>padT+(mx-v)/(mx-mn)*plotH;
+  let out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfg.aria+'">';
+  out+='<text x="6" y="13" font-size="10" fill="#74747c">млрд ₽</text>';
+  out+='<text x="'+(W-padR)+'" y="13" text-anchor="end" font-size="10" fill="#74747c">день месяца</text>';
+  ticks.forEach(t=>{
+    const yy=y(t).toFixed(1), zero=Math.abs(t)<1e-9;
+    out+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="'+(zero?'#101014':'#f0f0f3')+'" stroke-width="1"'+(zero?' stroke-dasharray="3 3"':'')+'/>';
+    out+='<text x="'+(padL-8)+'" y="'+(y(t)+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#74747c">'+num(t,0)+'</text>';
+  });
+  function path(vals,color,width,dashed){
+    let d='';
+    for(let k=1;k<=maxDays;k++){
+      const v=vals[k];
+      if(v===null||v===undefined||!isFinite(v)) continue;
+      d+=(d?' L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1);
+    }
+    if(!d) return '';
+    return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"'+(dashed?' stroke-dasharray="5 3"':'')+' stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  lines.forEach((l,li)=>{
+    const w = (li===lines.length-1 ? 2.8 : 1.4) * (lines.length>8 && li!==lines.length-1 ? 0.85 : 1);
+    out+=path(l.values,l.color,w,l.dashed);
+  });
+  if(avg) out+=path(avg.values,avg.color,avg.width||1.8,true);
+  const last=lines[lines.length-1];
+  for(let k=1;k<=maxDays;k++){
+    const v=last.values[k];
+    if(v!==null && v!==undefined) out+='<circle cx="'+x(k).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.6" fill="'+last.color+'" stroke="#fff" stroke-width="1"/>';
+  }
+  const tickDays=[1,5,10,15,20,25,maxDays].filter((d,i,a)=>a.indexOf(d)===i);
+  tickDays.forEach(d=>{
+    const anchor=d===1?'start':(d===maxDays?'end':'middle');
+    out+='<text x="'+x(d).toFixed(1)+'" y="'+(H-12)+'" text-anchor="'+anchor+'" font-size="10" fill="#74747c">'+d+'</text>';
+  });
+  out+='<rect id="seaHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
+  out+='<g id="seaHover" pointer-events="none"></g>';
+  out+='</svg>';
+  const box=document.getElementById('chartSea');
+  box.innerHTML=out;
+  const svg=box.querySelector('svg'), hit=box.querySelector('#seaHit'), hov=box.querySelector('#seaHover');
+  const present=[];
+  for(let d=1;d<=maxDays;d++){
+    if(lines.some(l=>l.values[d]!==null && l.values[d]!==undefined) || (avg && avg.values[d]!==null && avg.values[d]!==undefined)) present.push(d);
+  }
+  function move(clientX,clientY){
+    const rect=svg.getBoundingClientRect();
+    const sx=(clientX-rect.left)*(W/rect.width);
+    const raw=1+(sx-padL)/plotW*(maxDays-1);
+    let day=present[0];
+    if(!present.length) return;
+    let best=1e9;
+    present.forEach(d=>{ const diff=Math.abs(d-raw); if(diff<best){ best=diff; day=d; } });
+    const xx=x(day);
+    let hv='<line x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#101014" stroke-width="1" opacity=".35"/>';
+    let h='<b>'+cfg.tipTitle(day)+'</b><br><span style="opacity:.8">вклад фактора, млрд ₽ за день</span><br>';
+    const rev=lines.slice().reverse();
+    rev.forEach(l=>{
+      const v=l.values[day];
+      if(v===null||v===undefined) return;
+      hv+='<circle cx="'+xx.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(l===last?4:2.8)+'" fill="'+l.color+'" stroke="#fff" stroke-width="1.2"/>';
+      h+=sq(l.color)+' '+l.label+(l.partial?'*':'')+': '+sgn(v)+'<br>';
+    });
+    if(avg){
+      const av=avg.values[day];
+      if(av!==null && av!==undefined){
+        hv+='<circle cx="'+xx.toFixed(1)+'" cy="'+y(av).toFixed(1)+'" r="3.2" fill="#101014" stroke="#fff" stroke-width="1"/>';
+        h+='<span style="color:#101014">┄</span> '+avg.label+': '+sgn(av)+'<br>';
+      }
+    }
+    hov.innerHTML=hv;
+    placeTip(h,clientX,clientY);
+  }
+  function hide(){ hov.innerHTML=''; tip.style.opacity='0'; }
+  hit.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  hit.addEventListener('mouseleave',hide);
+  hit.addEventListener('touchstart',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  hit.addEventListener('touchmove',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
+}
+function seaDrawYear(cfg){
+  const lines=cfg.lines, avg=cfg.avg;
+  if(!lines.length){ seaEmpty('Нет данных для выбранного года.'); return; }
+  let mn=0,mx=0;
+  function consider(v){ if(v!==null && v!==undefined && isFinite(v)){ if(v<mn)mn=v; if(v>mx)mx=v; } }
+  lines.forEach(l=>l.values.forEach(consider));
+  if(avg) avg.values.forEach(consider);
+  if(mx-mn<1e-9){ mx=mn+1; mn-=1; }
+  const pad=(mx-mn)*0.08; mn-=pad; mx+=pad;
+  const ticks=niceTicks(mn,mx,6);
+  const W=960,H=360,padL=64,padR=24,padT=28,padB=46;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  const slot=plotW/12;
+  const x=m=>padL+slot*(m-0.5);
+  const y=v=>padT+(mx-v)/(mx-mn)*plotH;
+  let out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfg.aria+'">';
+  out+='<text x="6" y="13" font-size="10" fill="#74747c">млрд ₽</text>';
+  out+='<text x="'+(W-padR)+'" y="13" text-anchor="end" font-size="10" fill="#74747c">месяц года</text>';
+  ticks.forEach(t=>{
+    const yy=y(t).toFixed(1), zero=Math.abs(t)<1e-9;
+    out+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="'+(zero?'#101014':'#f0f0f3')+'" stroke-width="1"'+(zero?' stroke-dasharray="3 3"':'')+'/>';
+    out+='<text x="'+(padL-8)+'" y="'+(y(t)+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="#74747c">'+num(t,0)+'</text>';
+  });
+  function path(vals,color,width,dashed){
+    let d='';
+    for(let m=1;m<=12;m++){
+      const v=vals[m];
+      if(v===null||v===undefined||!isFinite(v)) continue;
+      d+=(d?' L':'M')+x(m).toFixed(1)+' '+y(v).toFixed(1);
+    }
+    if(!d) return '';
+    return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"'+(dashed?' stroke-dasharray="5 3"':'')+' stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  lines.forEach((l,li)=>{
+    const w = (li===lines.length-1 ? 2.8 : 1.4) * (lines.length>8 && li!==lines.length-1 ? 0.85 : 1);
+    out+=path(l.values,l.color,w,l.dashed);
+  });
+  if(avg) out+=path(avg.values,avg.color,avg.width||1.8,true);
+  const last=lines[lines.length-1];
+  for(let m=1;m<=12;m++){
+    const v=last.values[m];
+    if(v!==null && v!==undefined) out+='<circle cx="'+x(m).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.6" fill="'+last.color+'" stroke="#fff" stroke-width="1"/>';
+  }
+  for(let m=1;m<=12;m++){
+    out+='<text x="'+x(m).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="10" fill="#74747c">'+MONTHS[m-1]+'</text>';
+  }
+  out+='<rect id="seaHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
+  out+='<g id="seaHover" pointer-events="none"></g>';
+  out+='</svg>';
+  const box=document.getElementById('chartSea');
+  box.innerHTML=out;
+  const svg=box.querySelector('svg'), hit=box.querySelector('#seaHit'), hov=box.querySelector('#seaHover');
+  function move(clientX,clientY){
+    const rect=svg.getBoundingClientRect();
+    const sx=(clientX-rect.left)*(W/rect.width);
+    let m=Math.floor((sx-padL)/slot)+1;
+    m=Math.max(1,Math.min(12,m));
+    const xx=x(m);
+    let hv='<line x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#101014" stroke-width="1" opacity=".35"/>';
+    let h='<b>'+seaCap(FULLM[m-1])+'</b><br><span style="opacity:.8">вклад фактора, млрд ₽ за месяц</span><br>';
+    const rev=lines.slice().reverse();
+    rev.forEach(l=>{
+      const v=l.values[m];
+      if(v===null||v===undefined) return;
+      hv+='<circle cx="'+xx.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(l===last?4:2.8)+'" fill="'+l.color+'" stroke="#fff" stroke-width="1.2"/>';
+      h+=sq(l.color)+' '+l.label+(l.partialMonths && l.partialMonths.has(m)?'*':'')+': '+sgn(v)+'<br>';
+    });
+    if(avg){
+      const av=avg.values[m];
+      if(av!==null && av!==undefined){
+        hv+='<circle cx="'+xx.toFixed(1)+'" cy="'+y(av).toFixed(1)+'" r="3.2" fill="#101014" stroke="#fff" stroke-width="1"/>';
+        h+='<span style="color:#101014">┄</span> '+avg.label+': '+sgn(av)+'<br>';
+      }
+    }
+    hov.innerHTML=hv;
+    placeTip(h,clientX,clientY);
+  }
+  function hide(){ hov.innerHTML=''; tip.style.opacity='0'; }
+  hit.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  hit.addEventListener('mouseleave',hide);
+  hit.addEventListener('touchstart',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  hit.addEventListener('touchmove',e=>{ if(e.touches[0]) move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
+}
+function renderSeason(){
+  const defs=seasonFactors(FAC.mode);
+  if(!defs.some(d=>d.id===SEA.factor)) SEA.factor='cash';
+  if(!defs.some(d=>d.id===SEA.factor)) SEA.factor=defs[0].id;
+  const sel=document.getElementById('seaFactor');
+  sel.innerHTML=defs.map(d=>'<option value="'+d.id+'">'+d.label+'</option>').join('');
+  sel.value=SEA.factor;
+  const ms=document.getElementById('seaMonth');
+  if(!ms.options.length) ms.innerHTML=FULLM.map((m,i)=>'<option value="'+(i+1)+'">'+seaCap(m)+'</option>').join('');
+  ms.value=String(SEA.month);
+  document.querySelectorAll('#segSeaMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===SEA.mode?'true':'false'));
+  document.getElementById('seaMonthRow').style.display=SEA.mode==='month'?'':'none';
+  const hint=document.getElementById('seaHint');
+  const rr=seasonRows();
+  const factorName=rr.def.label;
+  const signTxt=FAC.mode==='def'
+    ? 'вклад в изменение дефицита ликвидности (обратный знак фактора ЦБ)'
+    : 'вклад в изменение корсчетов (знак как в таблице ЦБ)';
+  document.getElementById('seaLinkNote').textContent='Показан один фактор: «'+factorName+'» — '+signTxt+', млрд ₽. Ряд факторов доступен с '+ruDate(FEFF_FIRST)+'; до 09.01.2017 бюджетные операции в архиве даны без разбивки.';
+  document.getElementById('seaNoteText').textContent='Значения — дневной вклад выбранного фактора (млрд ₽); при суммировании по дням получаются изменения за месяц. «Месяц по годам» сопоставляет один и тот же календарный месяц за все доступные годы по дням месяца. «Последние 12 месяцев» сопоставляет последние 12 календарных месяцев по дням месяца. «Год по месяцам» суммирует дневные значения внутри каждого месяца. Пунктирная линия «Среднее» считается по полным годам/месяцам; неполные месяцы (начало ряда в январе 2014 года и текущий декабрь 2026 года) отмечены звёздочкой.';
+  if(!rr.rows.length){
+    seaEmpty('Нет данных по выбранному фактору.');
+    return;
+  }
+  const mode=SEA.mode;
+  if(mode==='month'){
+    const data=seaBuildMonth(SEA.month);
+    hint.textContent='по дням выбранного месяца · линии — годы · млрд ₽';
+    document.getElementById('seaTblHead').textContent='Детализация по дням месяца · '+seaCap(FULLM[SEA.month-1])+' · млрд ₽';
+    seaDrawDay({
+      lines:data.lines,avg:data.avg,maxDays:31,
+      tipTitle:d=>'День '+d+' · '+FULLM[SEA.month-1],
+      aria:'Сезонность фактора по дням месяца '+FULLM[SEA.month-1]
+    });
+    document.getElementById('seaLegend').innerHTML=seaLegendHtml(data.lines,data.avg);
+    const rowKeys=Array.from({length:31},(_,i)=>i+1);
+    seaRenderTable(data.lines,data.avg,rowKeys,k=>String(k),'День месяца');
+    const sums=data.lines.map(l=>{
+      let s=0; for(let d=1;d<=31;d++){ const v=l.values[d]; if(v!==null && v!==undefined) s+=v; } return s;
+    });
+    const fullSums=sums.filter((v,i)=>!data.lines[i].partial);
+    const use=fullSums.length?fullSums:sums;
+    const avgSum=use.reduce((a,b)=>a+b,0)/use.length;
+    const li=data.lines.length-1, lastL=data.lines[li], lastSum=sums[li];
+    document.getElementById('seaNote').innerHTML='<b>'+seaCap(FULLM[SEA.month-1])+'</b> · сумма фактора «'+factorName+'» за месяц: в среднем по '+(fullSums.length?'полным годам':'годам')+' <b>'+sgn(avgSum)+'</b> млрд ₽; в '+lastL.label+' году — <b>'+sgn(lastSum)+'</b>'+(lastL.partial?' (неполный месяц, данные по '+ruDate(LAST)+')':'')+'.';
+  }else if(mode==='last12'){
+    const data=seaBuildLast12();
+    const rng=data.months.length?data.months[0].label+'–'+data.months[data.months.length-1].label:'';
+    hint.textContent='по дням месяца · линии — последние 12 месяцев · млрд ₽';
+    document.getElementById('seaTblHead').textContent='Детализация по дням последних 12 месяцев · '+rng+' · млрд ₽';
+    seaDrawDay({
+      lines:data.lines,avg:data.avg,maxDays:31,
+      tipTitle:d=>'День '+d+' · '+rng,
+      aria:'Сезонность фактора по дням последних 12 месяцев'
+    });
+    document.getElementById('seaLegend').innerHTML=seaLegendHtml(data.lines,data.avg);
+    const rowKeys=Array.from({length:31},(_,i)=>i+1);
+    seaRenderTable(data.lines,data.avg,rowKeys,k=>String(k),'День месяца');
+    const sums=data.lines.map(l=>{
+      let s=0; for(let d=1;d<=31;d++){ const v=l.values[d]; if(v!==null && v!==undefined) s+=v; } return s;
+    });
+    const total=sums.reduce((a,b)=>a+b,0);
+    const li=data.lines.length-1, lastL=data.lines[li], lastSum=sums[li];
+    document.getElementById('seaNote').innerHTML='Последние '+data.lines.length+' месяцев ('+rng+'): сумма фактора «'+factorName+'» <b>'+sgn(total)+'</b> млрд ₽, в среднем <b>'+sgn(total/data.lines.length)+'</b> в месяц; '+lastL.label+' — <b>'+sgn(lastSum)+'</b>'+(lastL.partial?' (неполный месяц, данные по '+ruDate(LAST)+')':'')+'.';
+  }else{
+    const data=seaBuildYear();
+    hint.textContent='по месяцам года · линии — годы · млрд ₽';
+    document.getElementById('seaTblHead').textContent='Детализация по месяцам года · млрд ₽';
+    seaDrawYear({
+      lines:data.lines,avg:data.avg,
+      tipTitle:m=>seaCap(FULLM[m-1]),
+      aria:'Сезонность фактора по месяцам года'
+    });
+    document.getElementById('seaLegend').innerHTML=seaLegendHtml(data.lines,data.avg);
+    const rowKeys=Array.from({length:12},(_,i)=>i+1);
+    seaRenderTable(data.lines,data.avg,rowKeys,k=>seaCap(FULLM[k-1]),'Месяц');
+    let sumAvg=0, maxM=-1, minM=-1;
+    for(let m=1;m<=12;m++){
+      const v=data.avg.values[m];
+      if(v===null||v===undefined) continue;
+      sumAvg+=v;
+      if(maxM<0 || v>data.avg.values[maxM]) maxM=m;
+      if(minM<0 || v<data.avg.values[minM]) minM=m;
+    }
+    const last=data.lines[data.lines.length-1];
+    let lastTotal=0;
+    for(let m=1;m<=12;m++){ const v=last.values[m]; if(v!==null && v!==undefined) lastTotal+=v; }
+    let txt='Среднее за год по полным месяцам: <b>'+sgn(sumAvg)+'</b> млрд ₽';
+    if(maxM>0) txt+='; максимум — '+FULLM[maxM-1]+' ('+sgn(data.avg.values[maxM])+'), минимум — '+FULLM[minM-1]+' ('+sgn(data.avg.values[minM])+')';
+    txt+='; '+last.label+': <b>'+sgn(lastTotal)+'</b>'+(last.partialMonths.size?' (включая неполный месяц)':'')+'.';
+    document.getElementById('seaNote').innerHTML=txt;
+  }
+  const sc=document.getElementById('chartSea').closest('.chart-scroll');
+  if(sc) sc.scrollLeft=0;
+}
+document.getElementById('seaFactor').addEventListener('change',e=>{ SEA.factor=e.target.value; renderSeason(); });
+document.getElementById('seaMonth').addEventListener('change',e=>{ SEA.month=+e.target.value; renderSeason(); });
+document.querySelectorAll('#segSeaMode button').forEach(b=>{
+  b.addEventListener('click',()=>{ SEA.mode=b.dataset.sm; renderSeason(); });
 });
 
 /* ---------- общий тултип ---------- */
