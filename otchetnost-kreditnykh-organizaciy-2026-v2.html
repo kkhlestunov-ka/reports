@@ -328,9 +328,9 @@
         <div class="ctrl">
           <span class="lbl">Шкала X:</span>
           <div class="seg" id="segNormScale" role="group" aria-label="Шкала X">
-            <button data-s="auto" aria-pressed="true">авто</button>
+            <button data-s="log" aria-pressed="true">лог. шкала</button>
+            <button data-s="auto" aria-pressed="false">авто</button>
             <button data-s="all" aria-pressed="false">все значения</button>
-            <button data-s="log" aria-pressed="false">лог. шкала</button>
           </div>
         </div>
       </div>
@@ -650,7 +650,7 @@ const YEARS = [...new Set(DATES.map((d) => d.slice(0, 4)))].sort();
 const state = {
   group: 'top30',
   step: 'year',
-  scale: 'auto',
+  scale: 'log',
   monthFrom: DATES.length >= 12 ? DATES[DATES.length - 12] : DATES[0],
   monthTo: DATES[DATES.length - 1],
   selectedBanks: [],
@@ -720,8 +720,12 @@ function updateNormButtons() {
 }
 function setMonthPeriod(from, to, quick = null) {
   const minD = DATES[0], maxD = DATES[DATES.length - 1];
-  from = Math.max(minD, Math.min(maxD, from));
-  to = Math.max(minD, Math.min(maxD, to));
+  const clamp = (v, fallback) => {
+    if (!v) return fallback;
+    return v < minD ? minD : v > maxD ? maxD : v;
+  };
+  from = clamp(from, minD);
+  to = clamp(to, maxD);
   if (from > to) { const t = from; from = to; to = t; }
   state.monthFrom = from; state.monthTo = to;
   $('#normFrom').value = from; $('#normTo').value = to;
@@ -816,6 +820,43 @@ function valueForRow(code, reg, row) {
   return v != null && isFinite(v) ? {v, date: row.indices[0].d} : null;
 }
 
+function niceLogDown(v) {
+  if (!v || !isFinite(v) || v <= 0) return 0.1;
+  const e = Math.floor(Math.log10(v));
+  const base = Math.pow(10, e);
+  const mult = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10];
+  let best = base;
+  for (const m of mult) { const x = m * base; if (x <= v * 1.000001) best = x; }
+  return best;
+}
+function niceLogUp(v) {
+  if (!v || !isFinite(v) || v <= 0) return 1;
+  const e = Math.floor(Math.log10(v));
+  const base = Math.pow(10, e);
+  const mult = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10];
+  for (const m of mult) { const x = m * base; if (x >= v * 0.999999) return x; }
+  return 10 * base;
+}
+function logTicks(lo, hi) {
+  const decades = Math.log10(hi) - Math.log10(lo);
+  const mult = decades <= 2.2 ? [1, 2, 5] : [1];
+  const out = [];
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) {
+    const base = Math.pow(10, e);
+    mult.forEach((m) => {
+      const v = m * base;
+      if (v >= lo * 0.999999 && v <= hi * 1.000001) out.push(+v.toPrecision(8));
+    });
+  }
+  if (!out.some((v) => Math.abs(v - lo) / lo < 0.04)) out.push(+lo.toPrecision(8));
+  if (!out.some((v) => Math.abs(v - hi) / hi < 0.04)) out.push(+hi.toPrecision(8));
+  return [...new Set(out)].sort((a,b) => a-b);
+}
+function fmtLogTick(v) {
+  const nd = v >= 10 ? 0 : (v >= 1 ? (Number.isInteger(v) ? 0 : 1) : (v >= 0.1 ? 1 : 2));
+  return fmtNum(v, nd);
+}
+
 function renderNormSection(section) {
   const code = section === 'cap' ? state.capNorm : state.liqNorm;
   const cfg = NORMS[code];
@@ -865,15 +906,14 @@ function renderNormSection(section) {
   };
   let xTop, xLowLog, xTopLog, xTicks = [], clipCount = 0;
   if (state.scale === 'log') {
-    const low = Math.max(0.1, Math.min(allMin * 0.8, cfg.limit * 0.8));
-    const high = Math.max(allMax * 1.08, cfg.limit * 1.15);
-    xLowLog = Math.pow(10, Math.floor(Math.log10(low)));
-    xTopLog = Math.pow(10, Math.ceil(Math.log10(high)));
+    const positive = values.filter((v) => v > 0);
+    const minPositive = positive.length ? Math.min(...positive) : cfg.limit * 0.5;
+    const low = Math.max(0.005, Math.min(minPositive * 0.9, cfg.limit * 0.95));
+    const high = Math.max(allMax * 1.04, cfg.limit * 1.08);
+    xLowLog = niceLogDown(low);
+    xTopLog = niceLogUp(high);
     if (xTopLog <= xLowLog) xTopLog = xLowLog * 10;
-    for (let e = Math.floor(Math.log10(xLowLog)); e <= Math.ceil(Math.log10(xTopLog)); e++) {
-      [1, 2, 5].forEach((m) => { const v = m * Math.pow(10, e); if (v >= xLowLog && v <= xTopLog) xTicks.push(v); });
-    }
-    xTicks = [...new Set(xTicks.map((v) => +v.toPrecision(6)))].sort((a,b) => a-b);
+    xTicks = logTicks(xLowLog, xTopLog);
   } else {
     if (state.scale === 'auto') {
       const q95 = quantile(values, 0.95);
@@ -883,7 +923,7 @@ function renderNormSection(section) {
     clipCount = allPts.filter((p) => p.v > xTop).length;
     for (let k = 0; k <= 5; k++) xTicks.push(xTop * k / 5);
   }
-  const xFmt = (v) => fmtNum(v, state.scale === 'log' || xTop >= 100 ? 0 : 1);
+  const xFmt = (v) => state.scale === 'log' ? fmtLogTick(v) : fmtNum(v, xTop >= 100 ? 0 : 1);
   const flatShown = [];
   let s = '';
   // вертикальная сетка и ось X
@@ -966,7 +1006,7 @@ function renderNormSection(section) {
     ? `Шаг — год; в каждой строке — последнее доступное значение ${YEARS.join(', ')} (для 2026 года — по 01.11.2026).`
     : `Шаг — месяц; строки — отчётные даты ${fmtDate(state.monthFrom)} — ${fmtDate(state.monthTo)}.`;
   const selNote = state.selectedBanks.length ? `Подсвечены: ${state.selectedBanks.map(nameOf).join(', ')}. ` : 'Подсветка по умолчанию не выбрана. ';
-  noteEl.textContent = `${code} — ${cfg.desc}. Форма 135. ${stepNote} Каждая точка — банк в строке периода; размер пузырька — активы банка на 01.11.2026 (логарифмическая шкала). ${selNote}Клик по пузырьку выбирает банк, можно выбрать несколько; при наведении только показывается подсказка. ${state.scale === 'auto' ? 'Шкала X ограничена 95-м процентилем — переключите «все значения» или «лог. шкала», чтобы увидеть выбросы.' : state.scale === 'all' ? 'Шкала X включает все значения.' : 'Логарифмическая шкала X.'} Вертикальная чёрная черта в строке — медиана значений этой строки.`;
+  noteEl.textContent = `${code} — ${cfg.desc}. Форма 135. ${stepNote} Каждая точка — банк в строке периода; размер пузырька — активы банка на 01.11.2026 (логарифмическая шкала). ${selNote}Клик по пузырьку выбирает банк, можно выбрать несколько; при наведении только показывается подсказка. ${state.scale === 'auto' ? 'Шкала X ограничена 95-м процентилем — переключите «все значения» или «лог. шкала», чтобы увидеть выбросы.' : state.scale === 'all' ? 'Шкала X включает все значения.' : 'Логарифмическая шкала X (по умолчанию); левая граница подрезана до ближайшего значения около минимума, чтобы не оставлять пустой хвост.'} Вертикальная чёрная черта в строке — медиана значений этой строки.`;
 }
 function renderAllNorms() {
   renderNormSection('cap');
