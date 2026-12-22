@@ -237,6 +237,50 @@
     .norm-stats .ns b{font-size:18px}
   }
 
+
+  /* —— новая компоновка нормативов —— */
+  .norm-shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;align-items:start}
+  .filter-side{position:sticky;top:12px;padding:16px 14px;border:1px solid var(--line);border-radius:18px;background:#fff;margin-top:14px}
+  .filter-side .side-block{margin-bottom:16px}
+  .filter-side .side-block:last-child{margin-bottom:0}
+  .filter-side .lbl{display:block;margin:0 0 6px;font-size:12px;color:var(--muted)}
+  .seg.seg-wrap{flex-wrap:wrap;width:100%;border-radius:12px;overflow:hidden}
+  .seg.seg-wrap button{flex:1 1 46%;min-width:0;padding:6px 7px;font-size:12px;border-bottom:1px solid var(--line)}
+  .seg.seg-wrap button:nth-last-child(1),.seg.seg-wrap button:nth-last-child(2){border-bottom:0}
+  .side-dates{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+  .side-dates input[type=date]{font-family:inherit;font-size:11.5px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 4px;background:#fff;min-width:0;width:100%}
+  .side-dates span{color:var(--muted);font-size:11px}
+  .bank-pick-list{max-height:145px;overflow:auto;border:1px solid var(--line);border-radius:9px;margin-top:6px;padding:2px 4px;background:#fcfcfd}
+  .pick-row{display:flex;align-items:center;gap:5px;padding:3px 3px;font-size:11px;line-height:1.25;cursor:pointer;border-radius:4px}
+  .pick-row:hover{background:#f2f2f6}
+  .pick-row input{margin:0;accent-color:var(--navy)}
+  .pick-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-empty{font-size:11px;color:var(--muted);padding:5px}
+  .sel-banks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0;min-height:18px}
+  .sel-chip{display:inline-flex;align-items:center;gap:4px;background:#f2f2f7;border:1px solid var(--line);border-radius:999px;padding:2px 6px 2px 5px;font-size:10.5px;max-width:100%;cursor:pointer}
+  .sel-chip i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+  .sel-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:165px}
+  .sel-chip b{color:var(--muted);font-weight:500;margin-left:1px}
+  .norm-main{min-width:0}
+  .norm-block{padding-top:4px;margin-bottom:26px}
+  .norm-block:last-child{margin-bottom:0}
+  .norm-block > .sec-head{margin-bottom:2px}
+  .norm-block > .sec-head h2{font-size:20px}
+  .norm-block .panel{margin-top:8px}
+  .norm-svg .bubble{transition:opacity .12s ease,stroke-width .12s ease}
+  .norm-svg.has-hover .bubble{opacity:.17}
+  .norm-svg.has-hover .bubble.sel{opacity:.72}
+  .norm-svg.has-hover .bubble.hl{opacity:1 !important;fill-opacity:.80 !important;stroke-opacity:1 !important;stroke-width:2.2px !important;stroke:#101014 !important}
+  .norm-svg.has-hover .bubble.hl.sber{stroke:#0b7a3e !important}
+  .norm-svg.has-hover .bubble.hl.vtb{stroke:#1533cc !important}
+  .norm-svg .bubble.sel{stroke-width:1.9px}
+  .norm-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+  @media(max-width:900px){
+    .norm-shell{grid-template-columns:1fr}
+    .filter-side{position:static}
+    .filter-side .seg.seg-wrap button{flex:1 1 30%}
+  }
+
 </style>
 </head>
 <body>
@@ -263,119 +307,96 @@
       <h2>Нормативы банков</h2>
       <span class="hint">форма 135 · 01.01.2024 — 01.11.2026 · исходные значения, %</span>
     </div>
-    <div class="panel filter-panel">
-      <div class="controls">
-        <div class="ctrl">
-          <span class="lbl">Группа банков:</span>
-          <div class="seg" id="segNormGroup" role="group" aria-label="Группа банков">
+    <div class="norm-shell">
+      <aside class="filter-side" aria-label="Фильтры графиков нормативов">
+        <div class="side-block">
+          <span class="lbl">Группа банков</span>
+          <div class="seg seg-wrap" id="segNormGroup" role="group" aria-label="Группа банков">
             <button data-g="all" aria-pressed="true">Все банки</button>
             <button data-g="szko" aria-pressed="false">СЗКО</button>
             <button data-g="top30" aria-pressed="false">Топ-30</button>
             <button data-g="top100" aria-pressed="false">Топ-100</button>
           </div>
         </div>
-        <div class="ctrl">
-          <span class="lbl">Период:</span>
-          <input type="date" id="normFrom" aria-label="Начало периода">
-          <span class="lbl">—</span>
-          <input type="date" id="normTo" aria-label="Конец периода">
+        <div class="side-block">
+          <span class="lbl">Норматив достаточности капитала</span>
+          <div class="seg seg-wrap" id="segCapNorm" role="group" aria-label="Норматив достаточности капитала">
+            <button data-norm="Н1.0" aria-pressed="true">Н1.0</button>
+            <button data-norm="Н1.1" aria-pressed="false">Н1.1</button>
+            <button data-norm="Н1.2" aria-pressed="false">Н1.2</button>
+          </div>
         </div>
-      </div>
-      <div class="controls">
-        <div class="ctrl">
-          <span class="lbl">Быстрый период:</span>
-          <div class="seg" id="segNormPeriod" role="group" aria-label="Быстрый выбор периода">
+        <div class="side-block">
+          <span class="lbl">Норматив ликвидности</span>
+          <div class="seg seg-wrap" id="segLiqNorm" role="group" aria-label="Норматив ликвидности">
+            <button data-norm="Н2" aria-pressed="true">Н2</button>
+            <button data-norm="Н3" aria-pressed="false">Н3</button>
+            <button data-norm="Н4" aria-pressed="false">Н4</button>
+          </div>
+        </div>
+        <div class="side-block">
+          <span class="lbl">Период</span>
+          <div class="side-dates">
+            <input type="date" id="normFrom" aria-label="Начало периода">
+            <span>—</span>
+            <input type="date" id="normTo" aria-label="Конец периода">
+          </div>
+          <div class="seg seg-wrap" id="segNormPeriod" role="group" aria-label="Быстрый выбор периода">
             <button data-p="ytd" aria-pressed="false">с начала 2026</button>
             <button data-p="12m" aria-pressed="true">12 мес</button>
             <button data-p="all" aria-pressed="false">всё</button>
           </div>
         </div>
-        <div class="ctrl">
-          <span class="lbl">Банк:</span>
-          <select id="normBank" class="sel" aria-label="Выбор банка"></select>
+        <div class="side-block">
+          <span class="lbl">Подсветить банки <span class="quiet" id="selectedCount"></span></span>
+          <input id="bankPickInput" class="sel" type="search" placeholder="поиск банка..." aria-label="Поиск банка для подсветки" style="width:100%;font-size:12px;padding:6px 8px">
+          <div id="selectedBanks" class="sel-banks"></div>
+          <div id="bankPickList" class="bank-pick-list"></div>
         </div>
-        <div class="ctrl">
-          <span class="lbl">Показывать:</span>
-          <div class="seg" id="segBankView" role="group" aria-label="Показывать банки">
-            <button data-v="all" aria-pressed="true">все банки</button>
-            <button data-v="only" aria-pressed="false" disabled>только выбранный</button>
-          </div>
-        </div>
-      </div>
-      <div class="controls">
-        <div class="ctrl">
-          <span class="lbl">Шкала Y:</span>
-          <div class="seg" id="segNormScale" role="group" aria-label="Шкала Y">
+        <div class="side-block">
+          <span class="lbl">Шкала Y</span>
+          <div class="seg seg-wrap" id="segNormScale" role="group" aria-label="Шкала Y">
             <button data-s="auto" aria-pressed="true">авто</button>
             <button data-s="all" aria-pressed="false">все значения</button>
             <button data-s="log" aria-pressed="false">лог. шкала</button>
           </div>
         </div>
-        <div class="ctrl">
-          <span class="lbl">Линии:</span>
-          <div class="seg" id="segNormMedian" role="group" aria-label="Показывать медиану">
-            <button data-m="1" aria-pressed="true">медиана вкл</button>
-            <button data-m="0" aria-pressed="false">медиана выкл</button>
-          </div>
-        </div>
-      </div>
-      <p class="filter-note" id="normFilterNote">Размер пузырька — активы банка на 01.11.2026 (логарифмическая шкала). Зелёный — Сбербанк, синий — ВТБ; остальные банки серые. Клик по пузырьку выбирает банк.</p>
-    </div>
-  </section>
+        <p class="filter-note" id="normFilterNote">Пузырёк — банк на дату; размер — активы на 01.11.2026 (лог. шкала). Зелёный — Сбербанк, синий — ВТБ. Наведите на точку, чтобы подсветить банк на всех датах; клик — выбрать/снять подсветку.</p>
+      </aside>
 
-  <section id="capNorms">
-    <div class="sec-head">
-      <h2>Нормативы достаточности капитала</h2>
-      <span class="hint">форма 135 · исходные значения, % · Н1.0, Н1.1, Н1.2</span>
-    </div>
-    <div class="panel norm-panel">
-      <div class="controls">
-        <div class="ctrl">
-          <span class="lbl">Норматив:</span>
-          <div class="seg" id="segCapNorm" role="group" aria-label="Норматив достаточности капитала">
-            <button data-norm="Н1.0" aria-pressed="true">Н1.0 · капитал</button>
-            <button data-norm="Н1.1" aria-pressed="false">Н1.1 · базовый</button>
-            <button data-norm="Н1.2" aria-pressed="false">Н1.2 · основной</button>
+      <div class="norm-main">
+        <div id="capNorms" class="norm-block">
+          <div class="sec-head">
+            <h2>Нормативы достаточности капитала</h2>
+            <span class="hint">форма 135 · исходные значения, % · Н1.0, Н1.1, Н1.2</span>
+          </div>
+          <div class="panel norm-panel">
+            <p class="swipe-hint">График прокручивается по горизонтали →</p>
+            <div class="chart-scroll"><div id="chartCapNorm"></div></div>
+            <div class="legend" id="legendCapNorm"></div>
+            <details class="notes">
+              <summary>Примечания</summary>
+              <p class="muted" id="capNormNote"></p>
+            </details>
           </div>
         </div>
-      </div>
-      <p class="norm-desc" id="capNormDesc"></p>
-      <div class="formula" id="capNormSummary"></div>
-      <p class="swipe-hint">График прокручивается по горизонтали →</p>
-      <div class="chart-scroll"><div id="chartCapNorm"></div></div>
-      <div class="legend" id="legendCapNorm"></div>
-      <details class="notes">
-        <summary>Примечания</summary>
-        <p class="muted" id="capNormNote"></p>
-      </details>
-    </div>
-  </section>
 
-  <section id="liqNorms">
-    <div class="sec-head">
-      <h2>Нормативы ликвидности</h2>
-      <span class="hint">форма 135 · исходные значения, % · Н2, Н3, Н4</span>
-    </div>
-    <div class="panel norm-panel">
-      <div class="controls">
-        <div class="ctrl">
-          <span class="lbl">Норматив:</span>
-          <div class="seg" id="segLiqNorm" role="group" aria-label="Норматив ликвидности">
-            <button data-norm="Н2" aria-pressed="true">Н2 · мгновенная</button>
-            <button data-norm="Н3" aria-pressed="false">Н3 · текущая</button>
-            <button data-norm="Н4" aria-pressed="false">Н4 · долгосрочная</button>
+        <div id="liqNorms" class="norm-block">
+          <div class="sec-head">
+            <h2>Нормативы ликвидности</h2>
+            <span class="hint">форма 135 · исходные значения, % · Н2, Н3, Н4</span>
+          </div>
+          <div class="panel norm-panel">
+            <p class="swipe-hint">График прокручивается по горизонтали →</p>
+            <div class="chart-scroll"><div id="chartLiqNorm"></div></div>
+            <div class="legend" id="legendLiqNorm"></div>
+            <details class="notes">
+              <summary>Примечания</summary>
+              <p class="muted" id="liqNormNote"></p>
+            </details>
           </div>
         </div>
       </div>
-      <p class="norm-desc" id="liqNormDesc"></p>
-      <div class="formula" id="liqNormSummary"></div>
-      <p class="swipe-hint">График прокручивается по горизонтали →</p>
-      <div class="chart-scroll"><div id="chartLiqNorm"></div></div>
-      <div class="legend" id="legendLiqNorm"></div>
-      <details class="notes">
-        <summary>Примечания</summary>
-        <p class="muted" id="liqNormNote"></p>
-      </details>
     </div>
   </section>
 
@@ -394,7 +415,6 @@
           </div>
         </div>
       </div>
-      <div class="formula" id="capSummary"></div>
       <p class="swipe-hint">График прокручивается по горизонтали →</p>
       <div class="chart-scroll"><div id="chartCapital"></div></div>
       <div class="legend" id="legendCapital"></div>
@@ -420,7 +440,6 @@
           </div>
         </div>
       </div>
-      <div class="formula" id="profitSummary"></div>
       <p class="swipe-hint">График прокручивается по горизонтали →</p>
       <div class="chart-scroll"><div id="chartProfit"></div></div>
       <div class="legend" id="legendProfit"></div>
@@ -459,7 +478,6 @@
           </div>
         </div>
       </div>
-      <div class="formula" id="groupsSummary"></div>
       <div class="group-grid">
         <div>
           <div class="mini-head" id="groupChartHead">Активы 39 групп по кварталам <span>трлн ₽</span></div>
@@ -511,7 +529,7 @@
       <ol>
         <li><a href="https://cbr.ru/banking_sector/otchetnost-kreditnykh-organizaciy/">«Отчётность кредитных организаций»</a>, Банк России — архивы DBF по формам 102, 123, 135, 802, 803 и 805. Отчётные даты: месячные формы — с 01.01.2024 по 01.11.2026 (форма 102 — с 01.02.2025 по 01.11.2026), квартальные — с 01.01.2024 по 01.10.2026.</li>
         <li><a href="https://cbr.ru/banking_sector/credit/SystemBanks.html">Перечень системно значимых кредитных организаций на 07.10.2026</a>, Банк России — 12 банков (рег. № 1, 354, 963, 1000, 1326, 1481, 1978, 2312, 2673, 3251, 3292, 3349).</li>
-        <li>Форма 135 — «Информация об обязательных нормативах»; значения — в процентах, без учёта надбавок и специальных требований. Н1.0 — минимум 8%; Н1.1 — 4,5%; Н1.2 — 6%; Н2 — 15%; Н3 — 50%; Н4 — максимум 120%. Нулевые значения включены в расчёты и линейные графики (в логарифмической шкале не отображаются).</li>
+        <li>Форма 135 — «Информация об обязательных нормативах»; значения — в процентах, без учёта надбавок и специальных требований. Н1.0 — минимум 8%; Н1.1 — 4,5%; Н1.2 — 6%; Н2 — 15%; Н3 — 50%; Н4 — максимум 120%. Нулевые значения включены в линейные графики и расчёты; в логарифмической шкале не отображаются.</li>
         <li>Форма 123 — «Расчёт собственных средств (капитала)» (Базель III): строка 000 — итог; 102 — базовый, 105 — добавочный, 203 — дополнительный капитал; разница — «не распределено».</li>
         <li>Форма 102 — «Отчёт о финансовых результатах»: накопленным итогом с начала года; 01.11.2026 — январь–октябрь 2026 года. Динамика — по фиксированному кругу 206 банков, сдающих форму ежемесячно; итог и топ — все 210 банков на 01.11.2026.</li>
         <li>Формы 802, 803, 805 — консолидированная отчётность и нормативы банковских групп: 39 групп на 01.10.2026; прибыль — строка 27 формы 803 за 9 месяцев 2026 года; H20.0 — норматив достаточности капитала банковской группы.</li>
@@ -535,16 +553,16 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'
 const tip = $('#tip');
 
 const NORMS = {
-  'Н1.0': {label: 'Н1.0', group: 'cap', desc: 'норматив достаточности собственных средств (капитала) банка', limit: 8, dir: 'min'},
-  'Н1.1': {label: 'Н1.1', group: 'cap', desc: 'норматив достаточности базового капитала', limit: 4.5, dir: 'min'},
-  'Н1.2': {label: 'Н1.2', group: 'cap', desc: 'норматив достаточности основного капитала', limit: 6, dir: 'min'},
-  'Н2': {label: 'Н2', group: 'liq', desc: 'норматив мгновенной ликвидности', limit: 15, dir: 'min'},
-  'Н3': {label: 'Н3', group: 'liq', desc: 'норматив текущей ликвидности', limit: 50, dir: 'min'},
-  'Н4': {label: 'Н4', group: 'liq', desc: 'норматив долгосрочной ликвидности', limit: 120, dir: 'max'}
+  'Н1.0': {label:'Н1.0', desc:'норматив достаточности собственных средств (капитала) банка', limit:8, dir:'min'},
+  'Н1.1': {label:'Н1.1', desc:'норматив достаточности базового капитала', limit:4.5, dir:'min'},
+  'Н1.2': {label:'Н1.2', desc:'норматив достаточности основного капитала', limit:6, dir:'min'},
+  'Н2': {label:'Н2', desc:'норматив мгновенной ликвидности', limit:15, dir:'min'},
+  'Н3': {label:'Н3', desc:'норматив текущей ликвидности', limit:50, dir:'min'},
+  'Н4': {label:'Н4', desc:'норматив долгосрочной ликвидности', limit:120, dir:'max'}
 };
 const SZKO = new Set(['1','354','963','1000','1326','1481','1978','2312','2673','3251','3292','3349']);
 const SBER = '1481', VTB = '1000';
-const COLORS = ['#2447ff','#0fb5a5','#7a5cff','#ffb020','#ff5a3c','#8ea2ff','#b7bccb'];
+const SEL_COLORS = ['#ff5a3c','#ffb020','#7a5cff','#0fb5a5','#c8f53a','#e05aa0'];
 const DATES = HIST.dates;
 
 function fmtNum(v, nd = 1) {
@@ -572,13 +590,6 @@ function niceMax(v) {
   const e = Math.floor(Math.log10(v)), f = v / Math.pow(10, e);
   let nf = 10;
   [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8].some((x) => { if (f <= x) { nf = x; return true; } return false; });
-  return nf * Math.pow(10, e);
-}
-function niceStep(v) {
-  if (v <= 0) return 1;
-  const e = Math.floor(Math.log10(v)), f = v / Math.pow(10, e);
-  let nf = 10;
-  [1, 2, 2.5, 5].some((x) => { if (f <= x) { nf = x; return true; } return false; });
   return nf * Math.pow(10, e);
 }
 function hash01(reg, key) {
@@ -624,18 +635,14 @@ const state = {
   group: 'all',
   from: DATES.length >= 12 ? DATES[DATES.length - 12] : DATES[0],
   to: DATES[DATES.length - 1],
-  bank: '',
-  bankView: 'all',
+  selectedBanks: [],
   scale: 'auto',
-  median: true,
   capNorm: 'Н1.0',
   liqNorm: 'Н2',
   capView: 'abs',
   profitView: 'month',
   groupMetric: 'assets'
 };
-const GROUP_LABELS = {all: 'Все банки', szko: 'СЗКО', top30: 'Топ-30', top100: 'Топ-100'};
-
 function nameOf(reg) { return (DATA.banks[reg] && DATA.banks[reg].name) || ('Банк №' + reg); }
 function assetsOf(reg) { return ASSETS[reg] && ASSETS[reg].assets != null ? ASSETS[reg].assets : null; }
 function groupRegs(group) {
@@ -644,8 +651,58 @@ function groupRegs(group) {
   if (group === 'top100') return [...TOP100];
   return [...ALL_HIST_REGS].sort((a,b) => (assetsOf(b) || 0) - (assetsOf(a) || 0) || nameOf(a).localeCompare(nameOf(b), 'ru'));
 }
+function selectedColorMap() {
+  const map = new Map(); let k = 0;
+  state.selectedBanks.forEach((reg) => {
+    if (reg === SBER) map.set(reg, '#14a35a');
+    else if (reg === VTB) map.set(reg, '#2447ff');
+    else { map.set(reg, SEL_COLORS[k % SEL_COLORS.length]); k++; }
+  });
+  return map;
+}
 
-// ---------- интерфейс фильтров нормативов ----------
+// ---------- банковский мультивыбор ----------
+function renderSelectedChips() {
+  const map = selectedColorMap();
+  const el = $('#selectedBanks');
+  if (!state.selectedBanks.length) {
+    el.innerHTML = '<span class="quiet">никто не выбран</span>';
+  } else {
+    el.innerHTML = state.selectedBanks.map((reg) => `<span class="sel-chip" data-reg="${reg}" title="Снять подсветку: ${esc(nameOf(reg))}"><i style="background:${map.get(reg)}"></i><span>${esc(nameOf(reg))}</span><b>×</b></span>`).join('');
+    el.querySelectorAll('.sel-chip').forEach((chip) => chip.addEventListener('click', () => { toggleBank(chip.dataset.reg); }));
+  }
+  $('#selectedCount').textContent = state.selectedBanks.length ? `· ${state.selectedBanks.length}` : '';
+}
+function renderBankPickList() {
+  const q = $('#bankPickInput').value.trim().toLowerCase();
+  const regsInGroup = groupRegs(state.group);
+  const list = regsInGroup.filter((r) => !q || nameOf(r).toLowerCase().includes(q) || r.includes(q));
+  const el = $('#bankPickList');
+  if (!list.length) { el.innerHTML = '<div class="pick-empty">Ничего не найдено</div>'; return; }
+  el.innerHTML = list.map((reg) => `<label class="pick-row"><input type="checkbox" value="${reg}" ${state.selectedBanks.includes(reg) ? 'checked' : ''}><span title="${esc(nameOf(reg))}">${esc(nameOf(reg))}</span></label>`).join('');
+  el.querySelectorAll('input[type=checkbox]').forEach((cb) => cb.addEventListener('change', () => {
+    if (cb.checked) { if (!state.selectedBanks.includes(cb.value)) state.selectedBanks.push(cb.value); }
+    else state.selectedBanks = state.selectedBanks.filter((r) => r !== cb.value);
+    renderSelectedChips();
+    renderAllNorms();
+  }));
+}
+function refreshBankPicker() {
+  const inGroup = new Set(groupRegs(state.group));
+  state.selectedBanks = state.selectedBanks.filter((r) => inGroup.has(r));
+  renderBankPickList();
+  renderSelectedChips();
+}
+function toggleBank(reg) {
+  if (!reg) return;
+  if (state.selectedBanks.includes(reg)) state.selectedBanks = state.selectedBanks.filter((r) => r !== reg);
+  else state.selectedBanks.push(reg);
+  renderBankPickList();
+  renderSelectedChips();
+  renderAllNorms();
+}
+
+// ---------- UI фильтров ----------
 function setPressed(container, attr, value) {
   if (!container) return;
   container.querySelectorAll('button').forEach((b) => {
@@ -653,44 +710,19 @@ function setPressed(container, attr, value) {
     else b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(value)));
   });
 }
-function updateBankViewButtons() {
-  const onlyBtn = $('#segBankView button[data-v="only"]');
-  if (onlyBtn) onlyBtn.disabled = !state.bank;
-  if (!state.bank) state.bankView = 'all';
-  setPressed($('#segBankView'), 'data-v', state.bankView);
-}
-function rebuildBankSelect() {
-  const regs = groupRegs(state.group).slice().sort((a,b) => (assetsOf(b) || 0) - (assetsOf(a) || 0) || nameOf(a).localeCompare(nameOf(b), 'ru'));
-  if (state.bank && !regs.includes(state.bank)) { state.bank = ''; state.bankView = 'all'; }
-  const sel = $('#normBank');
-  sel.innerHTML = `<option value="">Все банки выборки</option>` + regs.map((reg) => `<option value="${reg}">${esc(nameOf(reg))}</option>`).join('');
-  sel.value = state.bank;
-  updateBankViewButtons();
-}
-function selectBank(reg) {
-  if (!reg || !groupRegs(state.group).includes(reg)) return;
-  state.bank = String(reg);
-  $('#normBank').value = state.bank;
-  updateBankViewButtons();
-  renderAllNorms();
-}
 function updateNormButtons() {
   setPressed($('#segNormGroup'), 'data-g', state.group);
   setPressed($('#segNormPeriod'), 'data-p', null);
   setPressed($('#segNormScale'), 'data-s', state.scale);
-  setPressed($('#segNormMedian'), 'data-m', state.median ? '1' : '0');
   setPressed($('#segCapNorm'), 'data-norm', state.capNorm);
   setPressed($('#segLiqNorm'), 'data-norm', state.liqNorm);
   $('#normFrom').value = state.from;
   $('#normTo').value = state.to;
-  updateBankViewButtons();
 }
 function setPeriod(from, to, quick = null) {
   const minD = DATES[0], maxD = DATES[DATES.length - 1];
-  if (from < minD) from = minD;
-  if (from > maxD) from = maxD;
-  if (to < minD) to = minD;
-  if (to > maxD) to = maxD;
+  from = Math.max(minD, Math.min(maxD, from));
+  to = Math.max(minD, Math.min(maxD, to));
   if (from > to) { const t = from; from = to; to = t; }
   state.from = from; state.to = to;
   $('#normFrom').value = from; $('#normTo').value = to;
@@ -698,43 +730,23 @@ function setPeriod(from, to, quick = null) {
   renderAllNorms();
 }
 function initNormControls() {
-  const regs = groupRegs('all');
-  rebuildBankSelect();
-
+  refreshBankPicker();
+  $('#bankPickInput').addEventListener('input', renderBankPickList);
   $('#segNormGroup').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     state.group = b.dataset.g;
-    rebuildBankSelect();
+    refreshBankPicker();
     updateNormButtons();
-    renderAllNorms();
-  }));
-  $('#normBank').addEventListener('change', (e) => {
-    state.bank = e.target.value;
-    if (!state.bank) state.bankView = 'all';
-    updateBankViewButtons();
-    renderAllNorms();
-  });
-  $('#segBankView').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    if (!state.bank) return;
-    state.bankView = b.dataset.v;
-    updateBankViewButtons();
     renderAllNorms();
   }));
   $('#normFrom').addEventListener('change', (e) => setPeriod(e.target.value, state.to, null));
   $('#normTo').addEventListener('change', (e) => setPeriod(state.from, e.target.value, null));
   $('#segNormPeriod').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.p === 'all') setPeriod(DATES[0], DATES[DATES.length - 1], 'all');
-    else if (b.dataset.p === 'ytd') {
-      const from = DATES.find((d) => d >= '2026-01-01') || DATES[0];
-      setPeriod(from, DATES[DATES.length - 1], 'ytd');
-    } else setPeriod(DATES[Math.max(0, DATES.length - 12)], DATES[DATES.length - 1], '12m');
+    else if (b.dataset.p === 'ytd') setPeriod(DATES.find((d) => d >= '2026-01-01') || DATES[0], DATES[DATES.length - 1], 'ytd');
+    else setPeriod(DATES[Math.max(0, DATES.length - 12)], DATES[DATES.length - 1], '12m');
   }));
   $('#segNormScale').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     state.scale = b.dataset.s;
-    updateNormButtons();
-    renderAllNorms();
-  }));
-  $('#segNormMedian').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    state.median = b.dataset.m === '1';
     updateNormButtons();
     renderAllNorms();
   }));
@@ -749,32 +761,21 @@ function initNormControls() {
     renderNormSection('liq');
   }));
   const fromEl = $('#normFrom'), toEl = $('#normTo');
-  if (fromEl && toEl) { fromEl.min = DATES[0]; fromEl.max = DATES[DATES.length - 1]; toEl.min = DATES[0]; toEl.max = DATES[DATES.length - 1]; }
+  fromEl.min = DATES[0]; fromEl.max = DATES[DATES.length - 1];
+  toEl.min = DATES[0]; toEl.max = DATES[DATES.length - 1];
   updateNormButtons();
 }
 
 // ---------- пузырьковые графики нормативов ----------
-const NORM_META = {
-  'Н1.0': {color: '#689476'},
-  'Н1.1': {color: '#3f8f8a'}
-};
-
 function activeDates() {
   let list = DATES.map((d, i) => ({d, i})).filter((x) => x.d >= state.from && x.d <= state.to);
-  if (!list.length) {
-    const i = DATES.length - 1;
-    list = [{d: DATES[i], i}];
-  }
+  if (!list.length) { const i = DATES.length - 1; list = [{d: DATES[i], i}]; }
   return list;
 }
-function fmtValue(v) {
-  if (v == null || !isFinite(v)) return '—';
-  return fmtNum(v, Math.abs(v) >= 100 ? 0 : 1) + '%';
-}
+function fmtValue(v) { return v == null || !isFinite(v) ? '—' : fmtNum(v, Math.abs(v) >= 100 ? 0 : 1) + '%'; }
 function rForAssets(a) {
   if (a == null || !isFinite(a) || a <= 0) return 2.0;
-  const logMax = Math.log10(90000);
-  const t = Math.max(0, Math.min(1, Math.log10(Math.max(a, 1)) / logMax));
+  const t = Math.max(0, Math.min(1, Math.log10(Math.max(a, 1)) / Math.log10(90000)));
   return 2.0 + t * 8.8;
 }
 function pointTip(p, cfg) {
@@ -790,17 +791,12 @@ function renderNormSection(section) {
   const cfg = NORMS[code];
   const chartEl = section === 'cap' ? $('#chartCapNorm') : $('#chartLiqNorm');
   const legendEl = section === 'cap' ? $('#legendCapNorm') : $('#legendLiqNorm');
-  const descEl = section === 'cap' ? $('#capNormDesc') : $('#liqNormDesc');
-  const sumEl = section === 'cap' ? $('#capNormSummary') : $('#liqNormSummary');
   const noteEl = section === 'cap' ? $('#capNormNote') : $('#liqNormNote');
   const active = activeDates();
-  let regs = groupRegs(state.group);
-  const showOnly = state.bankView === 'only' && !!state.bank;
-  if (showOnly) regs = [state.bank];
+  const regs = groupRegs(state.group);
+  const selMap = selectedColorMap();
+  const selSet = new Set(state.selectedBanks);
 
-  descEl.innerHTML = `<b>${esc(code)}</b> — ${esc(cfg.desc)} · граница ЦБ: ${cfg.dir === 'min' ? 'минимум' : 'максимум'} <b>${fmtNum(cfg.limit, 1)}%</b>`;
-
-  // собираем точки
   let pts = [];
   regs.forEach((reg) => {
     const ser = HIST.series[code] && HIST.series[code][reg];
@@ -814,67 +810,6 @@ function renderNormSection(section) {
     });
   });
 
-  // медиана по датам для отображения линией и статистики
-  const medians = active.map(({d, i}) => {
-    const vals = [];
-    regs.forEach((reg) => {
-      const ser = HIST.series[code] && HIST.series[code][reg];
-      if (!ser) return;
-      const v = ser[i];
-      if (v == null || !isFinite(v)) return;
-      vals.push(v);
-    });
-    return {d, v: vals.length ? median(vals) : null, n: vals.length};
-  });
-
-  // статистика на последнюю дату
-  const lastActive = active[active.length - 1];
-  const latestVals = [];
-  regs.forEach((reg) => {
-    const ser = HIST.series[code] && HIST.series[code][reg];
-    if (!ser) return;
-    const v = ser[lastActive.i];
-    if (v == null || !isFinite(v)) return;
-    latestVals.push(v);
-  });
-  const medLast = median(latestVals);
-  const belowLimit = latestVals.filter((v) => cfg.dir === 'min' ? v < cfg.limit : v > cfg.limit).length;
-  function valueAt(reg, i) {
-    const ser = HIST.series[code] && HIST.series[code][reg]; if (!ser) return null;
-    const v = ser[i]; return v == null || !isFinite(v) ? null : v;
-  }
-  function lastValue(reg) {
-    for (let k = active.length - 1; k >= 0; k--) {
-      const v = valueAt(reg, active[k].i);
-      if (v != null) return {v, d: active[k].d};
-    }
-    return null;
-  }
-  const sumParts = [];
-  if (showOnly) {
-    const val = lastValue(state.bank);
-    const first = active.map((x) => ({d: x.d, v: valueAt(state.bank, x.i)})).find((x) => x.v != null);
-    if (val) {
-      sumParts.push(`<b>${esc(nameOf(state.bank))}</b>: <b>${fmtValue(val.v)}</b> на ${fmtDate(val.d)}`);
-      if (first && first.d !== val.d) sumParts.push(`изменение за период: <b>${signed(val.v - first.v, ' п.п.')}</b>`);
-      sumParts.push(`граница — ${cfg.dir === 'min' ? 'минимум' : 'максимум'} ${fmtNum(cfg.limit, 1)}%`);
-      sumParts.push(`точек: <b>${pts.length}</b>`);
-    } else sumParts.push(`Нет данных по выбранному банку за период`);
-  } else {
-    sumParts.push(`<b>${fmtDate(lastActive.d)}</b>: банков <b>${latestVals.length}</b>`);
-    sumParts.push(`медиана <b>${fmtPct(medLast, 1)}</b>`);
-    sumParts.push(`граница ${cfg.dir === 'min' ? 'минимум' : 'максимум'} <b>${fmtNum(cfg.limit, 1)}%</b>`);
-    sumParts.push(`${cfg.dir === 'min' ? 'ниже минимума' : 'выше максимума'} <b>${belowLimit}</b>`);
-    const sv = valueAt(SBER, lastActive.i), vv = valueAt(VTB, lastActive.i);
-    if (sv != null) sumParts.push(`Сбер <b style="color:#14a35a">${fmtValue(sv)}</b>`);
-    if (vv != null) sumParts.push(`ВТБ <b style="color:#2447ff">${fmtValue(vv)}</b>`);
-    if (state.bank) {
-      const bv = lastValue(state.bank);
-      if (bv) sumParts.push(`выбран <b>${esc(nameOf(state.bank))}</b> — ${fmtValue(bv.v)}`);
-    }
-  }
-  sumEl.innerHTML = sumParts.join(' · ');
-
   if (!pts.length) {
     chartEl.innerHTML = '<p class="muted" style="padding:24px 0">Нет данных для выбранных фильтров.</p>';
     legendEl.innerHTML = '';
@@ -882,19 +817,18 @@ function renderNormSection(section) {
     return;
   }
 
-  const W = 1000, H = 370, ml = 54, mr = 18, mt = 18, mb = 48;
+  const values = pts.map((p) => p.v);
+  const overallMedian = median(values);
+  const allMin = Math.min(...values, cfg.limit);
+  const allMax = Math.max(...values, cfg.limit);
+  const W = 760, H = 600, ml = 40, mr = 18, mt = 20, mb = 44;
   const pw = W - ml - mr, ph = H - mt - mb, bottom = mt + ph;
   const nDates = active.length;
   const xAt = (k) => nDates <= 1 ? ml + pw / 2 : ml + k * pw / (nDates - 1);
   const stepX = nDates <= 1 ? pw : pw / (nDates - 1);
-  const values = pts.map((p) => p.v);
-  const allMin = Math.min(...values, cfg.limit);
-  const allMax = Math.max(...values, cfg.limit);
-  let scaleMode = state.scale;
-  if (scaleMode === 'log' && values.some((v) => v <= 0)) values = values.filter((v) => v > 0);
   let yAt, yTicks = [], yTop = null, yLowLog = null, yTopLog = null, clipCount = 0;
 
-  if (scaleMode === 'log') {
+  if (state.scale === 'log') {
     const low = Math.max(0.1, Math.min(allMin * 0.8, cfg.limit * 0.8));
     const high = Math.max(allMax * 1.08, cfg.limit * 1.15);
     yLowLog = Math.pow(10, Math.floor(Math.log10(low)));
@@ -905,139 +839,120 @@ function renderNormSection(section) {
       return bottom - (Math.log10(vv) - Math.log10(yLowLog)) / (Math.log10(yTopLog) - Math.log10(yLowLog)) * ph;
     };
     for (let e = Math.floor(Math.log10(yLowLog)); e <= Math.ceil(Math.log10(yTopLog)); e++) {
-      [1, 2, 5].forEach((m) => {
-        const v = m * Math.pow(10, e);
-        if (v >= yLowLog && v <= yTopLog) yTicks.push(v);
-      });
+      [1, 2, 5].forEach((m) => { const v = m * Math.pow(10, e); if (v >= yLowLog && v <= yTopLog) yTicks.push(v); });
     }
     yTicks = [...new Set(yTicks.map((v) => +v.toPrecision(6)))].sort((a,b) => a-b);
   } else {
-    if (state.scale === 'auto' && !showOnly) {
+    if (state.scale === 'auto') {
       const q95 = quantile(values, 0.95);
-      yTop = niceMax(Math.max(q95, median(values) * 1.4, cfg.limit * 1.25, 1));
-    } else {
-      yTop = niceMax(Math.max(allMax, cfg.limit * 1.15, 1));
-    }
+      yTop = niceMax(Math.max(q95, overallMedian * 1.4, cfg.limit * 1.25, 1));
+    } else yTop = niceMax(Math.max(allMax, cfg.limit * 1.15, 1));
     if (yTop <= cfg.limit) yTop = niceMax(cfg.limit * 1.3);
     clipCount = pts.filter((p) => p.v > yTop).length;
     yAt = (v) => bottom - Math.max(0, Math.min(yTop, v)) / yTop * ph;
     for (let k = 0; k <= 5; k++) yTicks.push(yTop * k / 5);
   }
-  const yFmt = (v) => {
-    if (scaleMode === 'log') return fmtNum(v, 0);
-    if (yTop >= 1000) return fmtNum(v, 0);
-    if (yTop >= 100) return fmtNum(v, 0);
-    return fmtNum(v, 1);
-  };
+  const yFmt = (v) => fmtNum(v, state.scale === 'log' || yTop >= 100 ? 0 : 1);
   let s = '';
-  // сетка Y
   yTicks.forEach((v) => {
     const y = yAt(v);
     s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="${Math.abs(v) < 1e-9 ? '#c9c9d2' : '#ededf1'}" stroke-width="1"/>`;
     s += `<text x="${ml-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#74747c">${esc(yFmt(v))}</text>`;
   });
-  // вертикальные линии и подписи дат
   active.forEach(({d}, k) => {
-    if (nDates <= 12 || k % Math.ceil(nDates / 8) === 0 || k === nDates - 1) {
-      const x = xAt(k);
-      s += `<text x="${x.toFixed(1)}" y="${(bottom + 22).toFixed(1)}" text-anchor="middle" font-size="11" fill="#74747c">${fmtShort(d)}</text>`;
+    if (nDates <= 12 || k % Math.ceil(nDates / 10) === 0 || k === nDates - 1) {
+      s += `<text x="${xAt(k).toFixed(1)}" y="${(bottom + 22).toFixed(1)}" text-anchor="middle" font-size="11" fill="#74747c">${fmtShort(d)}</text>`;
     }
   });
-  // линия границы ЦБ
   const yLim = yAt(cfg.limit);
   s += `<line x1="${ml}" y1="${yLim.toFixed(1)}" x2="${W-mr}" y2="${yLim.toFixed(1)}" stroke="#ff5a3c" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.9"/>`;
-  s += `<text x="${W-mr}" y="${(yLim - 6).toFixed(1)}" text-anchor="end" font-size="11" fill="#ff5a3c" stroke="#ffffff" stroke-width="3" paint-order="stroke">${cfg.dir === 'min' ? 'минимум' : 'максимум'} ${fmtNum(cfg.limit, 1)}%</text>`;
+  s += `<text x="${ml + 6}" y="${(yLim - 6).toFixed(1)}" text-anchor="start" font-size="11" fill="#ff5a3c" stroke="#ffffff" stroke-width="3" paint-order="stroke">${cfg.dir === 'min' ? 'минимум' : 'максимум'} ${fmtNum(cfg.limit, 1)}%</text>`;
 
-  // линии медианы и Сбера/ВТБ/выбранного банка
-  if (state.median && !showOnly) {
-    let dpath = '', started = false;
-    medians.forEach((m, k) => {
-      if (m.v == null) { started = false; return; }
-      dpath += `${started ? 'L' : 'M'}${xAt(k).toFixed(1)},${yAt(m.v).toFixed(1)} `;
-      started = true;
-    });
-    if (dpath) s += `<path d="${dpath}" fill="none" stroke="#101014" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.55"/>`;
+  // медиана — горизонтальная черта через облако
+  if (overallMedian != null) {
+    const yMed = yAt(overallMedian);
+    s += `<line x1="${ml}" y1="${yMed.toFixed(1)}" x2="${W-mr}" y2="${yMed.toFixed(1)}" stroke="#101014" stroke-width="1.5" opacity="0.7"/>`;
+    const yLab = Math.abs(yMed - yLim) < 16 ? yMed + 14 : yMed - 6;
+    s += `<text x="${W-mr - 2}" y="${yLab.toFixed(1)}" text-anchor="end" font-size="11" fill="#101014" stroke="#ffffff" stroke-width="3" paint-order="stroke">медиана ${fmtValue(overallMedian)}</text>`;
   }
-  const lineRegs = [];
-  if (regs.includes(SBER)) lineRegs.push(SBER);
-  if (regs.includes(VTB)) lineRegs.push(VTB);
-  if (state.bank && regs.includes(state.bank) && state.bank !== SBER && state.bank !== VTB) lineRegs.push(state.bank);
-  lineRegs.forEach((reg) => {
-    const color = reg === SBER ? '#14a35a' : reg === VTB ? '#2447ff' : '#ff5a3c';
-    let dpath = '', started = false;
-    active.forEach(({i}, k) => {
-      const v = valueAt(reg, i);
-      if (v == null) { started = false; return; }
-      if (scaleMode === 'log' && v <= 0) { started = false; return; }
-      dpath += `${started ? 'L' : 'M'}${xAt(k).toFixed(1)},${yAt(v).toFixed(1)} `;
-      started = true;
-    });
-    if (dpath) s += `<path d="${dpath}" fill="none" stroke="${color}" stroke-width="1.7" opacity="0.72"/>`;
-  });
 
-  // пузырьки
-  const ordered = pts.map((p, idx) => ({...p, idx})).filter((p) => scaleMode === 'log' ? p.v > 0 : p.v <= yTop).sort((a,b) => {
-    const pa = a.reg === VTB ? 3 : a.reg === SBER ? 2 : a.reg === state.bank ? 1 : 0;
-    const pb = b.reg === VTB ? 3 : b.reg === SBER ? 2 : b.reg === state.bank ? 1 : 0;
+  const ordered = pts.map((p, idx) => ({...p, idx})).filter((p) => state.scale === 'log' ? p.v > 0 : p.v <= yTop).sort((a,b) => {
+    const pa = a.reg === VTB ? 3 : a.reg === SBER ? 2 : a.reg === state.selectedBanks.find((r) => r === a.reg) ? 1 : 0;
+    const pb = b.reg === VTB ? 3 : b.reg === SBER ? 2 : b.reg === state.selectedBanks.find((r) => r === b.reg) ? 1 : 0;
     return pa - pb || (a.assets || 0) - (b.assets || 0);
   });
   ordered.forEach((p) => {
-    const isSber = p.reg === SBER, isVtb = p.reg === VTB, isSel = p.reg === state.bank;
+    const isSber = p.reg === SBER, isVtb = p.reg === VTB;
+    const isSel = selSet.has(p.reg);
     let fill = '#aeb7c9', op = 0.19, stroke = '#aeb7c9', sop = 0.22, sw = 0.5;
-    if (isSber) { fill = '#14a35a'; op = 0.68; stroke = '#0b7a3e'; sop = 0.85; sw = isSel ? 2 : 0.8; }
-    else if (isVtb) { fill = '#2447ff'; op = 0.62; stroke = '#1533cc'; sop = 0.85; sw = isSel ? 2 : 0.8; }
-    else if (isSel) { fill = '#ff5a3c'; op = 0.68; stroke = '#d94428'; sop = 0.9; sw = 1.4; }
-    if (showOnly) { op = 0.7; sw = 1.2; }
+    if (isSber) { fill = '#14a35a'; op = 0.68; stroke = '#0b7a3e'; sop = 0.85; sw = isSel ? 2.2 : 0.8; }
+    else if (isVtb) { fill = '#2447ff'; op = 0.62; stroke = '#1533cc'; sop = 0.85; sw = isSel ? 2.2 : 0.8; }
+    else if (isSel) { fill = selMap.get(p.reg) || '#ff5a3c'; op = 0.68; stroke = fill; sop = 0.95; sw = 1.9; }
     const k = active.findIndex((x) => x.d === p.date);
-    const x = Math.max(ml + 5, Math.min(W - mr - 5, xAt(k) + (hash01(p.reg, code + p.date) - 0.5) * Math.min(stepX * 0.55, 36)));
+    const x = Math.max(ml + 5, Math.min(W - mr - 5, xAt(k) + (hash01(p.reg, code + p.date) - 0.5) * Math.min(stepX * 0.55, 26)));
     const y = yAt(p.v);
     const r = rForAssets(p.assets);
-    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-opacity="${sop}" stroke-width="${sw}" data-i="${p.idx}" data-reg="${p.reg}" style="cursor:${showOnly ? 'default' : 'pointer'}"/>`;
+    const cls = 'bubble' + (isSel ? ' sel' : '') + (isSber ? ' sber' : '') + (isVtb ? ' vtb' : '');
+    s += `<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-opacity="${sop}" stroke-width="${sw}" data-i="${p.idx}" data-reg="${p.reg}" style="cursor:pointer"/>`;
   });
 
-  chartEl.innerHTML = `<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(code)} по банкам" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  chartEl.innerHTML = `<svg class="chart wide norm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(code)} по банкам" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 
-  // делегированные события тултипа/клика
+  const svg = chartEl.querySelector('svg');
+  let hoverReg = null;
+  function setHover(reg) {
+    if (!svg || reg === hoverReg) return;
+    svg.querySelectorAll('.bubble.hl').forEach((c) => c.classList.remove('hl'));
+    if (reg) {
+      svg.querySelectorAll(`.bubble[data-reg="${reg}"]`).forEach((c) => c.classList.add('hl'));
+      svg.classList.add('has-hover');
+    } else svg.classList.remove('has-hover');
+    hoverReg = reg;
+  }
   chartEl.onpointermove = (e) => {
     const t = e.target;
     if (t && t.tagName && t.tagName.toLowerCase() === 'circle' && t.dataset.i != null) {
       const p = pts[+t.dataset.i];
-      if (p) showTip(pointTip(p, cfg), e); else hideTip();
-    } else hideTip();
+      if (p) { setHover(p.reg); showTip(pointTip(p, cfg), e); } else { setHover(null); hideTip(); }
+    } else { setHover(null); hideTip(); }
   };
   chartEl.onpointerdown = (e) => {
     const t = e.target;
     if (t && t.tagName && t.tagName.toLowerCase() === 'circle' && t.dataset.i != null) {
       const p = pts[+t.dataset.i];
-      if (p) showTip(pointTip(p, cfg), e);
+      if (p) { setHover(p.reg); showTip(pointTip(p, cfg), e); }
     }
   };
-  chartEl.onpointerleave = hideTip;
+  chartEl.onpointerleave = () => { setHover(null); hideTip(); };
   chartEl.onclick = (e) => {
     const t = e.target;
-    if (t && t.tagName && t.tagName.toLowerCase() === 'circle' && t.dataset.reg) selectBank(t.dataset.reg);
+    if (t && t.tagName && t.tagName.toLowerCase() === 'circle' && t.dataset.reg) toggleBank(t.dataset.reg);
   };
 
-  // легенда
   const leg = [];
-  if (showOnly) {
-    const reg = state.bank;
-    const color = reg === SBER ? '#14a35a' : reg === VTB ? '#2447ff' : '#ff5a3c';
-    leg.push(`<span><i class="dot" style="background:${color}"></i>${esc(nameOf(reg))}</span>`);
-  } else {
+  const seen = new Set();
+  if (!state.selectedBanks.length) {
     leg.push(`<span><i class="dot" style="background:#aeb7c9"></i>прочие банки</span>`);
     leg.push(`<span><i class="dot" style="background:#14a35a"></i>Сбербанк</span>`);
     leg.push(`<span><i class="dot" style="background:#2447ff"></i>ВТБ</span>`);
-    if (state.bank && state.bank !== SBER && state.bank !== VTB) leg.push(`<span><i class="dot" style="background:#ff5a3c"></i>${esc(nameOf(state.bank))}</span>`);
-    else if (state.bank) leg.push(`<span class="quiet">выбран: ${esc(nameOf(state.bank))}</span>`);
-    if (state.median) leg.push(`<span><span class="line-med"></span>медиана выборки</span>`);
+  } else {
+    leg.push(`<span><i class="dot" style="background:#aeb7c9"></i>прочие банки</span>`);
+    state.selectedBanks.forEach((reg) => {
+      if (seen.has(reg)) return;
+      seen.add(reg);
+      leg.push(`<span><i class="dot" style="background:${selMap.get(reg)}"></i>${esc(nameOf(reg))}</span>`);
+    });
+    if (!state.selectedBanks.includes(SBER)) leg.push(`<span><i class="dot" style="background:#14a35a"></i>Сбербанк</span>`);
+    if (!state.selectedBanks.includes(VTB)) leg.push(`<span><i class="dot" style="background:#2447ff"></i>ВТБ</span>`);
   }
+  leg.push(`<span><span class="line" style="border-color:#101014"></span>медиана ${overallMedian != null ? fmtValue(overallMedian) : ''}</span>`);
   leg.push(`<span><span class="line-dash"></span>${cfg.dir === 'min' ? 'минимум' : 'максимум'} ${fmtNum(cfg.limit, 1)}%</span>`);
   if (clipCount) leg.push(`<span class="quiet">выше шкалы: ${clipCount} точек</span>`);
   legendEl.innerHTML = leg.join('');
 
-  const note = `Форма 135, отчётные даты ${fmtDate(state.from)} — ${fmtDate(state.to)}. ${showOnly ? 'Показан только выбранный банк.' : 'Каждая точка — значение норматива банка на отчётную дату.'} Размер пузырька — активы банка на 01.11.2026 (логарифмическая шкала; форма 101 используется только как вес). Зелёный — Сбербанк, синий — ВТБ${state.bank && !showOnly ? `, оранжевый — ${esc(nameOf(state.bank))}` : ''}. ${state.scale === 'auto' ? 'Шкала Y автоматически ограничена 95-м процентилем; точки выше шкалы не отрисованы — переключите «все значения» или «лог. шкала», чтобы увидеть их.' : state.scale === 'all' ? 'Шкала Y включает все значения — возможны большие выбросы.' : 'Логарифмическая шкала Y.'} Нулевые значения включены в график (в логарифмической шкале они не отображаются); клик по пузырьку выбирает банк.`;
-  noteEl.textContent = note;
+  const desc = `${code} — ${cfg.desc}. `;
+  const selNote = state.selectedBanks.length ? `Подсвечены: ${state.selectedBanks.map(nameOf).join(', ')}. ` : '';
+  noteEl.textContent = `${desc}Форма 135, отчётные даты ${fmtDate(state.from)} — ${fmtDate(state.to)}. Каждая точка — значение норматива банка на дату; размер пузырька — активы банка на 01.11.2026 (логарифмическая шкала; форма 101 используется только как вес). Зелёный — Сбербанк, синий — ВТБ. ${selNote}${state.scale === 'auto' ? 'Шкала Y ограничена 95-м процентилем — переключите «все значения» или «лог. шкала», чтобы увидеть выбросы.' : state.scale === 'all' ? 'Шкала Y включает все значения.' : 'Логарифмическая шкала Y.'} Горизонтальная чёрная линия — медиана всех показанных точек. Наведите на пузырёк, чтобы подсветить банк на всех датах; клик добавляет или снимает подсветку.`;
 }
 
 function renderAllNorms() {
@@ -1051,10 +966,10 @@ function renderCapital() {
   const W = 960, H = 300, ml = 60, mr = 14, mt = 16, mb = 44;
   const pw = W - ml - mr, ph = H - mt - mb, bottom = mt + ph;
   const parts = [
-    {name: 'Базовый капитал', key: 'base', color: '#2447ff'},
-    {name: 'Добавочный капитал', key: 'add', color: '#0fb5a5'},
-    {name: 'Дополнительный капитал', key: 'extra', color: '#7a5cff'},
-    {name: 'Не распределено', key: 'unallocated', color: '#c8c5bd'}
+    {name:'Базовый капитал', key:'base', color:'#2447ff'},
+    {name:'Добавочный капитал', key:'add', color:'#0fb5a5'},
+    {name:'Дополнительный капитал', key:'extra', color:'#7a5cff'},
+    {name:'Не распределено', key:'unallocated', color:'#c8c5bd'}
   ];
   const isPct = state.capView === 'pct';
   const top = isPct ? 100 : niceMax(Math.max(...h.map((x) => x.total), 1));
@@ -1062,7 +977,7 @@ function renderCapital() {
   let s = '';
   for (let k = 0; k <= 4; k++) {
     const val = top * k / 4, y = bottom - val / top * ph;
-    s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="${k===0?'#c9c9d2':'#ededf1'}" stroke-width="1"/>`;
+    s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="${k===0?'#c9c9d2':'#ededf1'}"/>`;
     s += `<text x="${ml-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#74747c">${esc(isPct ? fmtNum(val, 0) + '%' : fmtNum(val, 0))}</text>`;
   }
   h.forEach((x, i) => {
@@ -1071,16 +986,13 @@ function renderCapital() {
     parts.forEach((pt) => {
       const val = x[pt.key] || 0;
       const frac = isPct ? val / x.total : val / top;
-      const y = bottom - (acc + frac) * ph;
       const hh = Math.max(0, val / (isPct ? x.total : top) * ph);
-      s += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${pt.color}"/>`;
+      s += `<rect x="${x0.toFixed(1)}" y="${(bottom - (acc + frac) * ph).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${pt.color}"/>`;
       acc += frac;
     });
   });
   const every = Math.ceil(h.length / 8);
-  h.forEach((x, i) => {
-    if (i % every === 0 || i === h.length - 1) s += `<text x="${(ml + step * (i + 0.5)).toFixed(1)}" y="${H-16}" text-anchor="middle" font-size="11" fill="#74747c">${fmtShort(x.date)}</text>`;
-  });
+  h.forEach((x, i) => { if (i % every === 0 || i === h.length - 1) s += `<text x="${(ml + step * (i + 0.5)).toFixed(1)}" y="${H-16}" text-anchor="middle" font-size="11" fill="#74747c">${fmtShort(x.date)}</text>`; });
   h.forEach((_, i) => { s += `<rect x="${(ml + step * i).toFixed(1)}" y="${mt}" width="${step.toFixed(1)}" height="${ph}" fill="transparent" data-i="${i}" style="cursor:default"/>`; });
   $('#chartCapital').innerHTML = `<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="Структура капитала банков" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   bindTips($('#chartCapital'), (i) => {
@@ -1094,8 +1006,6 @@ function renderCapital() {
       <div>Банков: ${x.n}</div>`;
   });
   $('#legendCapital').innerHTML = parts.map((p) => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('') + '<span class="quiet">форма 123 · 35 отчётных дат</span>';
-  const last = h[h.length - 1];
-  $('#capSummary').innerHTML = `На <b>${fmtDate(last.date)}</b> капитал <b>${DATA.form123.n}</b> ${plural(DATA.form123.n, 'банка', 'банков', 'банков')} — <b>${fmtTrln(last.total)}</b> (${fmtNum(last.total, 1)} млрд ₽): базовый — ${fmtNum(last.base / last.total * 100, 0)}%, добавочный — ${fmtNum(last.add / last.total * 100, 0)}%, дополнительный — ${fmtNum(last.extra / last.total * 100, 0)}%.`;
   $('#capNote').textContent = 'Форма 123 — расчёт собственных средств (капитала) по правилам «Базель III». Капитал — строка 000; базовый — 102, добавочный — 105, дополнительный — 203. «Не распределено» — разница между итогом и суммой компонентов (в основном банки, раскрывшие только итоговую строку).';
 }
 function initCapital() {
@@ -1115,10 +1025,7 @@ function renderProfit() {
   const labels = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
   const W = 960, H = 300, ml = 62, mr = 16, mt = 20, mb = 42;
   const pw = W - ml - mr, ph = H - mt - mb, bottom = mt + ph;
-  const yoy = f.latest.yoy;
-  $('#profitSummary').innerHTML = `За январь–октябрь 2026 года банки заработали <b>${fmtTrln(f.latest.total.net)}</b> после налогообложения — <b>${yoy ? signed(yoy.net_delta_pct) : '—'}</b> к 10 месяцам 2025 года по ${yoy ? yoy.n : '—'} сопоставимым банкам. Форму 102 сдали <b>${f.latest.n}</b> банков; убыточных — ${f.latest.losses.n}.`;
-
-  let s = '', legend = '';
+  let s = '';
   if (state.profitView === 'month') {
     const a = [], b = [];
     for (let mm = 1; mm <= 10; mm++) {
@@ -1141,22 +1048,19 @@ function renderProfit() {
       s += `<text x="${x.toFixed(1)}" y="${H-16}" text-anchor="middle" font-size="11" fill="#74747c">${labels[i]}</text>`;
       s += `<rect x="${(ml+step*i).toFixed(1)}" y="${mt}" width="${step.toFixed(1)}" height="${ph}" fill="transparent" data-i="${i}" style="cursor:default"/>`;
     }
-    legend = `<span><i style="background:#c8c5bd"></i>2025</span><span><i style="background:#2447ff"></i>2026</span><span class="quiet">прибыль за месяц, млрд ₽</span>`;
-    $('#legendProfit').innerHTML = legend;
+    $('#legendProfit').innerHTML = `<span><i style="background:#c8c5bd"></i>2025</span><span><i style="background:#2447ff"></i>2026</span><span class="quiet">прибыль за месяц, млрд ₽</span>`;
     $('#chartProfit').innerHTML = `<svg class="chart wide" viewBox="0 0 ${W} ${H}" role="img" aria-label="Прибыль банков по месяцам" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
     bindTips($('#chartProfit'), (i) => `<div><b>${labels[i]}</b></div>
       <div>2025: <b>${a[i] != null ? fmtNum(a[i], 1) + ' млрд ₽' : '—'}</b></div>
       <div>2026: <b>${b[i] != null ? fmtNum(b[i], 1) + ' млрд ₽' : '—'}</b></div>
       ${a[i] && b[i] ? `<div>изменение: ${signed((b[i] / a[i] - 1) * 100)}</div>` : ''}`);
   } else {
-    const years = ['2025', '2026'];
-    const series = years.map((yr) => {
+    const series = ['2025', '2026'].map((yr) => {
       const vals = new Array(12).fill(null);
       f.months.filter((m) => m.period_month.startsWith(yr)).forEach((m) => { vals[parseInt(m.period_month.slice(5,7),10) - 1] = m.cohort_ytd.net; });
       return vals;
     });
-    const all = series.flat().filter((v) => v != null);
-    const top = niceMax(Math.max(...all, 1));
+    const top = niceMax(Math.max(...series.flat().filter((v) => v != null), 1));
     for (let k = 0; k <= 4; k++) {
       const val = top * k / 4, y = bottom - val / top * ph;
       s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="${k===0?'#c9c9d2':'#ededf1'}"/>`;
@@ -1193,7 +1097,6 @@ function renderProfit() {
   }
   $('#shareBars').innerHTML = shareBlock('Доходы', f.latest.total.inc, f.latest.income_structure) + shareBlock('Расходы', f.latest.total.exp, f.latest.expense_structure);
   $('#shareNote').textContent = 'Доли — в % к итогу. Крупнейшая часть доходов и расходов — валютные операции и переоценка; это валовые показатели формы 102.';
-
   const top = f.latest.top.slice(0, 10), maxP = Math.max(...top.map((x) => x.net), 1);
   $('#topProfit').innerHTML = top.map((t, i) => `<div class="rank-row">
     <div class="rank-n">${String(i+1).padStart(2,'0')}</div>
@@ -1217,32 +1120,28 @@ function renderGroups() {
   const hist = gr.history;
   const metric = state.groupMetric;
   const conf = {
-    assets: {label: 'Активы', unit: 'трлн ₽', vals: hist.map((x) => x.assets / 1000), fmt: (v) => fmtNum(v, 1) + ' трлн ₽', pick: (x) => x.assets},
-    profit: {label: 'Прибыль с начала года', unit: 'трлн ₽', vals: hist.map((x) => x.profit / 1000), fmt: (v) => fmtNum(v, 2) + ' трлн ₽', pick: (x) => x.profit},
-    equity: {label: 'Собственные средства', unit: 'трлн ₽', vals: hist.map((x) => x.equity / 1000), fmt: (v) => fmtNum(v, 2) + ' трлн ₽', pick: (x) => x.equity},
-    h20: {label: 'H20.0 · медиана', unit: '%', vals: hist.map((x) => x.h20_0_median), fmt: (v) => fmtNum(v, 2) + '%', pick: (x) => x.h20_0_median}
+    assets: {label:'Активы', vals: hist.map((x) => x.assets / 1000)},
+    profit: {label:'Прибыль с начала года', vals: hist.map((x) => x.profit / 1000)},
+    equity: {label:'Собственные средства', vals: hist.map((x) => x.equity / 1000)},
+    h20: {label:'H20.0 · медиана', vals: hist.map((x) => x.h20_0_median)}
   }[metric];
-  const last = hist[hist.length - 1];
-  $('#groupsSummary').innerHTML = metric === 'h20'
-    ? `Медиана H20.0 по 39 группам на <b>${fmtDate(last.date)}</b> — <b>${fmtNum(last.h20_0_median, 2)}%</b>${gr.h20_stats ? `; ниже 8% — ${gr.h20_stats.below8} групп` : ''}. Прибыль за 9 месяцев 2026 года — <b>${fmtTrln(last.profit)}</b> (${gr.yoy ? signed(gr.yoy.profit_yoy_pct) + ' к 9 мес. 2025 по ' + gr.yoy.n + ' группам' : ''}).`
-    : `На <b>${fmtDate(last.date)}</b>: <b>${gr.latest_n}</b> групп, активы — <b>${fmtTrln(last.assets)}</b>, собственные средства — <b>${fmtTrln(last.equity)}</b>, прибыль 9 мес. 2026 — <b>${fmtTrln(last.profit)}</b>${gr.yoy ? ` (${signed(gr.yoy.profit_yoy_pct)} к 9 мес. 2025 по ${gr.yoy.n} группам)` : ''}.`;
-
   const W = 580, H = 280, ml = 52, mr = 14, mt = 18, mb = 40;
   const pw = W - ml - mr, ph = H - mt - mb, bottom = mt + ph;
   const topV = niceMax(Math.max(...conf.vals, metric === 'h20' ? 20 : 1));
   const xAt = (i) => ml + i * pw / Math.max(1, hist.length - 1);
   const yAt = (v) => bottom - v / topV * ph;
+  const key = metric === 'h20' ? 'h20_0_median' : metric;
+  const scale = metric === 'h20' ? 1 : 1000;
   let s = '';
   for (let k = 0; k <= 4; k++) {
     const val = topV * k / 4, y = yAt(val);
     s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="${k===0?'#c9c9d2':'#ededf1'}"/>`;
     s += `<text x="${ml-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#74747c">${metric === 'h20' ? fmtNum(val, 0) + '%' : fmtNum(val, 0)}</text>`;
   }
-  const d = hist.map((x, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(x[metric === 'assets' ? 'assets' : metric === 'profit' ? 'profit' : metric === 'equity' ? 'equity' : 'h20_0_median'] / (metric === 'h20' ? 1 : 1000)).toFixed(1)}`).join(' ');
+  const d = hist.map((x, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(x[key] / scale).toFixed(1)}`).join(' ');
   s += `<path d="${d}" fill="none" stroke="#7a5cff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
   hist.forEach((x, i) => {
-    const v = x[metric === 'assets' ? 'assets' : metric === 'profit' ? 'profit' : metric === 'equity' ? 'equity' : 'h20_0_median'] / (metric === 'h20' ? 1 : 1000);
-    s += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="3" fill="#7a5cff"/>`;
+    s += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(x[key] / scale).toFixed(1)}" r="3" fill="#7a5cff"/>`;
     if (i % 2 === 0 || i === hist.length - 1) s += `<text x="${xAt(i).toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="10.5" fill="#74747c">${fmtShort(x.date)}</text>`;
   });
   hist.forEach((_, i) => {
@@ -1261,7 +1160,6 @@ function renderGroups() {
   });
   $('#groupChartHead').innerHTML = `${esc(conf.label)} <span>${metric === 'h20' ? '%' : 'трлн ₽'}</span> · ${gr.latest_n} групп`;
   $('#groupHistNote').textContent = 'Сумма по 39 группам последнего отчёта, по которым есть данные на дату (на ранних датах — 35–39 групп); прибыль — накопленным итогом с начала года.';
-
   const top = gr.top.slice(0, 10), maxA = Math.max(...top.map((g) => g.assets), 1);
   $('#topGroups').innerHTML = top.map((g, i) => `<div class="rank-row">
     <div class="rank-n">${String(i+1).padStart(2,'0')}</div>
@@ -1287,8 +1185,7 @@ function initBanks() {
     const p = f102.latest.banks[reg], c = f123.latest.banks[reg], r = f135.latest.banks[reg] || {}, a = ASSETS[reg];
     return {
       reg, name: nameOf(reg), assets: a ? a.assets : null,
-      profit: p ? p.net : null,
-      capital: c ? c['000'] : null,
+      profit: p ? p.net : null, capital: c ? c['000'] : null,
       n10: r['Н1.0'] != null ? r['Н1.0'] : null,
       n2: r['Н2'] != null ? r['Н2'] : null,
       n3: r['Н3'] != null ? r['Н3'] : null
@@ -1309,12 +1206,15 @@ function initBanks() {
       <td class="num">${r.n10 != null ? fmtNum(r.n10, 1) : '—'}</td>
       <td class="num">${r.n2 != null ? fmtNum(r.n2, 1) : '—'}</td>
       <td class="num">${r.n3 != null ? fmtNum(r.n3, 1) : '—'}</td></tr>`).join('')}</tbody>`;
-    $('#bankNote').textContent = `Найдено ${list.length} из ${rows.length} банков. Активы — форма 101 на 01.11.2026 (только как вес для графика нормативов; справочно). Прибыль — форма 102 (${f102.latest.n} банков), капитал — форма 123 (${f123.n}), нормативы — форма 135 (${f135.n}). Прочерк — нет строки в форме. Клик по названию банка откроет его в фильтре графиков нормативов.`;
+    $('#bankNote').textContent = `Найдено ${list.length} из ${rows.length} банков. Активы — форма 101 на 01.11.2026 (только как вес для графика нормативов; справочно). Прибыль — форма 102 (${f102.latest.n} банков), капитал — форма 123 (${f123.n}), нормативы — форма 135 (${f135.n}). Прочерк — нет строки в форме. Клик по названию банка добавит его в подсветку графиков нормативов.`;
     $('#bankTable').querySelectorAll('.pick-bank').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
       const reg = a.dataset.reg;
-      state.group = 'all'; rebuildBankSelect(); state.bank = reg; $('#normBank').value = reg; updateBankViewButtons(); updateNormButtons(); renderAllNorms();
-      document.getElementById('capNorms').scrollIntoView({behavior: 'smooth'});
+      if (!state.selectedBanks.includes(reg)) state.selectedBanks.push(reg);
+      if (state.group !== 'all') { state.group = 'all'; updateNormButtons(); }
+      refreshBankPicker();
+      renderAllNorms();
+      document.getElementById('capNorms').scrollIntoView({behavior:'smooth'});
     }));
   }
   input.addEventListener('input', draw);
