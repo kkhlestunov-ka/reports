@@ -1,0 +1,48 @@
+name: Update liquidity dashboard
+
+on:
+  schedule:
+    - cron: '30 8 * * 1-5'
+    - cron: '30 13 * * 1-5'
+  push:
+    paths:
+      - '.github/workflows/update-liquidity.yml'
+      - 'updater/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-liquidity
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pandas numpy openpyxl
+
+      - name: Configure git
+        run: |
+          git config user.name "kkhlestunov-ka"
+          git config user.email "kkhlestunov-ka@users.noreply.github.com"
+
+      - name: Update data and publish
+        env:
+          REPORTS_DIR: ${{ github.workspace }}
+          REPORT_OUT: ${{ github.workspace }}/likvidnost-bankovskogo-sektora-2026.html
+        run: python updater/update_report.py
