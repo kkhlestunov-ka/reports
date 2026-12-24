@@ -297,8 +297,11 @@
   .profit-table td:first-child{text-align:left;white-space:normal;min-width:310px;font-variant-numeric:normal}
   .profit-table tr.p-row{cursor:pointer}
   .profit-table tr.p-row:hover td{background:#f7f7fa}
-  .profit-table tr.p-row.lvl1 td:first-child{padding-left:22px;color:#3f3f47}
+  .profit-table tr.p-row.lvl1 td:first-child{padding-left:32px;color:#4b4b54}
   .profit-table tr.p-row.group td{font-weight:700;background:#fbfbfc}
+  .profit-table .grp-toggle{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 6px 0 -2px;padding:0;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--muted);font-size:10px;line-height:1;cursor:pointer;vertical-align:1px;flex:none}
+  .profit-table .grp-toggle:hover{background:#eef0ff;border-color:#c7ceff;color:var(--navy)}
+  .profit-table tr.p-row.group td:first-child{color:var(--navy)}
   .profit-table tr.p-row.total td{font-weight:800;border-top:1px solid var(--line)}
   .profit-table tr.p-row.header td{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding-top:12px;background:#fff;cursor:default}
   .profit-table tr.p-row.selected td{background:rgba(36,71,255,.08)}
@@ -413,7 +416,7 @@
   <section id="profit">
     <div class="sec-head">
       <h2>Прибыль банков · структура формы 102</h2>
-      <span class="hint">10 месяцев 2026 к 10 месяцам 2025 · млрд ₽ · нажмите на строку, чтобы построить график</span>
+      <span class="hint">10 месяцев 2026 к 10 месяцам 2025 · млрд ₽ · нажмите на строку для графика, на стрелку — чтобы раскрыть компоненты</span>
     </div>
     <div class="panel">
       <div class="controls">
@@ -429,7 +432,7 @@
           </div>
         </div>
         <div class="ctrl">
-          <button type="button" class="year-mini" id="profitToggleDetails">свернуть детали</button>
+          <button type="button" class="year-mini" id="profitToggleDetails">развернуть все</button>
         </div>
       </div>
       <div class="profit-grid">
@@ -1166,74 +1169,119 @@ function initCapital() {
 }
 
 // ---------- 03. Прибыль · таблица компонент формы 102 + график ----------
-const PROFIT_ROWS = [
-  {type:'header', label:'Доходы'},
-  {key:'10001', label:'Процентные доходы, корректировки и восстановление резервов', lvl:0, group:true},
-  {key:'11000', label:'Процентные доходы', lvl:1},
-  {key:'12000', label:'Комиссионные доходы (в составе части 1)', lvl:1},
-  {key:'13000', label:'Корректировки, увеличивающие процентные доходы (ЭПС)', lvl:1},
-  {key:'14000', label:'Корректировки, уменьшающие процентные расходы (ЭПС)', lvl:1},
-  {key:'15000', label:'Доходы от восстановления резервов', lvl:1},
-  {key:'16000', label:'Премии, уменьшающие процентные расходы', lvl:1},
-  {key:'17000', label:'Корректировки процентных доходов (резервы vs ОКУ)', lvl:1},
-  {key:'10002', label:'Операционные доходы', lvl:0, group:true},
-  {key:'21000', label:'Доходы по предоставленным кредитам и размещённым средствам', lvl:1},
-  {key:'22000', label:'Доходы по приобретённым долговым ценным бумагам', lvl:1},
-  {key:'23000', label:'Доходы по долевым ценным бумагам и ЦФА', lvl:1},
-  {key:'24000', label:'Доходы по привлечённым средствам и выпущенным долговым бумагам', lvl:1},
-  {key:'25000', label:'Доходы по производным инструментам и хеджированию', lvl:1},
-  {key:'28050', label:'Доходы от операций с валютой и драгметаллами, прочие операционные', lvl:1},
-  {key:'27000', label:'Комиссионные и аналогичные доходы', lvl:1},
-  {key:'29000', label:'Доходы по обеспечению деятельности и прочие', lvl:1},
-  {key:'19999', label:'Всего доходов', lvl:0, total:true},
-  {type:'header', label:'Расходы'},
-  {key:'10003', label:'Процентные расходы, корректировки и резервы', lvl:0, group:true},
-  {key:'31000', label:'Процентные расходы', lvl:1},
-  {key:'32000', label:'Комиссионные расходы и затраты по сделке, увеличивающие процентные расходы', lvl:1},
-  {key:'33000', label:'Комиссионные расходы и затраты по сделке, уменьшающие процентные доходы', lvl:1},
-  {key:'34000', label:'Премии, уменьшающие процентные доходы', lvl:1},
-  {key:'35000', label:'Корректировки, уменьшающие процентные доходы (ЭПС)', lvl:1},
-  {key:'36000', label:'Корректировки, увеличивающие процентные расходы (ЭПС)', lvl:1},
-  {key:'37000', label:'Расходы по формированию резервов на возможные потери', lvl:1},
-  {key:'38000', label:'Корректировки резервов vs ОКУ', lvl:1},
-  {key:'39000', label:'Прочие расходы', lvl:1},
-  {key:'10004', label:'Операционные расходы', lvl:0, group:true},
-  {key:'41000', label:'Расходы по предоставленным кредитам и размещённым средствам', lvl:1},
-  {key:'42000', label:'Расходы по приобретённым долговым ценным бумагам', lvl:1},
-  {key:'43000', label:'Расходы по долевым ценным бумагам и ЦФА', lvl:1},
-  {key:'44000', label:'Расходы по привлечённым средствам и выпущенным долговым бумагам', lvl:1},
-  {key:'45000', label:'Расходы по производным инструментам и хеджированию', lvl:1},
-  {key:'47050', label:'Расходы от операций с валютой и драгметаллами, прочие операционные', lvl:1},
-  {key:'48000', label:'Расходы на обеспечение деятельности и отчисления в резервы', lvl:1},
-  {key:'29999', label:'Всего расходов', lvl:0, total:true},
-  {type:'header', label:'Финансовый результат'},
-  {key:'pbt', label:'Прибыль до налогообложения', lvl:0, total:true, formula:'01000 − 02000'},
-  {key:'tax', label:'Расход по налогу на прибыль', lvl:1, formula:'03000 − 04000'},
-  {key:'net', label:'Чистая прибыль', lvl:0, total:true, formula:'61101 − 61102'},
-  {key:'oci', label:'Прочий совокупный доход', lvl:1, formula:'81101 − 81102'},
-  {key:'comprehensive', label:'Совокупный финансовый результат', lvl:0, total:true, formula:'81201 − 81202'}
+const PROFIT_GROUPS = [
+  {key:'net_interest', label:'Чистые процентные доходы', group:true, items:[
+    {key:'11000', label:'Процентные доходы', sign:1},
+    {key:'13000', label:'Корректировки, увеличивающие процентные доходы (ЭПС)', sign:1},
+    {key:'14000', label:'Корректировки, уменьшающие процентные расходы (ЭПС)', sign:1},
+    {key:'16000', label:'Премии, уменьшающие процентные расходы', sign:1},
+    {key:'31000', label:'Процентные расходы', sign:-1},
+    {key:'34000', label:'Премии, уменьшающие процентные доходы', sign:-1},
+    {key:'35000', label:'Корректировки, уменьшающие процентные доходы (ЭПС)', sign:-1},
+    {key:'36000', label:'Корректировки, увеличивающие процентные расходы (ЭПС)', sign:-1}
+  ]},
+  {key:'net_fee', label:'Чистые комиссионные доходы', group:true, items:[
+    {key:'12000', label:'Комиссионные доходы (в составе части 1)', sign:1},
+    {key:'27000', label:'Комиссионные и аналогичные доходы', sign:1},
+    {key:'32000', label:'Комиссионные расходы и затраты по сделке, увеличивающие процентные расходы', sign:-1},
+    {key:'33000', label:'Комиссионные расходы и затраты по сделке, уменьшающие процентные доходы', sign:-1}
+  ]},
+  {key:'net_securities', label:'Чистые доходы от операций с ценными бумагами, в т.ч. ПФИ', group:true, items:[
+    {key:'22000', label:'Доходы по приобретённым долговым ценным бумагам', sign:1},
+    {key:'23000', label:'Доходы по долевым ценным бумагам и ЦФА', sign:1},
+    {key:'24000', label:'Доходы по привлечённым средствам и выпущенным долговым бумагам', sign:1},
+    {key:'42000', label:'Расходы по приобретённым долговым ценным бумагам', sign:-1},
+    {key:'43000', label:'Расходы по долевым ценным бумагам и ЦФА', sign:-1},
+    {key:'44000', label:'Расходы (кроме процентных) по привлечённым средствам и выпущенным долговым бумагам', sign:-1}
+  ]},
+  {key:'net_fx', label:'Чистые доходы от операций с иностранной валютой и драгоценными металлами, в т.ч. ПФИ', group:true, items:[
+    {key:'28050', label:'Доходы от операций с валютой и драгметаллами, прочие операционные', sign:1},
+    {key:'25000', label:'Доходы по производным финансовым инструментам и хеджированию', sign:1},
+    {key:'47050', label:'Расходы от операций с валютой и драгметаллами, прочие операционные', sign:-1},
+    {key:'45000', label:'Расходы по производным финансовым инструментам и хеджированию', sign:-1}
+  ]},
+  {key:'other_operating', label:'Прочие операционные доходы', group:true, items:[
+    {key:'21000', label:'Доходы (кроме процентных) по предоставленным кредитам и размещённым средствам', sign:1},
+    {key:'29000', label:'Доходы по обеспечению деятельности и прочие', sign:1},
+    {key:'41000', label:'Расходы по предоставленным кредитам и размещённым средствам', sign:-1},
+    {key:'39000', label:'Прочие расходы', sign:-1}
+  ]},
+  {key:'opex', label:'Операционные расходы', group:true, items:[
+    {key:'48000', label:'Расходы на обеспечение деятельности и отчисления в резервы', sign:-1}
+  ]},
+  {key:'reserves', label:'Чистое доформирование (−) / восстановление (+) резервов', group:true, items:[
+    {key:'15000', label:'Доходы от восстановления резервов', sign:1},
+    {key:'17000', label:'Корректировки процентных доходов (резервы vs ОКУ)', sign:1},
+    {key:'37000', label:'Расходы по формированию резервов на возможные потери', sign:-1},
+    {key:'38000', label:'Корректировки резервов vs ОКУ', sign:-1}
+  ]},
+  {key:'tax', label:'Налог на прибыль', group:true, items:[
+    {key:'03000', label:'Расход по налогу на прибыль', sign:-1},
+    {key:'04000', label:'Доход по налогу на прибыль', sign:1}
+  ]},
+  {key:'oci', label:'Прочий совокупный доход', group:true, items:[
+    {key:'81101', label:'Положительный прочий совокупный доход', sign:1},
+    {key:'81102', label:'Отрицательный прочий совокупный доход', sign:-1}
+  ]}
 ];
-function profitRow(key) { return PROFIT_ROWS.find((r) => r.key === key) || PROFIT_ROWS.find((r) => r.key === 'net'); }
+const PROFIT_GROUP_BY_KEY = Object.fromEntries(PROFIT_GROUPS.map((g) => [g.key, g]));
+const PROFIT_CHILD_BY_KEY = {};
+PROFIT_GROUPS.forEach((g) => g.items.forEach((it) => { PROFIT_CHILD_BY_KEY[it.key] = it; }));
+const PROFIT_ROWS = [
+  PROFIT_GROUP_BY_KEY.net_interest,
+  PROFIT_GROUP_BY_KEY.net_fee,
+  PROFIT_GROUP_BY_KEY.net_securities,
+  PROFIT_GROUP_BY_KEY.net_fx,
+  PROFIT_GROUP_BY_KEY.other_operating,
+  PROFIT_GROUP_BY_KEY.opex,
+  {key:'pre_reserves', label:'Финансовый результат до резервов', total:true, formula:'1 + 2 + 3 + 4 + 5 + 6'},
+  PROFIT_GROUP_BY_KEY.reserves,
+  {key:'unallocated', label:'Нераскрытые компоненты (нетто)', dynamic:true, formula:'баланс групп'},
+  {key:'pbt', label:'Финансовый результат до налогообложения', total:true, formula:'01000 − 02000'},
+  PROFIT_GROUP_BY_KEY.tax,
+  {key:'net', label:'Чистая прибыль / убыток', total:true, formula:'61101 − 61102'},
+  PROFIT_GROUP_BY_KEY.oci,
+  {key:'comprehensive', label:'Совокупный финансовый результат', total:true, formula:'81201 − 81202'}
+];
+function profitRow(key) {
+  for (const row of PROFIT_ROWS) {
+    if (row.key === key) return row;
+    if (row.items) { const child = row.items.find((x) => x.key === key); if (child) return child; }
+  }
+  return PROFIT_ROWS.find((r) => r.key === 'net');
+}
 function profitSeries(scope, key) {
   const n = PROFIT.dates.length;
   const zero = () => new Array(n).fill(0);
-  const get = (code) => {
+  const raw = (code) => {
     if (scope === 'sector') return PROFIT.sector[code] || zero();
     const b = PROFIT.banks[scope];
     return (b && b[code]) || zero();
   };
+  const add = (arrs) => {
+    const out = new Array(n).fill(0);
+    arrs.forEach((arr) => arr.forEach((v, i) => { out[i] += v || 0; }));
+    return out.map((v) => +v.toFixed(2));
+  };
   const sub = (a, b) => a.map((v, i) => +(v - (b[i] || 0)).toFixed(2));
-  if (key === 'pbt') return sub(get('01000'), get('02000'));
-  if (key === 'tax') return sub(get('03000'), get('04000'));
-  if (key === 'net') return sub(get('61101'), get('61102'));
-  if (key === 'oci') return sub(get('81101'), get('81102'));
-  if (key === 'comprehensive') return sub(get('81201'), get('81202'));
-  return get(key);
+  const group = (g) => add(g.items.map((it) => {
+    const a = raw(it.key);
+    return it.sign < 0 ? a.map((v) => -v) : a;
+  }));
+  const child = PROFIT_CHILD_BY_KEY[key];
+  if (child) { const a = raw(child.key); return child.sign < 0 ? a.map((v) => -v) : a.slice(); }
+  const g = PROFIT_GROUP_BY_KEY[key];
+  if (g) return group(g);
+  if (key === 'pre_reserves') return add(['net_interest','net_fee','net_securities','net_fx','other_operating','opex'].map((k) => group(PROFIT_GROUP_BY_KEY[k])));
+  if (key === 'pbt') return sub(raw('01000'), raw('02000'));
+  if (key === 'unallocated') return sub(profitSeries(scope, 'pbt'), add([profitSeries(scope, 'pre_reserves'), group(PROFIT_GROUP_BY_KEY.reserves)]));
+  if (key === 'net') return sub(raw('61101'), raw('61102'));
+  if (key === 'comprehensive') return sub(raw('81201'), raw('81202'));
+  return zero();
 }
-function profitStateDefaults() {}
 state.profitBank = 'sector';
 state.profitComponent = 'net';
-state.profitShowDetails = true;
+state.profitExpanded = [];
 if (!state.profitView) state.profitView = 'month';
 
 function initProfitBankSelect() {
@@ -1248,32 +1296,59 @@ function renderProfitTable() {
   const prevIdx = PROFIT.periods.indexOf('2025-10');
   const scope = state.profitBank;
   const rowsHtml = [];
-  PROFIT_ROWS.forEach((row) => {
-    if (row.type === 'header') { rowsHtml.push(`<tr class="p-row header"><td colspan="5">${esc(row.label)}</td></tr>`); return; }
-    if (!state.profitShowDetails && row.lvl === 1) return;
-    const arr = profitSeries(scope, row.key);
+  const openSet = new Set(state.profitExpanded);
+  const numCell = (v, bothZero) => {
+    if (bothZero) return '—';
+    const shown = Math.abs(v) < 0.05 ? 0 : v;
+    return `<span class="${shown < 0 ? 'neg' : ''}">${fmtNum(shown, 1)}</span>`;
+  };
+  const metricCells = (arr) => {
     const cur = curIdx >= 0 ? arr[curIdx] : null;
     const prev = prevIdx >= 0 ? arr[prevIdx] : null;
     const bothZero = Math.abs(cur || 0) < 0.05 && Math.abs(prev || 0) < 0.05;
     const delta = (cur != null && prev != null) ? cur - prev : null;
     const pct = (prev != null && Math.abs(prev) >= 0.05 && delta != null) ? delta / Math.abs(prev) * 100 : null;
-    const cls = ['p-row', row.lvl === 1 ? 'lvl1' : '', row.group ? 'group' : '', row.total ? 'total' : '', row.key === state.profitComponent ? 'selected' : ''].filter(Boolean).join(' ');
-    const num = (v) => bothZero ? '—' : `<span class="${v < 0 ? 'neg' : ''}">${fmtNum(v, 1)}</span>`;
-    rowsHtml.push(`<tr class="${cls}" data-key="${row.key}">
-      <td>${esc(row.label)}${row.formula ? `<span class="f-note">${esc(row.formula)}</span>` : ''}</td>
-      <td>${num(cur)}</td>
-      <td>${num(prev)}</td>
-      <td>${bothZero || delta == null ? '—' : num(delta)}</td>
-      <td>${bothZero || pct == null ? '—' : `<span class="${pct < 0 ? 'neg' : ''}">${signed(pct)}</span>`}</td>
-    </tr>`);
+    return `<td>${numCell(cur, bothZero)}</td><td>${numCell(prev, bothZero)}</td><td>${bothZero || delta == null ? '—' : numCell(delta, false)}</td><td>${bothZero || pct == null ? '—' : `<span class="${pct < 0 ? 'neg' : ''}">${signed(pct)}</span>`}</td>`;
+  };
+  const rowHtml = (row, cls, labelHtml, arr) => {
+    const selected = row.key === state.profitComponent ? ' selected' : '';
+    return `<tr class="p-row ${cls}${selected}" data-key="${row.key}"><td>${labelHtml}</td>${metricCells(arr)}</tr>`;
+  };
+  PROFIT_ROWS.forEach((row) => {
+    const arr = profitSeries(scope, row.key);
+    if (row.dynamic && arr.every((v) => Math.abs(v) < 0.05)) {
+      if (state.profitComponent === row.key) state.profitComponent = 'net';
+      return;
+    }
+    if (row.group) {
+      const open = openSet.has(row.key);
+      const label = `<button type="button" class="grp-toggle" data-group="${row.key}" aria-expanded="${open}" aria-label="${open ? 'Свернуть' : 'Развернуть'} компоненты: ${esc(row.label)}">${open ? '▾' : '▸'}</button>${esc(row.label)}`;
+      rowsHtml.push(rowHtml(row, 'group', label, arr));
+      if (open) row.items.forEach((it) => {
+        const childArr = profitSeries(scope, it.key);
+        const childLabel = `${esc(it.label)}<span class="f-note">${it.sign < 0 ? '−' : '+'}${it.key}</span>`;
+        rowsHtml.push(rowHtml(it, 'lvl1 child', childLabel, childArr));
+      });
+    } else {
+      const formula = row.formula ? `<span class="f-note">${esc(row.formula)}</span>` : '';
+      rowsHtml.push(rowHtml(row, row.total ? 'total' : '', `${esc(row.label)}${formula}`, arr));
+    }
   });
   $('#profitTable').innerHTML = `<thead><tr><th>Показатель</th><th class="num">10 мес. 2026</th><th class="num">10 мес. 2025</th><th class="num">Δ, млрд ₽</th><th class="num">Δ, %</th></tr></thead><tbody>${rowsHtml.join('')}</tbody>`;
+  $('#profitTable').querySelectorAll('.grp-toggle').forEach((btn) => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const key = btn.dataset.group;
+    if (state.profitExpanded.includes(key)) state.profitExpanded = state.profitExpanded.filter((k) => k !== key);
+    else state.profitExpanded.push(key);
+    renderProfitTable();
+  }));
   $('#profitTable').querySelectorAll('tr.p-row[data-key]').forEach((tr) => tr.addEventListener('click', () => {
     state.profitComponent = tr.dataset.key;
     $('#profitTable').querySelectorAll('tr.p-row[data-key]').forEach((r) => r.classList.toggle('selected', r.dataset.key === state.profitComponent));
     renderProfitChart();
   }));
-  $('#profitNote').textContent = `Сравнение 10 месяцев 2026 к 10 месяцам 2025; значения накопленным итогом с начала года, млрд ₽. ${scope === 'sector' ? `Сектор — сопоставимый круг ${PROFIT.cohort_n} банков, непрерывно сдающих форму ежемесячно.` : `Показан банк: ${nameOf(scope)}.`} Нажмите на любую строку, чтобы построить по ней график; «свернуть детали» скрывает компоненты разделов.`;
+  $('#profitToggleDetails').textContent = state.profitExpanded.length ? 'свернуть все' : 'развернуть все';
+  $('#profitNote').textContent = `Сравнение 10 месяцев 2026 к 10 месяцам 2025; значения накопленным итогом с начала года, млрд ₽. ${scope === 'sector' ? `Сектор — сопоставимый круг ${PROFIT.cohort_n} банков, непрерывно сдающих форму ежемесячно.` : `Показан банк: ${nameOf(scope)}.`} Группы показаны нетто: расходы и доформирование резервов входят со знаком минус. Нажмите на строку, чтобы построить по ней график; стрелка раскрывает компоненты группы.`;
 }
 function renderProfitChart() {
   const row = profitRow(state.profitComponent);
@@ -1371,11 +1446,10 @@ function initProfit() {
     renderProfitChart();
   }));
   $('#profitToggleDetails').addEventListener('click', () => {
-    state.profitShowDetails = !state.profitShowDetails;
-    $('#profitToggleDetails').textContent = state.profitShowDetails ? 'свернуть детали' : 'показать компоненты';
+    state.profitExpanded = state.profitExpanded.length ? [] : PROFIT_GROUPS.map((g) => g.key);
     renderProfitTable();
   });
-  $('#profitNotes').textContent = `Форма 102, строки P1. Сравниваются накопленные значения на 01.11.2026 (январь–октябрь 2026) и 01.11.2025 (январь–октябрь 2025). Для сектора используется сопоставимый круг ${PROFIT.cohort_n} банков, непрерывно сдающих форму ежемесячно; для отдельного банка — его строки. Производные строки: прибыль до налогообложения = 01000 − 02000; расход по налогу = 03000 − 04000; чистая прибыль = 61101 − 61102; прочий совокупный доход = 81101 − 81102; совокупный финансовый результат = 81201 − 81202. В строках 10001/10002 и 10003/10004 детализированные разделы агрегированы в соответствии с формой.`;
+  $('#profitNotes').textContent = `Форма 102, строки P1. Сравниваются накопленные значения на 01.11.2026 (январь–октябрь 2026) и 01.11.2025 (январь–октябрь 2025). Для сектора используется сопоставимый круг ${PROFIT.cohort_n} банков, непрерывно сдающих форму ежемесячно; для отдельного банка — его строки. Группы рассчитаны нетто: чистые процентные доходы = 11000 + 13000 + 14000 + 16000 − 31000 − 34000 − 35000 − 36000; чистые комиссионные доходы = 12000 + 27000 − 32000 − 33000; чистые доходы от операций с ценными бумагами = 22000 + 23000 + 24000 − 42000 − 43000 − 44000; чистые доходы от операций с валютой и ПФИ = 28050 + 25000 − 47050 − 45000; прочие операционные доходы = 21000 + 29000 − 41000 − 39000; операционные расходы = −48000; чистое доформирование / восстановление резервов = 15000 + 17000 − 37000 − 38000; налог на прибыль = −(03000 − 04000); прочий совокупный доход = 81101 − 81102. Прибыль до налогообложения = 01000 − 02000; чистая прибыль = 61101 − 61102; совокупный финансовый результат = 81201 − 81202. Строка «Нераскрытые компоненты» показывает разницу между итогом и суммой детализированных групп у банков, не раскрывших все строки; у отдельных банков она скрыта, если близка к нулю.`;
   renderProfit();
 }
 
