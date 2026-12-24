@@ -1,0 +1,233 @@
+<body>
+<div id="tip" role="status" aria-live="polite"></div>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Ликвидность банковского сектора</h1>
+    <div class="stamp">факт · на __LAST_RU__</div>
+  </header>
+
+  <nav class="toc" id="toc" aria-label="Разделы">
+    <div class="toc-title">Разделы</div>
+    <a href="#snap" data-t="snap">На сегодня</a>
+    <a href="#main" data-t="main">Динамика ликвидности</a>
+    <a href="#factors" data-t="factors">Факторы формирования</a>
+    <a href="#season" data-t="season">Сезонность факторов</a>
+  </nav>
+
+  <section id="snap">
+    <div class="sec-head">
+      <h2>На сегодня</h2>
+      <span class="hint">млрд ₽ · изменения за день, с начала года и год к году</span>
+    </div>
+    <div class="snap-wrap">
+      <table class="snap" id="snapTable" aria-label="Ликвидность банковского сектора на __LAST_RU__"></table>
+    </div>
+  </section>
+
+  <section id="main">
+    <div class="sec-head">
+      <h2>Динамика ликвидности</h2>
+      <span class="hint" id="mainHint">дефицит (+) / профицит (−), млрд ₽</span>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctrl">
+          <span class="lbl">Режим:</span>
+          <div class="seg" id="segMainMode" role="group" aria-label="Режим графика">
+            <button data-mm="def" aria-pressed="true">Дефицит</button>
+            <button data-mm="struct" aria-pressed="false">Структура</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">Шаг:</span>
+          <div class="seg" id="segGran" role="group" aria-label="Шаг">
+            <button data-g="d" aria-pressed="false">дни</button>
+            <button data-g="m" aria-pressed="true">месяцы</button>
+            <button data-g="q" aria-pressed="false">кварталы</button>
+            <button data-g="y" aria-pressed="false">годы</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">Значение:</span>
+          <div class="seg" id="segAgg" role="group" aria-label="Значение">
+            <button data-a="last" aria-pressed="true">на дату</button>
+            <button data-a="avg" aria-pressed="false">среднее</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">Единицы:</span>
+          <div class="seg" id="segMainUnit" role="group" aria-label="Единицы основного графика">
+            <button data-u="abs" aria-pressed="true">млрд ₽</button>
+            <button data-u="pct" aria-pressed="false">% активов</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls range-row">
+        <div class="ctrl">
+          <span class="lbl">Период:</span>
+          <input type="date" id="dateFrom" aria-label="Начало периода">
+          <span class="lbl">—</span>
+          <input type="date" id="dateTo" aria-label="Конец периода">
+        </div>
+        <div class="seg" id="segRange" role="group" aria-label="Быстрый выбор периода">
+          <button data-r="ytd" aria-pressed="false">с начала года</button>
+          <button data-r="12m" aria-pressed="false">12 мес</button>
+          <button data-r="3y" aria-pressed="true">3 года</button>
+          <button data-r="all" aria-pressed="false">всё</button>
+        </div>
+      </div>
+      <p class="swipe-hint">График прокручивается по горизонтали →</p>
+      <div class="chart-scroll"><div id="chartMain"></div></div>
+      <div class="legend" id="legendDef">
+        <span><i style="background:#2447ff"></i>Дефицит (+)/профицит (−) ликвидности</span>
+        <span><span class="dash" style="border-color:#74747c;border-top-width:2px;width:22px;display:inline-block;vertical-align:middle"></span>Без учета корсчетов</span>
+      </div>
+      <div class="legend" id="legendStruct" style="display:none">
+        <span><i style="background:#2447ff"></i>Требования: аукционы «репо» и вал. своп</span>
+        <span><i style="background:#8ea2ff"></i>Требования: аукционы обеспеченные кредиты</span>
+        <span><i style="background:#7a5cff"></i>Требования: ОПД «репо» и вал. своп</span>
+        <span><i style="background:#0fb5a5"></i>Требования: ОПД обеспеченные кредиты</span>
+        <span><i style="background:#ffb020"></i>Обязательства: депозиты, аукционы</span>
+        <span><i style="background:#ff5a3c"></i>Обязательства: депозиты, ОПД</span>
+        <span><i style="background:#a78bff"></i>Обязательства: КОБР</span>
+        <span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Дефицит (+)/профицит (−) ликвидности</span>
+      </div>
+      <details class="notes">
+        <summary>Примечания</summary>
+        <div id="noteDef">
+          <div class="formula">Дефицит = требования Банка России (стр. 4) − обязательства Банка России (стр. 9) + операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13) − (средства банков на корсчетах (стр. 14) − обязательные резервы, подлежащие усреднению (стр. 15)).</div>
+          <p class="muted" style="margin:0">Ряд «без учета корсчетов» (стр. 3) исключает влияние остатков на корреспондентских счетах и обязательных резервов. «Шаг» задаёт группировку точек, «Значение» — последнее значение периода или среднее по дням периода. В единицах «% активов» значения делятся на «Итого активов» кредитных организаций (месячный ряд, последнее доступное значение на дату). Наведите курсор или коснитесь графика, чтобы увидеть значения.</p>
+        </div>
+        <div id="noteStruct" style="display:none">
+          <div class="formula">Дефицит = требования (стр. 4 = 5 + 6 + 7 + 8) − обязательства (стр. 9 = 10 + 11 + 12) + операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13) − (средства банков на корсчетах (стр. 14) − обязательные резервы, подлежащие усреднению (стр. 15)). Чёрная линия на графике — именно дефицит ликвидности.</div>
+          <p class="muted" style="margin:0">Требования показаны вверх от нуля, обязательства — вниз; цвета — компоненты. Линия дефицита всегда выше (или ниже) зоны обязательств на величину операций на возвратной основе и разницы корсчетов и УОР; так график позволяет видеть не только структуру, но и итоговый дефицит с учётом всех слагаемых формулы. «Шаг» и «Значение» работают и здесь. В единицах «% активов» все компоненты и дефицит делятся на «Итого активов» кредитных организаций (месячный ряд, последнее доступное значение на дату). Наведите курсор или коснитесь графика для расшифровки.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="factors">
+    <div class="sec-head">
+      <h2>Факторы формирования ликвидности</h2>
+      <span class="hint" id="facHint">объясняем изменение дефицита ликвидности, млрд ₽</span>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctrl">
+          <span class="lbl">Объясняем:</span>
+          <div class="seg" id="segFacMode" role="group" aria-label="Что объясняем">
+            <button data-fm="def" aria-pressed="true">Изменение дефицита</button>
+            <button data-fm="acc" aria-pressed="false">Изменение корсчетов</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">Операции бюджета:</span>
+          <div class="seg" id="segFacRp" role="group" aria-label="Операции бюджета">
+            <button data-rp="expanded" aria-pressed="false">развернуто</button>
+            <button data-rp="compact" aria-pressed="true">одним фактором</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="lbl">Вид:</span>
+          <div class="seg" id="segFacView" role="group" aria-label="Вид факторного графика">
+            <button data-fv="bars" aria-pressed="false">по периодам</button>
+            <button data-fv="cum" aria-pressed="true">накопленно</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted" id="facLinkNote" style="margin:0 0 10px"></p>
+      <div class="formula" id="facSummary"></div>
+      <p class="swipe-hint">График прокручивается по горизонтали →</p>
+      <div class="chart-scroll"><div id="chartFac"></div></div>
+      <div class="legend" id="facLegend"></div>
+      <div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
+      <div class="mini-head" id="facTblHead">Детализация по периодам</div>
+      <div class="tbl-scroll"><div id="facTableWrap"></div></div>
+      <details class="notes">
+        <summary>Примечания</summary>
+        <p class="muted" id="facNote" style="margin:0 0 8px"></p>
+        <p class="tbl-note" id="facTblNote" style="margin:0"></p>
+      </details>
+    </div>
+  </section>
+
+  <section id="season">
+    <div class="sec-head">
+      <h2>Сезонность факторов</h2>
+      <span class="hint" id="seaHint">сезонность одного фактора, млрд ₽</span>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctrl">
+          <span class="lbl">Фактор:</span>
+          <select id="seaFactor" class="sel" aria-label="Фактор"></select>
+        </div>
+      </div>
+      <div class="ctrl ctrl-wrap">
+        <span class="lbl">Вид:</span>
+        <div class="seg" id="segSeaMode" role="group" aria-label="Вид сезонности">
+          <button data-sm="month" aria-pressed="true">месяц</button>
+          <button data-sm="year" aria-pressed="false">год</button>
+        </div>
+      </div>
+      <div class="ctrl ctrl-wrap" id="seaMonthRow">
+        <span class="lbl">Месяц:</span>
+        <select id="seaMonth" class="sel" aria-label="Месяц"></select>
+      </div>
+      <div class="ctrl ctrl-wrap">
+        <span class="lbl">Значения:</span>
+        <div class="seg" id="segSeaCum" role="group" aria-label="Вид значений сезонности">
+          <button data-sc="period" aria-pressed="false">по периодам</button>
+          <button data-sc="cum" aria-pressed="true">накопленно</button>
+        </div>
+      </div>
+      <div class="ctrl ctrl-wrap" id="seaUnitRow" style="display:none">
+        <span class="lbl">Единицы:</span>
+        <div class="seg" id="segSeaUnit" role="group" aria-label="Единицы сезонности наличных">
+          <button data-su="abs" aria-pressed="true">млрд ₽</button>
+          <button data-su="m1" aria-pressed="false">% M1</button>
+          <button data-su="m2" aria-pressed="false">% M2</button>
+        </div>
+      </div>
+      <div class="ctrl ctrl-wrap" id="seaYearsRow">
+        <span class="lbl">Годы:</span>
+        <div class="year-chips" id="seaYears" role="group" aria-label="Выбор лет для сезонности"></div>
+        <button type="button" class="year-mini" id="seaYearsAll">все</button>
+        <button type="button" class="year-mini" id="seaYearsLast5">последние 5</button>
+      </div>
+      <div class="formula" id="seaNote"></div>
+      <p class="swipe-hint">График прокручивается по горизонтали →</p>
+      <div class="chart-scroll"><div id="chartSea"></div></div>
+      <div class="legend" id="seaLegend"></div>
+      <div style="border-top:1px solid var(--line);margin:18px 0 12px"></div>
+      <div class="mini-head" id="seaTblHead">Детализация по годам</div>
+      <div class="tbl-scroll"><div id="seaTableWrap"></div></div>
+      <details class="notes">
+        <summary>Примечания</summary>
+        <p class="muted" id="seaLinkNote" style="margin:0 0 8px"></p>
+        <p class="muted" id="seaNoteText" style="margin:0"></p>
+      </details>
+    </div>
+  </section>
+
+  <details>
+    <summary>Источники и методика</summary>
+    <div class="src">
+      <ol>
+        <li><a href="https://cbr.ru/hd_base/bliquidity/">«Ликвидность банковского сектора» — дефицит/профицит ликвидности</a>, Банк России. Ряды с __BLQ_FIRST__ по __BLQ_LAST__, __BLQ_N__ наблюдений.</li>
+        <li><a href="https://cbr.ru/statistics/flikvid/">«Факторы формирования ликвидности банковского сектора»</a>, Банк России — текущий ряд с __FLK_FIRST__ по __FLK_LAST__ (__FLK_N__ значений).<br>
+        Архивные ряды: <a href="https://cbr.ru/archive/db/flikvid/">с 2011 по 2016 год</a> и <a href="https://cbr.ru/archive/db/flikvid-old/">с 2017 по 2020 год</a>; факторный ряд в дашборде начинается 09.01.2014 (в пределах данных «Ликвидность банковского сектора»).</li>
+        <li><a href="https://cbr.ru/hd_base/RReserves/">«Обязательные резервы кредитных организаций»</a>, Банк России. УОР и резервы на счетах для учёта, период усреднения разворачивается forward-fill.</li>
+        <li><a href="https://cbr.ru/hd_base/KeyRate/">«Ключевая ставка Банка России»</a> — используется в оценке процентов по операциям с ЦБ.</li>
+        <li><a href="https://cbr.ru/statistics/bank_sector/review/">«Статистические показатели банковского сектора Российской Федерации»</a>, Банк России — «Итого активов» кредитных организаций (динамические ряды показателей таблиц сборника, месячные данные; <a href="https://cbr.ru/Content/Document/File/115862/obs_tabl20%D1%81.xlsx">текущий файл</a> и <a href="https://cbr.ru/Content/Document/File/159608/obs_tabl20c_do_20240101.xlsx">файл за период до 01.01.2024</a>).</li>
+        <li><a href="https://cbr.ru/statistics/macro_itm/dkfs/">«Денежные агрегаты»</a>, Банк России — M1 и M2, месячные значения (<a href="https://cbr.ru/vfs/statistics/credit_statistics/monetary_agg.xlsx">monetary_agg.xlsx</a>).</li>
+      </ol>
+      <p>Все значения — млрд ₽. Источник: Банк России; данные загружены __BUILD_DATE__. Показатели таблицы «Ликвидность банковского сектора»: стр. 4 — требования Банка России к кредитным организациям; стр. 9 — обязательства Банка России перед кредитными организациями; стр. 13 — операции на возвратной основе, не относящиеся к стандартным инструментам ДКП; стр. 14 — средства банков на корсчетах; стр. 15 — обязательные резервы, подлежащие усреднению. Стр. 1 = стр. 2 − стр. 14 + стр. 15; стр. 2 = стр. 4 − стр. 9 + стр. 13. Суммы могут не сходиться на ±0,1 млрд ₽ из-за округления.</p>
+      <p>Факторный анализ изменения дефицита следует тождеству ИЛБС: ΔД = −(наличные + бюджет + валюта) + ΔRR + Π, где ΔRR — изменение суммы обязательных резервов (УОР + резервы на счетах для учёта), а Π — прочие факторы. Дополнительно Π разделяется на оценку процентов по операциям с ЦБ (liq_factor = расходы − доходы: остатки инструментов ЦБ × ставки КС / КС ± 1 п.п. / 365 по календарным дням) и необъяснённый остаток. В режиме объяснения корсчетов разложение на резервы и проценты не применяется: там остаток уже близок к нулю и имеет другую природу.</p>
+      <p>Относительные величины: в блоке «Динамика ликвидности» единицы «% активов» — значения дефицита, требований, обязательств и компонентов структуры, делённые на «Итого активов» кредитных организаций (последнее доступное месячное значение на дату), умноженные на 100. В сезонности факторов для «Наличных денег» доступны единицы «% M1» и «% M2»: дневной вклад делится на последнее доступное месячное значение M1 или M2 на дату и умножается на 100. Последние доступные месячные значения: активы — на __ASSETS_MONTH__, M1/M2 — на __MONEY_MONTH__.</p>
+    </div>
+  </details>
+
+  <footer>Данные на __LAST_RU__ · источник: Банк России, «Ликвидность банковского сектора» и «Факторы формирования ликвидности» · подготовлено __BUILD_DATE__</footer>
+</div>
