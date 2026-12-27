@@ -43,7 +43,10 @@ def fetch(url, path, retries=3):
     last = None
     for i in range(retries):
         try:
-            r = subprocess.run(['curl', '-fsSL', '--compressed', '-A', UA, '-H', 'Accept-Language: ru-RU,ru;q=0.9', url],
+            sep = '&' if '?' in url else '?'
+            bust = f'{sep}_={int(datetime.datetime.now().timestamp() * 1000)}_{i}'
+            r = subprocess.run(['curl', '-fsSL', '--compressed', '-A', UA, '-H', 'Accept-Language: ru-RU,ru;q=0.9',
+                                '-H', 'Cache-Control: no-cache', '-H', 'Pragma: no-cache', url + bust],
                                text=False, capture_output=True, timeout=180)
             if r.returncode == 0 and len(r.stdout) > 5000:
                 path.write_bytes(r.stdout)
@@ -168,6 +171,8 @@ def main():
         prev_last = prev[-1]['date'] if prev else ''
         new_last = new_rows[-1]['date']
         print(f'{name}: {len(prev)} -> {len(new_rows)} строк, последняя дата {prev_last} -> {new_last}')
+        if prev and new_last < prev_last:
+            raise SystemExit(f'{name}: скачанные данные устарели ({new_last} < {prev_last}) — вероятно, кэш ЦБ; повторный запуск возьмёт свежие')
     json.dump({'bliquidity': blq, 'flikvid': flk}, open(DATA / 'data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
     # 3. Факторы, относительные величины, сборка
