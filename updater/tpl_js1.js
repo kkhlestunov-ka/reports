@@ -83,7 +83,7 @@ function renderSnapshot(){
 }
 
 /* ---------- Основной график: настройки и агрегация ---------- */
-const MAIN={mode:'def',gran:'m',agg:'last',from:shiftISO(LAST,-1095),to:LAST,preset:'3y',unit:'abs'};
+const MAIN={mode:'def',gran:'m',agg:'last',from:shiftISO(LAST,-1095),to:LAST,preset:'3y',unit:'abs',structComps:null};
 function mainPct(){ return MAIN.unit==='pct'; }
 function mainUnitName(){ return mainPct()?'% активов':'млрд ₽'; }
 function mainNum(v,d){ return mainPct()?num(v,d===undefined?2:d)+'%':num(v,d===undefined?1:d); }

@@ -77,22 +77,20 @@
           <button data-r="all" aria-pressed="false">всё</button>
         </div>
       </div>
+      <div class="controls" id="structCompRow" style="display:none">
+        <div class="ctrl">
+          <span class="lbl">Компоненты:</span>
+          <div class="year-chips" id="structComps" role="group" aria-label="Компоненты структуры"></div>
+          <button type="button" class="year-mini" id="structAll">все</button>
+        </div>
+      </div>
       <p class="swipe-hint">График прокручивается по горизонтали →</p>
       <div class="chart-scroll"><div id="chartMain"></div></div>
       <div class="legend" id="legendDef">
         <span><i style="background:#2447ff"></i>Дефицит (+)/профицит (−) ликвидности</span>
         <span><span class="dash" style="border-color:#74747c;border-top-width:2px;width:22px;display:inline-block;vertical-align:middle"></span>Без учета корсчетов</span>
       </div>
-      <div class="legend" id="legendStruct" style="display:none">
-        <span><i style="background:#2447ff"></i>Требования: аукционы «репо» и вал. своп</span>
-        <span><i style="background:#8ea2ff"></i>Требования: аукционы обеспеченные кредиты</span>
-        <span><i style="background:#7a5cff"></i>Требования: ОПД «репо» и вал. своп</span>
-        <span><i style="background:#0fb5a5"></i>Требования: ОПД обеспеченные кредиты</span>
-        <span><i style="background:#ffb020"></i>Обязательства: депозиты, аукционы</span>
-        <span><i style="background:#ff5a3c"></i>Обязательства: депозиты, ОПД</span>
-        <span><i style="background:#a78bff"></i>Обязательства: КОБР</span>
-        <span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Дефицит (+)/профицит (−) ликвидности</span>
-      </div>
+      <div class="legend" id="legendStruct" style="display:none"></div>
       <details class="notes">
         <summary>Примечания</summary>
         <div id="noteDef">
@@ -101,7 +99,7 @@
         </div>
         <div id="noteStruct" style="display:none">
           <div class="formula">Дефицит = требования (стр. 4 = 5 + 6 + 7 + 8) − обязательства (стр. 9 = 10 + 11 + 12) + операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13) − (средства банков на корсчетах (стр. 14) − обязательные резервы, подлежащие усреднению (стр. 15)). Чёрная линия на графике — именно дефицит ликвидности.</div>
-          <p class="muted" style="margin:0">Требования показаны вверх от нуля, обязательства — вниз; цвета — компоненты. Линия дефицита всегда выше (или ниже) зоны обязательств на величину операций на возвратной основе и разницы корсчетов и УОР; так график позволяет видеть не только структуру, но и итоговый дефицит с учётом всех слагаемых формулы. «Шаг» и «Значение» работают и здесь. В единицах «% активов» все компоненты и дефицит делятся на «Итого активов» кредитных организаций (месячный ряд, последнее доступное значение на дату). Наведите курсор или коснитесь графика для расшифровки.</p>
+          <p class="muted" style="margin:0">Требования показаны вверх от нуля, обязательства — вниз; цвета — компоненты. Чипы «Компоненты» показывают или скрывают отдельные компоненты структуры; кнопка «все» возвращает полный набор. Линия дефицита всегда выше (или ниже) зоны выбранных компонент на величину операций на возвратной основе и разницы корсчетов и УОР; так график позволяет видеть не только структуру, но и итоговый дефицит с учётом всех слагаемых формулы. «Шаг» и «Значение» работают и здесь. В единицах «% активов» все компоненты, выбранные итоги и дефицит делятся на «Итого активов» кредитных организаций (месячный ряд, последнее доступное значение на дату). Наведите курсор или коснитесь графика для расшифровки.</p>
         </div>
       </details>
     </div>

@@ -1,10 +1,47 @@
 /* ---------- Режим «Структура» ---------- */
+const STRUCT_COMPS=REQ.concat(OBL);
+function structCompKey(c){ return 'c'+c.i; }
+function selectedStructComps(){
+  const ids=MAIN.structComps;
+  if(!ids) return STRUCT_COMPS;
+  return STRUCT_COMPS.filter(c=>ids.has(structCompKey(c)));
+}
+function initStructCompUI(){
+  const box=document.getElementById('structComps');
+  if(!box) return;
+  box.innerHTML=STRUCT_COMPS.map(c=>'<button type="button" class="year-chip" data-sc="'+structCompKey(c)+'" aria-pressed="true"><i style="background:'+c.c+'"></i>'+c.n+'</button>').join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const key=b.dataset.sc;
+    if(!MAIN.structComps) MAIN.structComps=new Set(STRUCT_COMPS.map(structCompKey));
+    if(MAIN.structComps.has(key)) MAIN.structComps.delete(key); else MAIN.structComps.add(key);
+    if(MAIN.structComps.size===STRUCT_COMPS.length) MAIN.structComps=null;
+    renderMain();
+  }));
+  const all=document.getElementById('structAll');
+  if(all) all.addEventListener('click',()=>{ MAIN.structComps=null; renderMain(); });
+}
+function syncStructCompUI(){
+  const box=document.getElementById('structComps');
+  if(!box) return;
+  const sel=new Set(selectedStructComps().map(structCompKey));
+  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',sel.has(b.dataset.sc)?'true':'false'));
+  const all=document.getElementById('structAll');
+  if(all) all.style.visibility='visible';
+}
 function renderMainStruct(buckets){
   const n=buckets.length;
+  const comps=selectedStructComps();
+  const selReq=REQ.filter(c=>comps.indexOf(c)>=0);
+  const selObl=OBL.filter(c=>comps.indexOf(c)>=0);
+  const legend=document.getElementById('legendStruct');
+  if(legend){
+    legend.innerHTML=comps.map(c=>'<span><i style="background:'+c.c+'"></i>'+c.n+'</span>').join('')+
+      '<span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Дефицит (+)/профицит (−) ликвидности</span>';
+  }
   let maxV=0, maxDef=0, minDef=0;
   buckets.forEach(r=>{
     let rq=0, ob=0;
-    REQ.forEach(c=>rq+=r[c.i]); OBL.forEach(c=>ob+=r[c.i]);
+    selReq.forEach(c=>rq+=r[c.i]); selObl.forEach(c=>ob+=r[c.i]);
     if(rq>maxV)maxV=rq; if(ob>maxV)maxV=ob;
     if(r[1]>maxDef)maxDef=r[1]; if(r[1]<minDef)minDef=r[1];
   });
@@ -46,8 +83,8 @@ function renderMainStruct(buckets){
     });
     return cum;
   }
-  const reqTotals=drawStack(REQ,1);
-  const oblTotals=drawStack(OBL,-1);
+  const reqTotals=drawStack(selReq,1);
+  const oblTotals=drawStack(selObl,-1);
   const idxs=tickIdxs(n);
   idxs.forEach(idx=>{
     const anchor=idx===0?'start':(idx===n-1?'end':'middle');
@@ -66,8 +103,8 @@ function renderMainStruct(buckets){
     }
   }
   const lx=x(n-1)+9;
-  out+='<text x="'+lx.toFixed(1)+'" y="'+(y(reqTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#2447ff">'+mainFmt(reqTotals[n-1])+'</text>';
-  out+='<text x="'+lx.toFixed(1)+'" y="'+(y(-oblTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#ff5a3c">'+mainFmt(oblTotals[n-1])+'</text>';
+  if(selReq.length) out+='<text x="'+lx.toFixed(1)+'" y="'+(y(reqTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#2447ff">'+mainFmt(reqTotals[n-1])+'</text>';
+  if(selObl.length) out+='<text x="'+lx.toFixed(1)+'" y="'+(y(-oblTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#ff5a3c">'+mainFmt(oblTotals[n-1])+'</text>';
   out+='<text x="'+lx.toFixed(1)+'" y="'+(y(defVals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="800" fill="#101014">'+mainNum(defVals[n-1])+'</text>';
   out+='<text x="'+lx.toFixed(1)+'" y="'+(y(defVals[n-1])+16).toFixed(1)+'" font-size="9.5" fill="#74747c">дефицит</text>';
   out+='<rect id="mainHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
@@ -85,13 +122,20 @@ function renderMainStruct(buckets){
     const r=buckets[idx], xx=x(idx);
     const yReq=y(reqTotals[idx]), yObl=y(-oblTotals[idx]), yDef=y(defVals[idx]);
     hov.innerHTML='<line x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#101014" stroke-width="1" opacity=".35"/>'+
-      '<circle cx="'+xx.toFixed(1)+'" cy="'+yReq.toFixed(1)+'" r="4" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>'+
-      '<circle cx="'+xx.toFixed(1)+'" cy="'+yObl.toFixed(1)+'" r="4" fill="#ff5a3c" stroke="#fff" stroke-width="1.5"/>'+
+      (selReq.length?'<circle cx="'+xx.toFixed(1)+'" cy="'+yReq.toFixed(1)+'" r="4" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>':'')+
+      (selObl.length?'<circle cx="'+xx.toFixed(1)+'" cy="'+yObl.toFixed(1)+'" r="4" fill="#ff5a3c" stroke="#fff" stroke-width="1.5"/>':'')+
       '<circle cx="'+xx.toFixed(1)+'" cy="'+yDef.toFixed(1)+'" r="4.2" fill="#101014" stroke="#fff" stroke-width="1.5"/>';
-    let html='<b>'+bucketTitle(r)+'</b><br><span style="opacity:.8">'+aggNote(r)+'</span><br>Требования: <b>'+mainFmt(r[3])+'</b><br>';
-    REQ.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
-    html+='Обязательства: <b>'+mainFmt(r[8])+'</b><br>';
-    OBL.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
+    let html='<b>'+bucketTitle(r)+'</b><br><span style="opacity:.8">'+aggNote(r)+'</span><br>';
+    if(selReq.length){
+      const reqSum=selReq.reduce((a,c)=>a+r[c.i],0);
+      html+='Требования'+(selReq.length<REQ.length?' (выбранные)':'')+': <b>'+mainFmt(reqSum)+'</b><br>';
+      selReq.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
+    }
+    if(selObl.length){
+      const oblSum=selObl.reduce((a,c)=>a+r[c.i],0);
+      html+='Обязательства'+(selObl.length<OBL.length?' (выбранные)':'')+': <b>'+mainFmt(oblSum)+'</b><br>';
+      selObl.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
+    }
     html+='Дефицит ликвидности: <b>'+mainNum(r[1])+'</b><br>Операции на возвратной основе (стр. 13): '+mainFmt(r[11])+'<br>Корсчета (стр. 14): '+mainFmt(r[13])+' · УОР (стр. 15): '+mainFmt(r[14]);
     placeTip(html,clientX,clientY);
   }
@@ -108,6 +152,9 @@ function updateMainUI(){
   const def=MAIN.mode==='def';
   document.getElementById('legendDef').style.display=def?'flex':'none';
   document.getElementById('legendStruct').style.display=def?'none':'flex';
+  const compRow=document.getElementById('structCompRow');
+  if(compRow) compRow.style.display=def?'none':'flex';
+  syncStructCompUI();
   document.getElementById('noteDef').style.display=def?'block':'none';
   document.getElementById('noteStruct').style.display=def?'none':'block';
   document.getElementById('mainHint').textContent=mainPct()
@@ -178,3 +225,5 @@ document.querySelectorAll('#segMainUnit button').forEach(b=>{
 document.querySelectorAll('#segRange button').forEach(b=>{
   b.addEventListener('click',()=>applyRange(b.dataset.r));
 });
+
+initStructCompUI();

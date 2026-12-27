@@ -64,6 +64,8 @@
   .year-chip{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:4px 9px;font-family:inherit;font-size:12px;cursor:pointer;line-height:1.2;white-space:nowrap}
   .year-chip:hover{border-color:#9aa7c7;color:var(--ink)}
   .year-chip.active{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+  .year-chip[aria-pressed="false"]{opacity:.42}
+  .year-chip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
   .year-chip:focus-visible,.year-mini:focus-visible{outline:2px solid #ffb020;outline-offset:1px}
   .year-mini{border:0;background:transparent;color:var(--navy);font-family:inherit;font-size:12px;cursor:pointer;padding:4px 2px;text-decoration:underline;white-space:nowrap}
   .sea-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:max-content}
@@ -256,22 +258,20 @@
           <button data-r="all" aria-pressed="false">всё</button>
         </div>
       </div>
+      <div class="controls" id="structCompRow" style="display:none">
+        <div class="ctrl">
+          <span class="lbl">Компоненты:</span>
+          <div class="year-chips" id="structComps" role="group" aria-label="Компоненты структуры"></div>
+          <button type="button" class="year-mini" id="structAll">все</button>
+        </div>
+      </div>
       <p class="swipe-hint">График прокручивается по горизонтали →</p>
       <div class="chart-scroll"><div id="chartMain"></div></div>
       <div class="legend" id="legendDef">
         <span><i style="background:#2447ff"></i>Дефицит (+)/профицит (−) ликвидности</span>
         <span><span class="dash" style="border-color:#74747c;border-top-width:2px;width:22px;display:inline-block;vertical-align:middle"></span>Без учета корсчетов</span>
       </div>
-      <div class="legend" id="legendStruct" style="display:none">
-        <span><i style="background:#2447ff"></i>Требования: аукционы «репо» и вал. своп</span>
-        <span><i style="background:#8ea2ff"></i>Требования: аукционы обеспеченные кредиты</span>
-        <span><i style="background:#7a5cff"></i>Требования: ОПД «репо» и вал. своп</span>
-        <span><i style="background:#0fb5a5"></i>Требования: ОПД обеспеченные кредиты</span>
-        <span><i style="background:#ffb020"></i>Обязательства: депозиты, аукционы</span>
-        <span><i style="background:#ff5a3c"></i>Обязательства: депозиты, ОПД</span>
-        <span><i style="background:#a78bff"></i>Обязательства: КОБР</span>
-        <span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Дефицит (+)/профицит (−) ликвидности</span>
-      </div>
+      <div class="legend" id="legendStruct" style="display:none"></div>
       <details class="notes">
         <summary>Примечания</summary>
         <div id="noteDef">
@@ -280,7 +280,7 @@
         </div>
         <div id="noteStruct" style="display:none">
           <div class="formula">Дефицит = требования (стр. 4 = 5 + 6 + 7 + 8) − обязательства (стр. 9 = 10 + 11 + 12) + операции на возвратной основе, не относящиеся к стандартным инструментам ДКП (стр. 13) − (средства банков на корсчетах (стр. 14) − обязательные резервы, подлежащие усреднению (стр. 15)). Чёрная линия на графике — именно дефицит ликвидности.</div>
-          <p class="muted" style="margin:0">Требования показаны вверх от нуля, обязательства — вниз; цвета — компоненты. Линия дефицита всегда выше (или ниже) зоны обязательств на величину операций на возвратной основе и разницы корсчетов и УОР; так график позволяет видеть не только структуру, но и итоговый дефицит с учётом всех слагаемых формулы. «Шаг» и «Значение» работают и здесь. В единицах «% активов» все компоненты и дефицит делятся на «Итого активов» кредитных организаций (месячный ряд, последнее доступное значение на дату). Наведите курсор или коснитесь графика для расшифровки.</p>
+          <p class="muted" style="margin:0">Требования показаны вверх от нуля, обязательства — вниз; цвета — компоненты. Чипы «Компоненты» показывают или скрывают отдельные компоненты структуры; кнопка «все» возвращает полный набор. Линия дефицита всегда выше (или ниже) зоны выбранных компонент на величину операций на возвратной основе и разницы корсчетов и УОР; так график позволяет видеть не только структуру, но и итоговый дефицит с учётом всех слагаемых формулы. «Шаг» и «Значение» работают и здесь. В единицах «% активов» все компоненты, выбранные итоги и дефицит делятся на «Итого активов» кредитных организаций (месячный ряд, последнее доступное значение на дату). Наведите курсор или коснитесь графика для расшифровки.</p>
         </div>
       </details>
     </div>
@@ -495,7 +495,7 @@ function renderSnapshot(){
 }
 
 /* ---------- Основной график: настройки и агрегация ---------- */
-const MAIN={mode:'def',gran:'m',agg:'last',from:shiftISO(LAST,-1095),to:LAST,preset:'3y',unit:'abs'};
+const MAIN={mode:'def',gran:'m',agg:'last',from:shiftISO(LAST,-1095),to:LAST,preset:'3y',unit:'abs',structComps:null};
 function mainPct(){ return MAIN.unit==='pct'; }
 function mainUnitName(){ return mainPct()?'% активов':'млрд ₽'; }
 function mainNum(v,d){ return mainPct()?num(v,d===undefined?2:d)+'%':num(v,d===undefined?1:d); }
@@ -659,12 +659,49 @@ function renderMainDef(buckets){
   hit.addEventListener('touchend',()=>setTimeout(hide,2500),{passive:true});
 }
 /* ---------- Режим «Структура» ---------- */
+const STRUCT_COMPS=REQ.concat(OBL);
+function structCompKey(c){ return 'c'+c.i; }
+function selectedStructComps(){
+  const ids=MAIN.structComps;
+  if(!ids) return STRUCT_COMPS;
+  return STRUCT_COMPS.filter(c=>ids.has(structCompKey(c)));
+}
+function initStructCompUI(){
+  const box=document.getElementById('structComps');
+  if(!box) return;
+  box.innerHTML=STRUCT_COMPS.map(c=>'<button type="button" class="year-chip" data-sc="'+structCompKey(c)+'" aria-pressed="true"><i style="background:'+c.c+'"></i>'+c.n+'</button>').join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const key=b.dataset.sc;
+    if(!MAIN.structComps) MAIN.structComps=new Set(STRUCT_COMPS.map(structCompKey));
+    if(MAIN.structComps.has(key)) MAIN.structComps.delete(key); else MAIN.structComps.add(key);
+    if(MAIN.structComps.size===STRUCT_COMPS.length) MAIN.structComps=null;
+    renderMain();
+  }));
+  const all=document.getElementById('structAll');
+  if(all) all.addEventListener('click',()=>{ MAIN.structComps=null; renderMain(); });
+}
+function syncStructCompUI(){
+  const box=document.getElementById('structComps');
+  if(!box) return;
+  const sel=new Set(selectedStructComps().map(structCompKey));
+  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',sel.has(b.dataset.sc)?'true':'false'));
+  const all=document.getElementById('structAll');
+  if(all) all.style.visibility='visible';
+}
 function renderMainStruct(buckets){
   const n=buckets.length;
+  const comps=selectedStructComps();
+  const selReq=REQ.filter(c=>comps.indexOf(c)>=0);
+  const selObl=OBL.filter(c=>comps.indexOf(c)>=0);
+  const legend=document.getElementById('legendStruct');
+  if(legend){
+    legend.innerHTML=comps.map(c=>'<span><i style="background:'+c.c+'"></i>'+c.n+'</span>').join('')+
+      '<span><span style="display:inline-block;width:22px;border-top:2.5px solid #101014;vertical-align:middle"></span>Дефицит (+)/профицит (−) ликвидности</span>';
+  }
   let maxV=0, maxDef=0, minDef=0;
   buckets.forEach(r=>{
     let rq=0, ob=0;
-    REQ.forEach(c=>rq+=r[c.i]); OBL.forEach(c=>ob+=r[c.i]);
+    selReq.forEach(c=>rq+=r[c.i]); selObl.forEach(c=>ob+=r[c.i]);
     if(rq>maxV)maxV=rq; if(ob>maxV)maxV=ob;
     if(r[1]>maxDef)maxDef=r[1]; if(r[1]<minDef)minDef=r[1];
   });
@@ -706,8 +743,8 @@ function renderMainStruct(buckets){
     });
     return cum;
   }
-  const reqTotals=drawStack(REQ,1);
-  const oblTotals=drawStack(OBL,-1);
+  const reqTotals=drawStack(selReq,1);
+  const oblTotals=drawStack(selObl,-1);
   const idxs=tickIdxs(n);
   idxs.forEach(idx=>{
     const anchor=idx===0?'start':(idx===n-1?'end':'middle');
@@ -726,8 +763,8 @@ function renderMainStruct(buckets){
     }
   }
   const lx=x(n-1)+9;
-  out+='<text x="'+lx.toFixed(1)+'" y="'+(y(reqTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#2447ff">'+mainFmt(reqTotals[n-1])+'</text>';
-  out+='<text x="'+lx.toFixed(1)+'" y="'+(y(-oblTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#ff5a3c">'+mainFmt(oblTotals[n-1])+'</text>';
+  if(selReq.length) out+='<text x="'+lx.toFixed(1)+'" y="'+(y(reqTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#2447ff">'+mainFmt(reqTotals[n-1])+'</text>';
+  if(selObl.length) out+='<text x="'+lx.toFixed(1)+'" y="'+(y(-oblTotals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="700" fill="#ff5a3c">'+mainFmt(oblTotals[n-1])+'</text>';
   out+='<text x="'+lx.toFixed(1)+'" y="'+(y(defVals[n-1])+3).toFixed(1)+'" font-size="11.5" font-weight="800" fill="#101014">'+mainNum(defVals[n-1])+'</text>';
   out+='<text x="'+lx.toFixed(1)+'" y="'+(y(defVals[n-1])+16).toFixed(1)+'" font-size="9.5" fill="#74747c">дефицит</text>';
   out+='<rect id="mainHit" x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+plotH+'" fill="transparent" style="cursor:crosshair"/>';
@@ -745,13 +782,20 @@ function renderMainStruct(buckets){
     const r=buckets[idx], xx=x(idx);
     const yReq=y(reqTotals[idx]), yObl=y(-oblTotals[idx]), yDef=y(defVals[idx]);
     hov.innerHTML='<line x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'" stroke="#101014" stroke-width="1" opacity=".35"/>'+
-      '<circle cx="'+xx.toFixed(1)+'" cy="'+yReq.toFixed(1)+'" r="4" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>'+
-      '<circle cx="'+xx.toFixed(1)+'" cy="'+yObl.toFixed(1)+'" r="4" fill="#ff5a3c" stroke="#fff" stroke-width="1.5"/>'+
+      (selReq.length?'<circle cx="'+xx.toFixed(1)+'" cy="'+yReq.toFixed(1)+'" r="4" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>':'')+
+      (selObl.length?'<circle cx="'+xx.toFixed(1)+'" cy="'+yObl.toFixed(1)+'" r="4" fill="#ff5a3c" stroke="#fff" stroke-width="1.5"/>':'')+
       '<circle cx="'+xx.toFixed(1)+'" cy="'+yDef.toFixed(1)+'" r="4.2" fill="#101014" stroke="#fff" stroke-width="1.5"/>';
-    let html='<b>'+bucketTitle(r)+'</b><br><span style="opacity:.8">'+aggNote(r)+'</span><br>Требования: <b>'+mainFmt(r[3])+'</b><br>';
-    REQ.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
-    html+='Обязательства: <b>'+mainFmt(r[8])+'</b><br>';
-    OBL.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
+    let html='<b>'+bucketTitle(r)+'</b><br><span style="opacity:.8">'+aggNote(r)+'</span><br>';
+    if(selReq.length){
+      const reqSum=selReq.reduce((a,c)=>a+r[c.i],0);
+      html+='Требования'+(selReq.length<REQ.length?' (выбранные)':'')+': <b>'+mainFmt(reqSum)+'</b><br>';
+      selReq.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
+    }
+    if(selObl.length){
+      const oblSum=selObl.reduce((a,c)=>a+r[c.i],0);
+      html+='Обязательства'+(selObl.length<OBL.length?' (выбранные)':'')+': <b>'+mainFmt(oblSum)+'</b><br>';
+      selObl.forEach(c=>{ if(r[c.i]>0) html+=sq(c.c)+' '+c.n+': '+mainFmt(r[c.i])+'<br>'; });
+    }
     html+='Дефицит ликвидности: <b>'+mainNum(r[1])+'</b><br>Операции на возвратной основе (стр. 13): '+mainFmt(r[11])+'<br>Корсчета (стр. 14): '+mainFmt(r[13])+' · УОР (стр. 15): '+mainFmt(r[14]);
     placeTip(html,clientX,clientY);
   }
@@ -768,6 +812,9 @@ function updateMainUI(){
   const def=MAIN.mode==='def';
   document.getElementById('legendDef').style.display=def?'flex':'none';
   document.getElementById('legendStruct').style.display=def?'none':'flex';
+  const compRow=document.getElementById('structCompRow');
+  if(compRow) compRow.style.display=def?'none':'flex';
+  syncStructCompUI();
   document.getElementById('noteDef').style.display=def?'block':'none';
   document.getElementById('noteStruct').style.display=def?'none':'block';
   document.getElementById('mainHint').textContent=mainPct()
@@ -838,6 +885,8 @@ document.querySelectorAll('#segMainUnit button').forEach(b=>{
 document.querySelectorAll('#segRange button').forEach(b=>{
   b.addEventListener('click',()=>applyRange(b.dataset.r));
 });
+
+initStructCompUI();
 /* ---------- Факторы формирования ликвидности ---------- */
 const FAC={mode:'def',view:'cum',rp:'compact'};
 const FAC_LINK={d:'по дням',m:'по месяцам',q:'по кварталам',y:'по годам',last:'на дату',avg:'среднее по дням периода'};
