@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Депозиты бюджета Москвы и Федерального казначейства: сделки и портфель</title>
 <style>
-  :root{
-    --ink:#101014; --muted:#74747c; --line:#e6e6ea; --line-soft:#f0f0f3;
-    --paper:#ffffff; --soft:#f6f6f8; --cobalt:#2447ff; --teal:#0fb5a5;
-    --violet:#7a5cff; --amber:#ffb020; --coral:#ff5a3c; --slate:#64748b;
-    --danger:#d94428;
-    --sans:"Helvetica Neue","Inter","Arial Narrow",Arial,sans-serif;
-    --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-  }
+  :root{--ink:#101014;--muted:#74747c;--line:#e6e6ea;--line-soft:#f0f0f3;--paper:#fff;--soft:#f6f6f8;--cobalt:#2447ff;--teal:#0fb5a5;--violet:#7a5cff;--amber:#ffb020;--coral:#ff5a3c;--slate:#64748b;--sans:"Helvetica Neue","Inter","Arial Narrow",Arial,sans-serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
@@ -20,17 +13,18 @@
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:26px;border-bottom:1.5px solid var(--ink);padding-bottom:18px;margin-bottom:14px}
   .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
   h1{font-size:clamp(26px,3.5vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;font-weight:800;max-width:820px}
-  .sub{margin:0;color:var(--muted);font-size:14.5px;max-width:720px}
+  .sub{margin:0;color:var(--muted);font-size:14.5px;max-width:730px}
   .top-meta{text-align:right;flex:none;padding-top:3px}
   .stamp{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--ink);border-radius:999px;padding:6px 11px;font-weight:700;white-space:nowrap}
-  .meta-line{font-size:11.5px;color:var(--muted);margin-top:7px;white-space:nowrap}
+  .meta-line{font-size:11.5px;color:var(--muted);margin-top:7px;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+  .meta-line span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .meta-line i{width:8px;height:8px;border-radius:2px;display:inline-block}
   .toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
   .toc a{font-size:12px;color:var(--muted);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff}
   .toc a:hover{color:var(--ink);border-color:#b9b9c2}
   .card{border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 1px 0 rgba(16,16,20,.02)}
   .filters{padding:14px 16px;margin-bottom:18px}
   .filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-  .filter-row + .filter-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft)}
   .ctrl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:7px;max-width:100%}
   .lbl{font-size:12px;color:var(--muted)}
   .seg{display:inline-flex;flex-wrap:nowrap;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
@@ -44,11 +38,13 @@
   .chip i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
   .chip[aria-pressed="false"]{opacity:.38;text-decoration:line-through}
   .chip:hover{border-color:#aeb3c4}
-  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:26px 0 11px}
-  .sec-head h2{font-size:23px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:26px 0 11px}
+  .sec-head h2{font-size:24px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
   .hint{font-size:12.5px;color:var(--muted)}
+  .src-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:var(--soft)}
+  .src-pill i{width:8px;height:8px;border-radius:2px;display:inline-block}
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-  .kpis-5{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:0}
+  .kpis-5{grid-template-columns:repeat(5,minmax(0,1fr))}
   .kpi{background:var(--soft);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px 11px;min-width:0}
   .k-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;line-height:1.25}
   .k-val{font-size:25px;line-height:1.05;letter-spacing:-.03em;font-weight:800;margin:6px 0 4px;white-space:nowrap}
@@ -61,22 +57,26 @@
   .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 14px;margin-bottom:8px}
   .panel-head h3{font-size:14.5px;line-height:1.2;margin:0 0 2px;font-weight:800;letter-spacing:-.01em}
   .panel-head p{margin:0;font-size:11.5px;color:var(--muted)}
-  .panel-head .sub{font-size:11.5px;color:var(--muted)}
+  .sub-block{margin:22px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;border-top:1px solid var(--line);padding-top:16px}
+  .sub-block h3{font-size:18px;line-height:1.15;letter-spacing:-.015em;margin:0;font-weight:800}
   .mini{border:0;background:transparent;color:var(--cobalt);font-family:inherit;font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline;white-space:nowrap}
   .date-pick{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--soft)}
-  .chart-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .chart-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;max-width:100%}
   .chart{display:block;width:100%;height:auto;overflow:visible}
   .chart text{font-family:var(--sans);font-size:11px;fill:var(--muted)}
   .chart .grid{stroke:#ededf1;stroke-width:1}
-  .chart .axis{stroke:#b9b9c2;stroke-width:1}
   .chart .zero{stroke:#101014;stroke-width:1.2}
   .chart .sel-line{stroke:#101014;stroke-width:1;stroke-dasharray:3 3;opacity:.45;pointer-events:none}
   .chart .sel-band{fill:rgba(36,71,255,.07);pointer-events:none}
-  .chart-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);margin:0 0 5px}
-  .chart-key span{display:inline-flex;align-items:center;gap:5px}
+  .chart-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--muted);margin:0 0 6px}
+  .chart-key span{display:inline-flex;align-items:center;gap:6px}
   .chart-key i{display:inline-block;width:14px;height:8px;border-radius:2px}
-  .chart-key i.dash{height:0;border-top:2px dashed #9aa3b5;border-radius:0}
+  .chart-key i.line{height:0;border-top:2px solid;border-radius:0;width:18px}
+  .chart-key i.dash{height:0;border-top:2px dashed #9aa3b5;border-radius:0;width:18px}
+  .mk{display:inline-block;flex:none}
+  .mk-circle{width:8px;height:8px;border-radius:50%}
+  .mk-diamond{width:7px;height:7px;transform:rotate(45deg);border-radius:1px}
   .empty{color:var(--muted);font-size:12.5px;padding:26px 6px;text-align:center;margin:0}
   .swipe-hint{display:none;font-size:11px;color:var(--muted);margin:0 0 5px}
   .tbl-wrap{overflow:auto;max-height:380px;border:1px solid var(--line-soft);border-radius:10px}
@@ -86,7 +86,6 @@
   thead th{position:sticky;top:0;z-index:1;background:var(--soft);font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
   tbody tr:hover td{background:#fafafc}
   tfoot td{font-weight:800;background:#fafafc;border-top:1px solid var(--line);border-bottom:0}
-  td.neg{color:var(--danger)}
   td.muted{color:var(--muted)}
   .note-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
   .notes{padding:16px 18px;margin-top:20px;color:#3c3c44;font-size:12.5px}
@@ -94,28 +93,21 @@
   .notes p{margin:0 0 8px}
   .notes p:last-child{margin-bottom:0}
   .notes b{color:var(--ink)}
-  .notes ul{margin:4px 0 10px;padding-left:19px}
-  .notes li{margin:3px 0}
   footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
   footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  #tip{position:fixed;pointer-events:none;z-index:60;max-width:310px;background:#101014;color:#fff;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .1s}
-  #tip b{color:#fff}
+  #tip{position:fixed;pointer-events:none;z-index:60;max-width:320px;background:#101014;color:#fff;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .1s}
   #tip .tip-row{display:flex;justify-content:space-between;gap:14px}
   #tip .tip-muted{color:#b9bdc9}
   #tip .tip-sep{border-top:1px solid rgba(255,255,255,.16);margin:5px 0}
   .back-cat{position:fixed;left:18px;bottom:18px;z-index:100;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#fff;border:1.5px solid #101014;color:#101014;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1;text-decoration:none;letter-spacing:.02em;box-shadow:0 8px 20px rgba(0,0,0,.10);transition:background .15s,color .15s}
   .back-cat:hover{background:#101014;color:#fff}
-  @media(max-width:1000px){
-    .kpis-5{grid-template-columns:repeat(3,minmax(0,1fr))}
-  }
+  @media(max-width:1000px){.kpis-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:760px){
     .wrap{padding:20px 14px 54px}
     .top{flex-direction:column;gap:12px}
     .top-meta{text-align:left}
-    .meta-line{white-space:normal}
-    .filters{padding:12px}
-    .kpis{grid-template-columns:1fr 1fr}
-    .kpis-5{grid-template-columns:1fr 1fr}
+    .meta-line{align-items:flex-start}
+    .kpis,.kpis-5{grid-template-columns:1fr 1fr}
     .grid2{grid-template-columns:1fr}
     .panel{padding:13px 12px 14px}
     .chart-scroll .chart{min-width:820px}
@@ -125,10 +117,8 @@
   }
   @media print{
     .filters,.toc,.back-cat,.swipe-hint{display:none!important}
-    .chart-scroll{overflow:visible}
-    .chart-scroll .chart{min-width:0!important}
-    .wrap{max-width:none;padding:0}
-    .card{break-inside:avoid}
+    .chart-scroll{overflow:visible}.chart-scroll .chart{min-width:0!important}
+    .wrap{max-width:none;padding:0}.card{break-inside:avoid}
   }
 </style>
 </head>
@@ -139,32 +129,25 @@
     <div>
       <div class="eyebrow">Депозиты бюджетов · 2026</div>
       <h1>Депозиты бюджета Москвы и Федерального казначейства</h1>
-      <p class="sub">Сделки за день и портфель по датам: объём, срок и ставка. ДФМ Москвы и аукционы Федерального казначейства.</p>
+      <p class="sub">Два источника показаны раздельно: сделки за день и портфель на дату по каждому. Общее между ними — только сравнение средневзвешенных ставок двумя отдельными линиями.</p>
     </div>
     <div class="top-meta">
       <div class="stamp" id="stamp">Данные на 25.12.2026</div>
-      <div class="meta-line" id="metaLine">2 733 сделки · 6 инструментов · млрд ₽</div>
+      <div class="meta-line" id="metaLine"></div>
     </div>
   </header>
 
   <nav class="toc" aria-label="Разделы">
-    <a href="#deals">Сделки за день</a>
-    <a href="#portfolio">Портфель на дату</a>
+    <a href="#dfm">ДФМ Москвы</a>
+    <a href="#fk">Федеральное казначейство</a>
+    <a href="#compare">Сравнение ставок</a>
     <a href="#method">Методика</a>
   </nav>
 
   <section class="card filters" aria-label="Фильтры">
     <div class="filter-row">
       <div class="ctrl">
-        <span class="lbl">Источник:</span>
-        <div class="seg" id="segSource" role="group" aria-label="Источник данных">
-          <button type="button" data-src="all" aria-pressed="true">все</button>
-          <button type="button" data-src="dfm" aria-pressed="false">ДФМ Москвы</button>
-          <button type="button" data-src="fk" aria-pressed="false">Казначейство</button>
-        </div>
-      </div>
-      <div class="ctrl">
-        <span class="lbl">Период:</span>
+        <span class="lbl">Период для обоих блоков:</span>
         <div class="seg" id="segPeriod" role="group" aria-label="Период">
           <button type="button" data-p="all" aria-pressed="true">весь 2026</button>
           <button type="button" data-p="6m" aria-pressed="false">6 мес</button>
@@ -177,100 +160,109 @@
         <span class="lbl">по</span><input type="date" id="dateTo" aria-label="Конец периода">
       </div>
     </div>
-    <div class="filter-row">
-      <span class="lbl">Инструменты:</span>
-      <div class="chips" id="productChips" role="group" aria-label="Инструменты"></div>
-    </div>
   </section>
 
-  <section id="deals">
+  <!-- ================= ДФМ ================= -->
+  <section id="dfm">
     <div class="sec-head">
-      <h2>Сделки за день</h2>
-      <span class="hint">объём, срок и ставка по дате совершения сделки / размещения</span>
+      <span class="src-pill"><i style="background:#2447ff"></i>ДФМ Москвы</span>
+      <h2>ДФМ Москвы</h2>
+      <span class="hint">депозиты бюджета города Москвы · mos.ru</span>
     </div>
-    <div class="kpis" id="dealKpis"></div>
+    <div class="kpis" id="dfmKpis"></div>
 
     <div class="card panel">
-      <div class="panel-head">
-        <div><h3>Объём сделок по дням</h3><p>млрд ₽ · стек по инструментам · нажмите на столбец, чтобы выбрать день</p></div>
-        <button type="button" class="mini" id="dealDateReset">последний день периода</button>
-      </div>
+      <div class="panel-head"><div><h3>Объём сделок ДФМ по дням</h3><p>млрд ₽ · нажмите на столбец, чтобы выбрать день</p></div></div>
       <p class="swipe-hint">График прокручивается по горизонтали →</p>
-      <div class="chart-scroll"><div id="chartDealVol"></div></div>
+      <div class="chart-scroll"><div id="chartDfmVol"></div></div>
     </div>
-
     <div class="grid2">
-      <div class="card panel">
-        <div class="panel-head"><div><h3>Средневзвешенная ставка сделок дня</h3><p>% годовых · по объёму сделок с фиксированной ставкой</p></div></div>
-        <div class="chart-scroll"><div id="chartDealRate"></div></div>
-      </div>
-      <div class="card panel">
-        <div class="panel-head"><div><h3>Средневзвешенный срок сделок дня</h3><p>дней · по объёму сделок</p></div></div>
-        <div class="chart-scroll"><div id="chartDealTerm"></div></div>
-      </div>
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенная ставка ДФМ по дням</h3><p>% годовых · по объёму сделок дня</p></div></div><div class="chart-scroll"><div id="chartDfmRate"></div></div></div>
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенный срок ДФМ по дням</h3><p>дней · по объёму сделок дня</p></div></div><div class="chart-scroll"><div id="chartDfmTerm"></div></div></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><div><h3>Сделки ДФМ за выбранный день</h3><p id="dfmDealSub"></p></div><label class="date-pick">Дата: <input type="date" id="dfmDealDateInput"></label></div>
+      <div class="tbl-wrap"><table id="dfmDealTable"></table></div>
     </div>
 
-    <div class="card panel">
-      <div class="panel-head">
-        <div><h3>Сделки за выбранный день</h3><p id="dealTableSub"></p></div>
-        <label class="date-pick">Дата: <input type="date" id="dealDateInput"></label>
-      </div>
-      <div class="tbl-wrap"><table id="dealTable"></table></div>
+    <div class="sub-block"><h3>Портфель ДФМ на дату</h3><span class="hint">активные сделки: дата размещения ≤ дата &lt; дата погашения</span><label class="date-pick" style="margin-left:auto">Дата портфеля: <input type="date" id="dfmPortDateInput"></label></div>
+    <div class="kpis" id="dfmPortKpis"></div>
+    <div class="card panel"><div class="panel-head"><div><h3>Объём портфеля ДФМ по датам</h3><p>млрд ₽ · нажмите на дату, чтобы выбрать срез</p></div></div><p class="swipe-hint">График прокручивается по горизонтали →</p><div class="chart-scroll"><div id="chartDfmPortVol"></div></div></div>
+    <div class="grid2">
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенная ставка портфеля ДФМ</h3><p>% годовых · по объёму активных сделок</p></div></div><div class="chart-scroll"><div id="chartDfmPortRate"></div></div></div>
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенный срок портфеля ДФМ</h3><p>дней · по объёму активных сделок</p></div></div><div class="chart-key"><span><i class="line" style="border-color:#2447ff"></i>остаточный срок</span><span><i class="dash"></i>исходный срок размещения</span></div><div class="chart-scroll"><div id="chartDfmPortTerm"></div></div></div>
     </div>
+    <div class="card panel"><div class="panel-head"><div><h3>Структура портфеля ДФМ на дату</h3><p id="dfmPortSub"></p></div></div><div class="tbl-wrap"><table id="dfmPortTable"></table></div></div>
   </section>
 
-  <section id="portfolio">
+  <!-- ================= ФК ================= -->
+  <section id="fk">
     <div class="sec-head">
-      <h2>Портфель на дату</h2>
-      <span class="hint">активные сделки: дата размещения ≤ дата &lt; дата погашения</span>
+      <span class="src-pill"><i style="background:#0fb5a5"></i>Федеральное казначейство</span>
+      <h2>Федеральное казначейство</h2>
+      <span class="hint">аукционы депозитов и РЕПО · roskazna.gov.ru</span>
     </div>
-
-    <div class="card panel" style="margin-bottom:12px">
-      <div class="panel-head">
-        <div><h3>Срез портфеля</h3><p>выберите дату на графике или в поле — карточки и таблица пересчитаются</p></div>
-        <label class="date-pick">Дата портфеля: <input type="date" id="portfolioDateInput"></label>
-      </div>
-      <div class="kpis kpis-5" id="portfolioKpis"></div>
+    <div class="card panel" style="padding:12px 16px;margin-bottom:12px">
+      <div class="ctrl" style="gap:8px"><span class="lbl">Инструменты ФК:</span><div class="chips" id="fkChips" role="group" aria-label="Инструменты Федерального казначейства"></div></div>
     </div>
+    <div class="kpis" id="fkKpis"></div>
 
     <div class="card panel">
-      <div class="panel-head"><div><h3>Объём портфеля по датам</h3><p>млрд ₽ · стек по инструментам · нажмите на дату, чтобы выбрать срез</p></div></div>
+      <div class="panel-head"><div><h3>Объём сделок ФК по дням</h3><p>млрд ₽ · стек по инструментам ФК · нажмите на столбец, чтобы выбрать день</p></div></div>
       <p class="swipe-hint">График прокручивается по горизонтали →</p>
-      <div class="chart-scroll"><div id="chartPortVol"></div></div>
+      <div class="chart-scroll"><div id="chartFkVol"></div></div>
     </div>
-
     <div class="grid2">
-      <div class="card panel">
-        <div class="panel-head"><div><h3>Средневзвешенная ставка портфеля</h3><p>% годовых · по фиксированным ставкам</p></div></div>
-        <div class="chart-scroll"><div id="chartPortRate"></div></div>
-      </div>
-      <div class="card panel">
-        <div class="panel-head"><div><h3>Средневзвешенный срок портфеля</h3><p>дней · по объёму активных сделок</p></div></div>
-        <div class="chart-key"><span><i style="background:#2447ff"></i>остаточный срок</span><span><i class="dash"></i>исходный срок размещения</span></div>
-        <div class="chart-scroll"><div id="chartPortTerm"></div></div>
-      </div>
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенная ставка ФК по дням</h3><p>% годовых · по объёму сделок с фиксированной ставкой</p></div></div><div class="chart-scroll"><div id="chartFkRate"></div></div></div>
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенный срок ФК по дням</h3><p>дней · по объёму сделок дня</p></div></div><div class="chart-scroll"><div id="chartFkTerm"></div></div></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><div><h3>Сделки ФК за выбранный день</h3><p id="fkDealSub"></p></div><label class="date-pick">Дата: <input type="date" id="fkDealDateInput"></label></div>
+      <div class="tbl-wrap"><table id="fkDealTable"></table></div>
     </div>
 
-    <div class="card panel">
-      <div class="panel-head"><div><h3>Структура портфеля на выбранную дату</h3><p id="portfolioTableSub"></p></div></div>
-      <div class="tbl-wrap"><table id="portfolioTable"></table></div>
+    <div class="sub-block"><h3>Портфель ФК на дату</h3><span class="hint">активные сделки: дата размещения ≤ дата &lt; дата погашения</span><label class="date-pick" style="margin-left:auto">Дата портфеля: <input type="date" id="fkPortDateInput"></label></div>
+    <div class="kpis kpis-5" id="fkPortKpis"></div>
+    <div class="card panel"><div class="panel-head"><div><h3>Объём портфеля ФК по датам</h3><p>млрд ₽ · стек по инструментам ФК · нажмите на дату, чтобы выбрать срез</p></div></div><p class="swipe-hint">График прокручивается по горизонтали →</p><div class="chart-scroll"><div id="chartFkPortVol"></div></div></div>
+    <div class="grid2">
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенная ставка портфеля ФК</h3><p>% годовых · по фиксированным ставкам</p></div></div><div class="chart-scroll"><div id="chartFkPortRate"></div></div></div>
+      <div class="card panel"><div class="panel-head"><div><h3>Средневзвешенный срок портфеля ФК</h3><p>дней · по объёму активных сделок</p></div></div><div class="chart-key"><span><i class="line" style="border-color:#0fb5a5"></i>остаточный срок</span><span><i class="dash"></i>исходный срок размещения</span></div><div class="chart-scroll"><div id="chartFkPortTerm"></div></div></div>
     </div>
+    <div class="card panel"><div class="panel-head"><div><h3>Структура портфеля ФК на дату</h3><p id="fkPortSub"></p></div></div><div class="tbl-wrap"><table id="fkPortTable"></table></div></div>
 
     <div class="card panel" id="ekcPanel">
-      <div class="panel-head">
-        <div><h3>Остатки на банковских счетах ЕКС</h3><p>млрд ₽ · справочно, не входят в портфель депозитов и не участвуют в средневзвешенных сроке и ставке</p></div>
-        <span class="badge" id="ekcLatest"></span>
-      </div>
+      <div class="panel-head"><div><h3>Остатки на банковских счетах ЕКС</h3><p>млрд ₽ · справочно, не входят в портфель ФК и не участвуют в средневзвешенных сроке и ставке</p></div><span class="badge" id="ekcLatest"></span></div>
       <div class="chart-scroll"><div id="chartEkc"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= СРАВНЕНИЕ СТАВОК ================= -->
+  <section id="compare">
+    <div class="sec-head">
+      <h2>Сравнение средневзвешенных ставок</h2>
+      <span class="hint">ДФМ и Федеральное казначейство — отдельные линии и точки, ставки между источниками не усредняются</span>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><div><h3>Средневзвешенная ставка сделок дня</h3><p>% годовых · ДФМ — синие кружки, ФК — бирюзовые ромбы</p></div></div>
+      <div class="chart-key"><span><i class="mk mk-circle" style="background:#2447ff"></i>ДФМ Москвы</span><span><i class="mk mk-diamond" style="background:#0fb5a5"></i>Федеральное казначейство</span></div>
+      <p class="swipe-hint">График прокручивается по горизонтали →</p>
+      <div class="chart-scroll"><div id="chartCmpDailyRate"></div></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><div><h3>Средневзвешенная ставка портфеля на дату</h3><p>% годовых · ДФМ — синие кружки, ФК — бирюзовые ромбы</p></div></div>
+      <div class="chart-key"><span><i class="mk mk-circle" style="background:#2447ff"></i>ДФМ Москвы</span><span><i class="mk mk-diamond" style="background:#0fb5a5"></i>Федеральное казначейство</span></div>
+      <p class="swipe-hint">График прокручивается по горизонтали →</p>
+      <div class="chart-scroll"><div id="chartCmpPortRate"></div></div>
     </div>
   </section>
 
   <section id="method" class="card notes">
     <h3>Методика и источники</h3>
-    <p><b>Источники.</b> ДФМ Москвы — PDF «Результаты размещения временно свободных средств бюджета города Москвы на банковские депозиты в 2026 году» (mos.ru, обновление от 24.12.2026). Федеральное казначейство — XML-сообщения об итогах аукционов по депозитам и РЕПО с ЦК и без ЦК, а также депозитам ФПСС (roskazna.gov.ru, 2026 год); остатки на банковских счетах ЕКС — XLSX-архив Росказна.</p>
-    <p><b>Сделки за день.</b> Учитываются завершённые сделки: объём — фактически размещено (для ФК — <i>totalsettle</i>, при отсутствии — <i>totalaccept</i>; ДФМ — сумма размещения). Датой сделки для ФК принята дата аукциона <i>aucdate</i>, для ДФМ — дата размещения. Объёмы ФК переведены из млн ₽ (депозиты) и руб. (РЕПО) в млрд ₽. Средневзвешенные ставка и срок дня — по объёму сделок дня; ставка считается только по сделкам с фиксированной ставкой (для ФК — <i>waacceptrate</i>, при отсутствии — <i>cutoffrate</i>), поэтому в подсказке показывается доля объёма, покрытая ставкой.</p>
-    <p><b>Портфель на дату.</b> Сделка считается активной, если дата размещения (для ФК — <i>firstdate</i>, при отсутствии — <i>aucdate</i>) не позже выбранной даты, а дата погашения (для ФК — <i>seconddate</i>, для ДФМ — дата размещения + срок в календарных днях) строго позже выбранной даты. Объём портфеля — сумма объёмов активных сделок; средневзвешенный остаточный срок — по числу дней до погашения; средневзвешенный исходный срок — по сроку сделки при размещении; средневзвешенная ставка — по активным сделкам с фиксированной ставкой. Сделки с плавающей ставкой (ФК, ФПСС) входят в объём и сроки, но не в средневзвешенную ставку.</p>
-    <p><b>Примечания.</b> В PDF ДФМ у строки № 48 дата напечатана как 15.01.25 — она отнесена к 15.01.2026 (остальные строки и контекст — январь 2026). Данные ФК включают уникальные аукционы после дедупликации по <i>id</i>; запланированные аукционы без фактического размещения не учитываются. Показатели приведены в млрд ₽; ставки — в % годовых; сроки — в календарных днях.</p>
+    <p><b>Источники.</b> ДФМ Москвы — PDF «Результаты размещения временно свободных средств бюджета города Москвы на банковские депозиты в 2026 году» (mos.ru). Федеральное казначейство — XML-сообщения об итогах аукционов по депозитам и РЕПО с ЦК и без ЦК, а также депозитам ФПСС (roskazna.gov.ru, 2026 год); остатки на банковских счетах ЕКС — XLSX-архив Росказна.</p>
+    <p><b>Раздельный учёт.</b> ДФМ Москвы и Федеральное казначейство считаются и показываются отдельно: у каждого блока свои сделки, обороты, сроки, портфель, таблицы и графики. Общих суммарных объёмов, сроков и портфелей нет. Единственное совместное представление — графики сравнения средневзвешенных ставок, где каждый источник рисуется отдельной линией со своими точками; средняя между источниками не рассчитывается.</p>
+    <p><b>Сделки за день.</b> Учитываются завершённые сделки: объём — фактически размещено (для ФК — <i>totalsettle</i>, при отсутствии — <i>totalaccept</i>; ДФМ — сумма размещения). Дата сделки: для ФК — дата аукциона <i>aucdate</i>, для ДФМ — дата размещения. Объёмы ФК переведены из млн ₽ (депозиты) и руб. (РЕПО) в млрд ₽. Средневзвешенные ставка и срок дня — по объёму сделок дня; ставка — только по сделкам с фиксированной ставкой (<i>waacceptrate</i>, при отсутствии — <i>cutoffrate</i>), в подсказке показывается доля объёма, покрытая ставкой.</p>
+    <p><b>Портфель на дату.</b> Сделка активна, если дата размещения (для ФК — <i>firstdate</i>, при отсутствии — <i>aucdate</i>) не позже выбранной даты, а дата погашения (для ФК — <i>seconddate</i>, для ДФМ — дата размещения + срок в календарных днях) строго позже. Объём портфеля — сумма активных сделок; остаточный срок — средневзвешенное число дней до погашения; исходный срок — средневзвешенный срок сделки при размещении; ставка — по активным сделкам с фиксированной ставкой. Плавающие ставки (ФК, ФПСС) входят в объём и сроки, но не в средневзвешенную ставку.</p>
+    <p><b>Примечания.</b> В PDF ДФМ у строки № 48 дата напечатана как 15.01.25 — она отнесена к 15.01.2026. Данные ФК включают уникальные аукционы после дедупликации по <i>id</i>; запланированные аукционы без фактического размещения не учитываются. Показатели — в млрд ₽, ставки — в % годовых, сроки — в календарных днях.</p>
   </section>
 
   <footer>
@@ -294,613 +286,380 @@ const PRODUCTS = [
   {code:'depo_fk_fpss', name:'Депозиты ФПСС', source:'fk', color:'#64748b'}
 ];
 const PRODUCT_BY_CODE = Object.fromEntries(PRODUCTS.map(p => [p.code, p]));
+const DFM_PRODUCTS = PRODUCTS.filter(p => p.source === 'dfm');
+const FK_PRODUCTS = PRODUCTS.filter(p => p.source === 'fk');
 const DAY = 86400000;
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toTs = (s) => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
-const fromTs = (t) => new Date(t).toISOString().slice(0,10);
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toTs = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
+const fromTs = t => new Date(t).toISOString().slice(0,10);
 const diffDays = (a,b) => Math.round((toTs(b) - toTs(a)) / DAY);
-const addDays = (s,n) => fromTs(toTs(s) + n * DAY);
-const fmtDate = (s) => s ? s.slice(8,10) + '.' + s.slice(5,7) + '.' + s.slice(0,4) : '—';
-const fmtShortDate = (s) => s ? s.slice(8,10) + '.' + s.slice(5,7) + '.' + s.slice(2,4) : '';
-const fmtNum = (v, d=1) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('ru-RU', {minimumFractionDigits:d, maximumFractionDigits:d});
-const fmtInt = (v) => (v == null || !isFinite(v)) ? '—' : Math.round(v).toLocaleString('ru-RU');
-const fmtRate = (v) => (v == null || !isFinite(v)) ? '—' : fmtNum(v, 2);
-const fmtPct = (v) => (v == null || !isFinite(v)) ? '—' : fmtNum(v, 1) + '%';
-const plural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many; };
-const MIN_DATE = META.dealStart;
-const MAX_DATE = META.dealEnd;
+const fmtDate = s => s ? s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4) : '—';
+const fmtShortDate = s => s ? s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(2,4) : '';
+const fmtNum = (v,d=1) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt = v => (v == null || !isFinite(v)) ? '—' : Math.round(v).toLocaleString('ru-RU');
+const fmtRate = v => (v == null || !isFinite(v)) ? '—' : fmtNum(v,2);
+const fmtPct = v => (v == null || !isFinite(v)) ? '—' : fmtNum(v,1)+'%';
+const plural = (n,one,few,many) => { const a=Math.abs(n)%100,b=a%10; return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many; };
+const MIN_DATE = META.dealStart, MAX_DATE = META.dealEnd;
 
 const state = {
-  source: 'all',
-  products: new Set(PRODUCTS.map(p => p.code)),
-  period: 'all',
-  from: MIN_DATE,
-  to: MAX_DATE,
-  dealDate: MAX_DATE,
-  portfolioDate: MAX_DATE
+  period:'all', from:MIN_DATE, to:MAX_DATE,
+  fkProducts:new Set(FK_PRODUCTS.map(p => p.code)),
+  dfmDealDate:null, dfmPortDate:null, fkDealDate:null, fkPortDate:null
 };
 
-function selectedProducts() {
-  return PRODUCTS.filter(p => state.products.has(p.code));
+function shiftMonths(iso,n){ const d=new Date(toTs(iso)); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10); }
+function periodRange(p){
+  if(p==='all') return [MIN_DATE,MAX_DATE];
+  if(p==='6m') return [shiftMonths(MAX_DATE,-6),MAX_DATE];
+  if(p==='3m') return [shiftMonths(MAX_DATE,-3),MAX_DATE];
+  return [shiftMonths(MAX_DATE,-1),MAX_DATE];
 }
-function shiftMonths(iso, n) {
-  const d = new Date(toTs(iso));
-  d.setUTCMonth(d.getUTCMonth() + n);
-  return d.toISOString().slice(0,10);
+function dateRange(a,b){ const out=[]; for(let t=toTs(a);t<=toTs(b);t+=DAY) out.push(fromTs(t)); return out; }
+function sourceDeals(source){
+  if(source==='dfm') return DEALS.filter(d => d.source==='dfm');
+  return DEALS.filter(d => d.source==='fk' && state.fkProducts.has(d.productCode));
 }
-function periodRange(p) {
-  if (p === 'all') return [MIN_DATE, MAX_DATE];
-  if (p === '6m') return [shiftMonths(MAX_DATE, -6), MAX_DATE];
-  if (p === '3m') return [shiftMonths(MAX_DATE, -3), MAX_DATE];
-  return [shiftMonths(MAX_DATE, -1), MAX_DATE];
-}
-function dateRange(a, b) {
-  const out = [];
-  const end = toTs(b);
-  for (let t = toTs(a); t <= end; t += DAY) out.push(fromTs(t));
-  return out;
+function sourceProducts(source){
+  return source==='dfm' ? DFM_PRODUCTS : FK_PRODUCTS.filter(p => state.fkProducts.has(p.code));
 }
 
 /* ---------- tooltip ---------- */
-function moveTip(ev) {
-  const tip = $('#tip');
-  const x = ev.touches ? ev.touches[0].clientX : ev.clientX;
-  const y = ev.touches ? ev.touches[0].clientY : ev.clientY;
-  tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - 326)) + 'px';
-  tip.style.top = Math.max(8, Math.min(y + 14, window.innerHeight - 210)) + 'px';
-}
-function showTip(html, ev) {
-  const tip = $('#tip');
-  tip.innerHTML = html;
-  tip.style.opacity = '1';
-  moveTip(ev);
-}
-function hideTip() { $('#tip').style.opacity = '0'; }
-window.addEventListener('scroll', hideTip, {passive:true});
-function sq(color) { return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0;background:'+color+'"></span>'; }
+function moveTip(ev){ const tip=$('#tip'), x=ev.touches?ev.touches[0].clientX:ev.clientX, y=ev.touches?ev.touches[0].clientY:ev.clientY; tip.style.left=Math.max(8,Math.min(x+14,window.innerWidth-336))+'px'; tip.style.top=Math.max(8,Math.min(y+14,window.innerHeight-220))+'px'; }
+function showTip(html,ev){ const tip=$('#tip'); tip.innerHTML=html; tip.style.opacity='1'; moveTip(ev); }
+function hideTip(){ $('#tip').style.opacity='0'; }
+window.addEventListener('scroll',hideTip,{passive:true});
+function sq(color){ return '<span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0;background:'+color+'"></span>'; }
 
 /* ---------- aggregation ---------- */
-function dailyMap() {
-  const map = new Map();
-  for (const d of DEALS) {
-    if (!state.products.has(d.productCode)) continue;
-    if (d.tradeDate < state.from || d.tradeDate > state.to) continue;
-    let a = map.get(d.tradeDate);
-    if (!a) { a = {vol:0, n:0, fixedVol:0, rateNum:0, termNum:0, byProduct:{}}; map.set(d.tradeDate, a); }
-    a.vol += d.volume; a.n += 1;
-    a.termNum += d.volume * d.termDays;
-    a.byProduct[d.productCode] = (a.byProduct[d.productCode] || 0) + d.volume;
-    if (d.rate != null) { a.fixedVol += d.volume; a.rateNum += d.volume * d.rate; }
+function dailyMapFor(list){
+  const map=new Map();
+  for(const d of list){
+    if(d.tradeDate<state.from||d.tradeDate>state.to) continue;
+    let a=map.get(d.tradeDate);
+    if(!a){ a={vol:0,n:0,fixedVol:0,rateNum:0,termNum:0,byProduct:{}}; map.set(d.tradeDate,a); }
+    a.vol+=d.volume; a.n+=1; a.termNum+=d.volume*d.termDays;
+    a.byProduct[d.productCode]=(a.byProduct[d.productCode]||0)+d.volume;
+    if(d.rate!=null){ a.fixedVol+=d.volume; a.rateNum+=d.volume*d.rate; }
   }
-  for (const a of map.values()) {
-    a.rate = a.fixedVol > 0 ? a.rateNum / a.fixedVol : null;
-    a.term = a.vol > 0 ? a.termNum / a.vol : null;
-    a.coverage = a.vol > 0 ? a.fixedVol / a.vol * 100 : 0;
-  }
+  for(const a of map.values()){ a.rate=a.fixedVol>0?a.rateNum/a.fixedVol:null; a.term=a.vol>0?a.termNum/a.vol:null; a.coverage=a.vol>0?a.fixedVol/a.vol*100:0; }
   return map;
 }
-function portfolioAt(date) {
-  const out = {date, vol:0, n:0, fixedVol:0, rateNum:0, termOrigNum:0, termRemNum:0, byProduct:{}};
-  for (const d of DEALS) {
-    if (!state.products.has(d.productCode)) continue;
-    if (!(d.startDate <= date && date < d.endDate)) continue;
-    const rem = Math.max(0, diffDays(date, d.endDate));
-    out.vol += d.volume; out.n += 1;
-    out.termOrigNum += d.volume * d.termDays;
-    out.termRemNum += d.volume * rem;
-    if (d.rate != null) { out.fixedVol += d.volume; out.rateNum += d.volume * d.rate; }
-    let p = out.byProduct[d.productCode];
-    if (!p) { p = out.byProduct[d.productCode] = {vol:0, n:0, fixedVol:0, rateNum:0, termOrigNum:0, termRemNum:0}; }
-    p.vol += d.volume; p.n += 1; p.termOrigNum += d.volume * d.termDays; p.termRemNum += d.volume * rem;
-    if (d.rate != null) { p.fixedVol += d.volume; p.rateNum += d.volume * d.rate; }
+function portfolioAt(list,date){
+  const out={date,vol:0,n:0,fixedVol:0,rateNum:0,termOrigNum:0,termRemNum:0,byProduct:{}};
+  for(const d of list){
+    if(!(d.startDate<=date && date<d.endDate)) continue;
+    const rem=Math.max(0,diffDays(date,d.endDate));
+    out.vol+=d.volume; out.n+=1; out.termOrigNum+=d.volume*d.termDays; out.termRemNum+=d.volume*rem;
+    if(d.rate!=null){ out.fixedVol+=d.volume; out.rateNum+=d.volume*d.rate; }
+    let p=out.byProduct[d.productCode];
+    if(!p){ p=out.byProduct[d.productCode]={vol:0,n:0,fixedVol:0,rateNum:0,termOrigNum:0,termRemNum:0}; }
+    p.vol+=d.volume; p.n+=1; p.termOrigNum+=d.volume*d.termDays; p.termRemNum+=d.volume*rem;
+    if(d.rate!=null){ p.fixedVol+=d.volume; p.rateNum+=d.volume*d.rate; }
   }
-  out.rate = out.fixedVol > 0 ? out.rateNum / out.fixedVol : null;
-  out.coverage = out.vol > 0 ? out.fixedVol / out.vol * 100 : 0;
-  out.termOrig = out.vol > 0 ? out.termOrigNum / out.vol : null;
-  out.termRem = out.vol > 0 ? out.termRemNum / out.vol : null;
-  for (const [code, p] of Object.entries(out.byProduct)) {
-    p.rate = p.fixedVol > 0 ? p.rateNum / p.fixedVol : null;
-    p.coverage = p.vol > 0 ? p.fixedVol / p.vol * 100 : 0;
-    p.termOrig = p.vol > 0 ? p.termOrigNum / p.vol : null;
-    p.termRem = p.vol > 0 ? p.termRemNum / p.vol : null;
-  }
+  out.rate=out.fixedVol>0?out.rateNum/out.fixedVol:null;
+  out.coverage=out.vol>0?out.fixedVol/out.vol*100:0;
+  out.termOrig=out.vol>0?out.termOrigNum/out.vol:null;
+  out.termRem=out.vol>0?out.termRemNum/out.vol:null;
+  for(const p of Object.values(out.byProduct)){ p.rate=p.fixedVol>0?p.rateNum/p.fixedVol:null; p.coverage=p.vol>0?p.fixedVol/p.vol*100:0; p.termOrig=p.vol>0?p.termOrigNum/p.vol:null; p.termRem=p.vol>0?p.termRemNum/p.vol:null; }
   return out;
 }
 
 /* ---------- chart helpers ---------- */
-function niceStep(span, target) {
-  const raw = span / Math.max(1, target);
-  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9))));
-  const norm = raw / mag;
-  let st = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-  return st * mag;
+function niceStep(span,target){ const raw=span/Math.max(1,target), mag=Math.pow(10,Math.floor(Math.log10(Math.max(raw,1e-9)))), norm=raw/mag; let st=norm<=1?1:norm<=2?2:norm<=2.5?2.5:norm<=5?5:10; return st*mag; }
+function axisScale(min,max,target=4,zero=false){
+  if(zero) min=Math.min(0,min); if(!(max>min)) max=min+1;
+  const step=niceStep(max-min,target), lo=Math.floor(min/step)*step, hi=Math.ceil(max/step)*step, ticks=[];
+  for(let v=lo;v<=hi+step*1e-6;v+=step) ticks.push(+v.toFixed(6));
+  return {lo,hi,step,ticks};
 }
-function axisScale(min, max, target=4, zero=false) {
-  if (zero) min = Math.min(0, min);
-  if (!(max > min)) max = min + 1;
-  const step = niceStep(max - min, target);
-  const lo = Math.floor(min / step) * step;
-  const hi = Math.ceil(max / step) * step;
-  const ticks = [];
-  for (let v = lo; v <= hi + step * 1e-6; v += step) ticks.push(+v.toFixed(6));
-  return {lo, hi, step, ticks};
+function tickIdxs(n,count){ if(n<=1) return [0]; const m=Math.min(n,count), out=[]; for(let k=0;k<m;k++){ const i=Math.round(k*(n-1)/(m-1)); if(!out.includes(i)) out.push(i); } return out; }
+function gridY(axis,y,padL,W,padR){ const isInt=Math.abs(axis.step-Math.round(axis.step))<1e-9; let s=''; for(const t of axis.ticks){ const yy=y(t).toFixed(1); s+='<line class="grid" x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'"/><text x="'+(padL-7)+'" y="'+(+yy+3.5).toFixed(1)+'" text-anchor="end">'+(isInt?fmtInt(t):fmtNum(t,axis.step<0.1?2:1))+'</text>'; } return s; }
+function attachBand(svg,W,padL,plotW,n,tipFn,clickFn){
+  const idxAt=ev=>{ const r=svg.getBoundingClientRect(), clientX=ev.touches?ev.touches[0].clientX:ev.clientX, sx=(clientX-r.left)*(W/r.width); if(sx<padL||sx>padL+plotW) return -1; return Math.max(0,Math.min(n-1,Math.floor((sx-padL)/plotW*n))); };
+  const move=ev=>{ const i=idxAt(ev); if(i>=0) showTip(tipFn(i),ev); };
+  svg.addEventListener('mousemove',move); svg.addEventListener('mouseleave',hideTip);
+  if(clickFn) svg.addEventListener('click',ev=>{ const i=idxAt(ev); if(i>=0) clickFn(i); });
+  svg.addEventListener('touchstart',ev=>{ if(ev.touches[0]) move(ev); },{passive:true}); svg.addEventListener('touchmove',ev=>{ if(ev.touches[0]) move(ev); },{passive:true});
 }
-function tickIdxs(n, count) {
-  if (n <= 1) return [0];
-  const m = Math.min(n, count), out = [];
-  for (let k = 0; k < m; k++) {
-    const i = Math.round(k * (n - 1) / (m - 1));
-    if (!out.includes(i)) out.push(i);
-  }
-  return out;
-}
-function gridY(axis, y, padL, W, padR) {
-  let s = '';
-  for (const t of axis.ticks) {
-    const yy = y(t).toFixed(1);
-    s += '<line class="grid" x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'"/>';
-    s += '<text x="'+(padL-7)+'" y="'+(+yy+3.5).toFixed(1)+'" text-anchor="end">'+fmtInt(t)+'</text>';
-  }
-  return s;
-}
-function attachBand(svg, W, padL, plotW, n, tipFn, clickFn) {
-  const idxAt = (ev) => {
-    const r = svg.getBoundingClientRect();
-    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-    const sx = (clientX - r.left) * (W / r.width);
-    if (sx < padL || sx > padL + plotW) return -1;
-    return Math.max(0, Math.min(n - 1, Math.floor((sx - padL) / plotW * n)));
-  };
-  const move = (ev) => { const i = idxAt(ev); if (i >= 0) showTip(tipFn(i), ev); };
-  svg.addEventListener('mousemove', move);
-  svg.addEventListener('mouseleave', hideTip);
-  if (clickFn) svg.addEventListener('click', (ev) => { const i = idxAt(ev); if (i >= 0) clickFn(i); });
-  svg.addEventListener('touchstart', (ev) => { if (ev.touches[0]) move(ev); }, {passive:true});
-  svg.addEventListener('touchmove', (ev) => { if (ev.touches[0]) move(ev); }, {passive:true});
-}
-function attachPoint(svg, W, padL, plotW, n, tipFn, clickFn) {
-  const idxAt = (ev) => {
-    const r = svg.getBoundingClientRect();
-    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-    const sx = (clientX - r.left) * (W / r.width);
-    if (sx < padL || sx > padL + plotW) return -1;
-    return n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round((sx - padL) / plotW * (n - 1))));
-  };
-  const move = (ev) => { const i = idxAt(ev); if (i >= 0) showTip(tipFn(i), ev); };
-  svg.addEventListener('mousemove', move);
-  svg.addEventListener('mouseleave', hideTip);
-  if (clickFn) svg.addEventListener('click', (ev) => { const i = idxAt(ev); if (i >= 0) clickFn(i); });
-  svg.addEventListener('touchstart', (ev) => { if (ev.touches[0]) move(ev); }, {passive:true});
-  svg.addEventListener('touchmove', (ev) => { if (ev.touches[0]) move(ev); }, {passive:true});
+function attachPoint(svg,W,padL,plotW,n,tipFn,clickFn){
+  const idxAt=ev=>{ const r=svg.getBoundingClientRect(), clientX=ev.touches?ev.touches[0].clientX:ev.clientX, sx=(clientX-r.left)*(W/r.width); if(sx<padL||sx>padL+plotW) return -1; return n===1?0:Math.max(0,Math.min(n-1,Math.round((sx-padL)/plotW*(n-1)))); };
+  const move=ev=>{ const i=idxAt(ev); if(i>=0) showTip(tipFn(i),ev); };
+  svg.addEventListener('mousemove',move); svg.addEventListener('mouseleave',hideTip);
+  if(clickFn) svg.addEventListener('click',ev=>{ const i=idxAt(ev); if(i>=0) clickFn(i); });
+  svg.addEventListener('touchstart',ev=>{ if(ev.touches[0]) move(ev); },{passive:true}); svg.addEventListener('touchmove',ev=>{ if(ev.touches[0]) move(ev); },{passive:true});
 }
 
 /* ---------- daily charts ---------- */
-function renderDealVolume(dates, dmap) {
-  const box = $('#chartDealVol');
-  const prods = selectedProducts();
-  const totals = dates.map(d => dmap.get(d)?.vol || 0);
-  const maxTotal = Math.max(0, ...totals);
-  if (!(maxTotal > 0)) { box.innerHTML = '<p class="empty">Нет сделок за выбранный период и фильтры</p>'; return; }
-  const W = 1100, H = 330, padL = 62, padR = 18, padT = 16, padB = 38;
-  const plotW = W - padL - padR, plotH = H - padT - padB, bottom = padT + plotH;
-  const axis = axisScale(0, maxTotal, 5, true);
-  const y = v => bottom - (v - axis.lo) / (axis.hi - axis.lo) * plotH;
-  const n = dates.length, step = plotW / n;
-  const bw = Math.max(1.6, Math.min(14, step * 0.72));
-  const selIdx = dates.indexOf(state.dealDate);
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Объём сделок по дням" xmlns="http://www.w3.org/2000/svg">';
-  s += gridY(axis, y, padL, W, padR);
-  s += '<line class="zero" x1="'+padL+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y(0).toFixed(1)+'"/>';
-  if (selIdx >= 0) s += '<rect class="sel-band" x="'+(padL + step * selIdx).toFixed(1)+'" y="'+padT+'" width="'+step.toFixed(1)+'" height="'+plotH+'"/>';
-  for (let i = 0; i < n; i++) {
-    const a = dmap.get(dates[i]);
-    if (!a) continue;
-    let acc = 0;
-    const xc = padL + step * (i + 0.5);
-    for (const p of prods) {
-      const v = a.byProduct[p.code] || 0;
-      if (v <= 0) continue;
-      const yt = y(acc + v), yb = y(acc);
-      s += '<rect x="'+(xc - bw/2).toFixed(2)+'" y="'+yt.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+Math.max(0.4, yb-yt).toFixed(2)+'" fill="'+p.color+'" fill-opacity=".9"/>';
-      acc += v;
-    }
-  }
-  if (selIdx >= 0) {
-    const xx = padL + step * (selIdx + 0.5);
-    s += '<line class="sel-line" x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
-  }
-  for (const i of tickIdxs(n, 7)) {
-    const x = padL + step * (i + 0.5);
-    const anchor = i === 0 ? 'start' : (i === n-1 ? 'end' : 'middle');
-    s += '<text x="'+x.toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>';
-  }
-  s += '</svg>';
-  box.innerHTML = s;
-  const svg = box.querySelector('svg');
-  attachBand(svg, W, padL, plotW, n, (i) => {
-    const d = dates[i], a = dmap.get(d);
-    if (!a) return '<b>'+fmtDate(d)+'</b><br><span class="tip-muted">сделок нет</span>';
-    let h = '<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Объём</span><b>'+fmtNum(a.vol,1)+' млрд ₽</b></div><div class="tip-row"><span>Сделок</span><b>'+a.n+'</b></div><div class="tip-row"><span>Средневзвешенная ставка</span><b>'+(a.rate==null?'—':fmtRate(a.rate)+'%')+'</b></div><div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(a.coverage)+' объёма</b></div><div class="tip-row"><span>Средневзвешенный срок</span><b>'+fmtNum(a.term,1)+' дн.</b></div>';
-    const items = prods.filter(p => (a.byProduct[p.code]||0) > 0);
-    if (items.length) { h += '<div class="tip-sep"></div>'; for (const p of items) h += '<div class="tip-row"><span>'+sq(p.color)+p.name+'</span><b>'+fmtNum(a.byProduct[p.code],1)+'</b></div>'; }
+function renderDailyVolume(sel,dates,dmap,products,selectedDate,onSelect){
+  const box=$(sel), totals=dates.map(d=>dmap.get(d)?.vol||0), maxTotal=Math.max(0,...totals);
+  if(!(maxTotal>0)){ box.innerHTML='<p class="empty">Нет сделок за выбранный период</p>'; return; }
+  const W=1100,H=330,padL=62,padR=18,padT=16,padB=38,plotW=W-padL-padR,plotH=H-padT-padB,bottom=padT+plotH;
+  const axis=axisScale(0,maxTotal,5,true), y=v=>bottom-(v-axis.lo)/(axis.hi-axis.lo)*plotH, n=dates.length, step=plotW/n, bw=Math.max(1.6,Math.min(14,step*0.72));
+  const selIdx=dates.indexOf(selectedDate);
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" xmlns="http://www.w3.org/2000/svg">'+gridY(axis,y,padL,W,padR)+'<line class="zero" x1="'+padL+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y(0).toFixed(1)+'"/>';
+  if(selIdx>=0) s+='<rect class="sel-band" x="'+(padL+step*selIdx).toFixed(1)+'" y="'+padT+'" width="'+step.toFixed(1)+'" height="'+plotH+'"/>';
+  for(let i=0;i<n;i++){ const a=dmap.get(dates[i]); if(!a) continue; let acc=0; const xc=padL+step*(i+0.5); for(const p of products){ const v=a.byProduct[p.code]||0; if(v<=0) continue; const yt=y(acc+v), yb=y(acc); s+='<rect x="'+(xc-bw/2).toFixed(2)+'" y="'+yt.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+Math.max(0.4,yb-yt).toFixed(2)+'" fill="'+p.color+'" fill-opacity=".9"/>'; acc+=v; } }
+  if(selIdx>=0){ const xx=padL+step*(selIdx+0.5); s+='<line class="sel-line" x1="'+xx.toFixed(1)+'" y1="'+padT+'" x2="'+xx.toFixed(1)+'" y2="'+(padT+plotH)+'"/>'; }
+  for(const i of tickIdxs(n,7)){ const x=padL+step*(i+0.5), anchor=i===0?'start':(i===n-1?'end':'middle'); s+='<text x="'+x.toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>'; }
+  s+='</svg>'; box.innerHTML=s;
+  attachBand(box.querySelector('svg'),W,padL,plotW,n,i=>{
+    const d=dates[i], a=dmap.get(d); if(!a) return '<b>'+fmtDate(d)+'</b><br><span class="tip-muted">сделок нет</span>';
+    let h='<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Объём</span><b>'+fmtNum(a.vol,1)+' млрд ₽</b></div><div class="tip-row"><span>Сделок</span><b>'+a.n+'</b></div><div class="tip-row"><span>Средневзвешенная ставка</span><b>'+(a.rate==null?'—':fmtRate(a.rate)+'%')+'</b></div><div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(a.coverage)+' объёма</b></div><div class="tip-row"><span>Средневзвешенный срок</span><b>'+fmtNum(a.term,1)+' дн.</b></div>';
+    const items=products.filter(p=>(a.byProduct[p.code]||0)>0); if(items.length){ h+='<div class="tip-sep"></div>'; for(const p of items) h+='<div class="tip-row"><span>'+sq(p.color)+p.name+'</span><b>'+fmtNum(a.byProduct[p.code],1)+'</b></div>'; }
     return h;
-  }, (i) => { if (dates[i]) { state.dealDate = dates[i]; renderAll(); } });
+  },i=>{ if(dates[i]) onSelect(dates[i]); });
 }
 
-function renderDailyLine(sel, dates, dmap, mode) {
-  const box = $(sel);
-  const vals = dates.map(d => {
-    const a = dmap.get(d);
-    if (!a) return null;
-    return mode === 'rate' ? a.rate : a.term;
-  });
-  const finite = vals.filter(v => v != null && isFinite(v));
-  if (!finite.length) { box.innerHTML = '<p class="empty">Нет данных для расчёта</p>'; return; }
-  const minV = Math.min(...finite), maxV = Math.max(...finite);
-  const pad = Math.max((maxV - minV) * 0.18, mode === 'rate' ? 0.25 : 2);
-  const axis = axisScale(Math.max(0, minV - pad), maxV + pad, 4, false);
-  const W = 560, H = 270, padL = 54, padR = 16, padT = 16, padB = 36;
-  const plotW = W - padL - padR, plotH = H - padT - padB, bottom = padT + plotH, n = dates.length;
-  const x = i => n === 1 ? padL + plotW / 2 : padL + plotW * i / (n - 1);
-  const y = v => bottom - (v - axis.lo) / (axis.hi - axis.lo) * plotH;
-  const color = mode === 'rate' ? '#2447ff' : '#0fb5a5';
-  const selIdx = dates.indexOf(state.dealDate);
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'+(mode==='rate'?'Средневзвешенная ставка':'Средневзвешенный срок')+'" xmlns="http://www.w3.org/2000/svg">';
-  s += gridY(axis, y, padL, W, padR);
-  if (selIdx >= 0) s += '<line class="sel-line" x1="'+x(selIdx).toFixed(1)+'" y1="'+padT+'" x2="'+x(selIdx).toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
-  let dpath = '', started = false;
-  vals.forEach((v, i) => { if (v == null) return; dpath += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; started = true; });
-  if (dpath) s += '<path d="'+dpath+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
-  vals.forEach((v, i) => { if (v != null && n <= 62) s += '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.4" fill="'+color+'"/>'; });
-  const lastIdx = vals.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
-  if (lastIdx != null) s += '<circle cx="'+x(lastIdx).toFixed(1)+'" cy="'+y(vals[lastIdx]).toFixed(1)+'" r="3.8" fill="'+color+'" stroke="#fff" stroke-width="1.5"/>';
-  for (const i of tickIdxs(n, 6)) {
-    const anchor = i === 0 ? 'start' : (i === n-1 ? 'end' : 'middle');
-    s += '<text x="'+x(i).toFixed(1)+'" y="'+(H-13)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>';
-  }
-  s += '</svg>';
-  box.innerHTML = s;
-  const svg = box.querySelector('svg');
-  attachPoint(svg, W, padL, plotW, n, (i) => {
-    const d = dates[i], a = dmap.get(d), v = vals[i];
-    let h = '<b>'+fmtDate(d)+'</b><div class="tip-sep"></div>';
-    h += '<div class="tip-row"><span>'+(mode==='rate'?'Ставка':'Срок')+'</span><b>'+(v==null?'—':(mode==='rate'?fmtRate(v)+'%':fmtNum(v,1)+' дн.'))+'</b></div>';
-    if (a) {
-      h += '<div class="tip-row"><span>Объём</span><b>'+fmtNum(a.vol,1)+' млрд ₽</b></div>';
-      h += '<div class="tip-row"><span>Сделок</span><b>'+a.n+'</b></div>';
-      if (mode === 'rate') h += '<div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(a.coverage)+'</b></div>';
-      else h += '<div class="tip-row"><span>Ставка дня</span><b>'+(a.rate==null?'—':fmtRate(a.rate)+'%')+'</b></div>';
-    } else h += '<div class="tip-muted">сделок нет</div>';
+function renderDailyLine(sel,dates,dmap,mode,selectedDate,onSelect,color){
+  const box=$(sel), vals=dates.map(d=>{ const a=dmap.get(d); return !a?null:(mode==='rate'?a.rate:a.term); });
+  const finite=vals.filter(v=>v!=null&&isFinite(v)); if(!finite.length){ box.innerHTML='<p class="empty">Нет данных для расчёта</p>'; return; }
+  const minV=Math.min(...finite), maxV=Math.max(...finite), pad=Math.max((maxV-minV)*0.18,mode==='rate'?0.25:2);
+  const axis=axisScale(mode==='rate'?minV-pad:Math.max(0,minV-pad),maxV+pad,4,false);
+  const W=560,H=270,padL=54,padR=16,padT=16,padB=36,plotW=W-padL-padR,plotH=H-padT-padB,bottom=padT+plotH,n=dates.length;
+  const x=i=>n===1?padL+plotW/2:padL+plotW*i/(n-1), y=v=>bottom-(v-axis.lo)/(axis.hi-axis.lo)*plotH, selIdx=dates.indexOf(selectedDate);
+  const col=color||(mode==='rate'?'#2447ff':'#0fb5a5');
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" xmlns="http://www.w3.org/2000/svg">'+gridY(axis,y,padL,W,padR);
+  if(selIdx>=0) s+='<line class="sel-line" x1="'+x(selIdx).toFixed(1)+'" y1="'+padT+'" x2="'+x(selIdx).toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
+  let dpath='',started=false; vals.forEach((v,i)=>{ if(v==null) return; dpath+=(started?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; started=true; });
+  if(dpath) s+='<path d="'+dpath+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  vals.forEach((v,i)=>{ if(v!=null && n<=80) s+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.4" fill="'+col+'"/>'; });
+  const lastIdx=vals.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
+  if(lastIdx!=null) s+='<circle cx="'+x(lastIdx).toFixed(1)+'" cy="'+y(vals[lastIdx]).toFixed(1)+'" r="3.8" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+  for(const i of tickIdxs(n,6)){ const anchor=i===0?'start':(i===n-1?'end':'middle'); s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-13)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>'; }
+  s+='</svg>'; box.innerHTML=s;
+  attachPoint(box.querySelector('svg'),W,padL,plotW,n,i=>{
+    const d=dates[i], a=dmap.get(d), v=vals[i];
+    let h='<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>'+(mode==='rate'?'Ставка':'Срок')+'</span><b>'+(v==null?'—':(mode==='rate'?fmtRate(v)+'%':fmtNum(v,1)+' дн.'))+'</b></div>';
+    if(a){ h+='<div class="tip-row"><span>Объём</span><b>'+fmtNum(a.vol,1)+' млрд ₽</b></div><div class="tip-row"><span>Сделок</span><b>'+a.n+'</b></div>';
+      if(mode==='rate') h+='<div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(a.coverage)+'</b></div>'; else h+='<div class="tip-row"><span>Ставка дня</span><b>'+(a.rate==null?'—':fmtRate(a.rate)+'%')+'</b></div>';
+    } else h+='<div class="tip-muted">сделок нет</div>';
     return h;
-  }, (i) => { if (dates[i]) { state.dealDate = dates[i]; renderAll(); } });
+  },i=>{ if(dates[i]) onSelect(dates[i]); });
 }
 
 /* ---------- portfolio charts ---------- */
-function renderPortfolioArea(dates, series) {
-  const box = $('#chartPortVol');
-  const prods = selectedProducts();
-  const totals = dates.map(d => series.get(d).vol);
-  const maxTotal = Math.max(0, ...totals);
-  if (!(maxTotal > 0)) { box.innerHTML = '<p class="empty">Нет активных сделок за выбранный период</p>'; return; }
-  const W = 1100, H = 340, padL = 62, padR = 18, padT = 16, padB = 38;
-  const plotW = W - padL - padR, plotH = H - padT - padB, bottom = padT + plotH, n = dates.length;
-  const axis = axisScale(0, maxTotal, 5, true);
-  const x = i => n === 1 ? padL + plotW / 2 : padL + plotW * i / (n - 1);
-  const y = v => bottom - (v - axis.lo) / (axis.hi - axis.lo) * plotH;
-  const selIdx = dates.indexOf(state.portfolioDate);
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Объём портфеля по датам" xmlns="http://www.w3.org/2000/svg">';
-  s += gridY(axis, y, padL, W, padR);
-  s += '<line class="zero" x1="'+padL+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y(0).toFixed(1)+'"/>';
-  if (n === 1) {
-    let acc = 0; const xc = x(0), bw = 80;
-    for (const p of prods) {
-      const v = series.get(dates[0]).byProduct[p.code]?.vol || 0;
-      if (v <= 0) continue;
-      const yt = y(acc + v), yb = y(acc);
-      s += '<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+yt.toFixed(1)+'" width="'+bw+'" height="'+Math.max(1,yb-yt).toFixed(1)+'" fill="'+p.color+'" fill-opacity=".78"/>';
-      acc += v;
-    }
-  } else {
-    const cum = new Array(n).fill(0);
-    for (const p of prods) {
-      const low = cum.slice(), high = new Array(n);
-      for (let i = 0; i < n; i++) high[i] = low[i] + (series.get(dates[i]).byProduct[p.code]?.vol || 0);
-      let d = '';
-      for (let i = 0; i < n; i++) d += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(high[i]).toFixed(1) + ' ';
-      for (let i = n - 1; i >= 0; i--) d += 'L' + x(i).toFixed(1) + ' ' + y(low[i]).toFixed(1) + ' ';
-      d += 'Z';
-      s += '<path d="'+d+'" fill="'+p.color+'" fill-opacity=".72"/>';
-      for (let i = 0; i < n; i++) cum[i] = high[i];
-    }
-  }
-  if (selIdx >= 0) s += '<line class="sel-line" x1="'+x(selIdx).toFixed(1)+'" y1="'+padT+'" x2="'+x(selIdx).toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
-  for (const i of tickIdxs(n, 7)) {
-    const anchor = i === 0 ? 'start' : (i === n-1 ? 'end' : 'middle');
-    s += '<text x="'+x(i).toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>';
-  }
-  s += '</svg>';
-  box.innerHTML = s;
-  const svg = box.querySelector('svg');
-  attachPoint(svg, W, padL, plotW, n, (i) => {
-    const d = dates[i], p = series.get(d);
-    let h = '<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Портфель</span><b>'+fmtNum(p.vol,1)+' млрд ₽</b></div><div class="tip-row"><span>Активных сделок</span><b>'+p.n+'</b></div><div class="tip-row"><span>Остаточный срок</span><b>'+fmtNum(p.termRem,1)+' дн.</b></div><div class="tip-row"><span>Исходный срок</span><b>'+fmtNum(p.termOrig,1)+' дн.</b></div><div class="tip-row"><span>Ставка</span><b>'+(p.rate==null?'—':fmtRate(p.rate)+'%')+'</b></div><div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(p.coverage)+'</b></div>';
-    const items = prods.filter(x => (p.byProduct[x.code]?.vol || 0) > 0);
-    if (items.length) { h += '<div class="tip-sep"></div>'; for (const x of items) h += '<div class="tip-row"><span>'+sq(x.color)+x.name+'</span><b>'+fmtNum(p.byProduct[x.code].vol,1)+'</b></div>'; }
+function renderPortfolioArea(sel,dates,series,products,selectedDate,onSelect){
+  const box=$(sel), totals=dates.map(d=>series.get(d).vol), maxTotal=Math.max(0,...totals);
+  if(!(maxTotal>0)){ box.innerHTML='<p class="empty">Нет активных сделок за выбранный период</p>'; return; }
+  const W=1100,H=340,padL=62,padR=18,padT=16,padB=38,plotW=W-padL-padR,plotH=H-padT-padB,bottom=padT+plotH,n=dates.length;
+  const axis=axisScale(0,maxTotal,5,true), x=i=>n===1?padL+plotW/2:padL+plotW*i/(n-1), y=v=>bottom-(v-axis.lo)/(axis.hi-axis.lo)*plotH, selIdx=dates.indexOf(selectedDate);
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" xmlns="http://www.w3.org/2000/svg">'+gridY(axis,y,padL,W,padR)+'<line class="zero" x1="'+padL+'" y1="'+y(0).toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y(0).toFixed(1)+'"/>';
+  if(n===1){ let acc=0; const xc=x(0),bw=80; for(const p of products){ const v=series.get(dates[0]).byProduct[p.code]?.vol||0; if(v<=0) continue; const yt=y(acc+v),yb=y(acc); s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+yt.toFixed(1)+'" width="'+bw+'" height="'+Math.max(1,yb-yt).toFixed(1)+'" fill="'+p.color+'" fill-opacity=".78"/>'; acc+=v; } }
+  else { const cum=new Array(n).fill(0); for(const p of products){ const low=cum.slice(), high=new Array(n); for(let i=0;i<n;i++) high[i]=low[i]+(series.get(dates[i]).byProduct[p.code]?.vol||0); let d=''; for(let i=0;i<n;i++) d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(high[i]).toFixed(1)+' '; for(let i=n-1;i>=0;i--) d+='L'+x(i).toFixed(1)+' '+y(low[i]).toFixed(1)+' '; d+='Z'; s+='<path d="'+d+'" fill="'+p.color+'" fill-opacity=".72"/>'; for(let i=0;i<n;i++) cum[i]=high[i]; } }
+  if(selIdx>=0) s+='<line class="sel-line" x1="'+x(selIdx).toFixed(1)+'" y1="'+padT+'" x2="'+x(selIdx).toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
+  for(const i of tickIdxs(n,7)){ const anchor=i===0?'start':(i===n-1?'end':'middle'); s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>'; }
+  s+='</svg>'; box.innerHTML=s;
+  attachPoint(box.querySelector('svg'),W,padL,plotW,n,i=>{
+    const d=dates[i], p=series.get(d);
+    let h='<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Портфель</span><b>'+fmtNum(p.vol,1)+' млрд ₽</b></div><div class="tip-row"><span>Активных сделок</span><b>'+p.n+'</b></div><div class="tip-row"><span>Остаточный срок</span><b>'+fmtNum(p.termRem,1)+' дн.</b></div><div class="tip-row"><span>Исходный срок</span><b>'+fmtNum(p.termOrig,1)+' дн.</b></div><div class="tip-row"><span>Ставка</span><b>'+(p.rate==null?'—':fmtRate(p.rate)+'%')+'</b></div><div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(p.coverage)+'</b></div>';
+    const items=products.filter(x=>(p.byProduct[x.code]?.vol||0)>0); if(items.length){ h+='<div class="tip-sep"></div>'; for(const x of items) h+='<div class="tip-row"><span>'+sq(x.color)+x.name+'</span><b>'+fmtNum(p.byProduct[x.code].vol,1)+'</b></div>'; }
     return h;
-  }, (i) => { state.portfolioDate = dates[i]; renderAll(); });
+  },i=>{ if(dates[i]) onSelect(dates[i]); });
 }
 
-function renderPortfolioLine(sel, dates, series, mode) {
-  const box = $(sel);
-  const isTerm = mode === 'term';
-  const a1 = dates.map(d => isTerm ? series.get(d).termRem : series.get(d).rate);
-  const a2 = isTerm ? dates.map(d => series.get(d).termOrig) : [];
-  const all = [...a1, ...a2].filter(v => v != null && isFinite(v));
-  if (!all.length) { box.innerHTML = '<p class="empty">Нет данных для расчёта</p>'; return; }
-  const minV = Math.min(...all), maxV = Math.max(...all);
-  const pad = Math.max((maxV - minV) * 0.18, isTerm ? 1.5 : 0.25);
-  const axis = axisScale(isTerm ? Math.max(0, minV - pad) : minV - pad, maxV + pad, 4, false);
-  const W = 560, H = 270, padL = 54, padR = 16, padT = 16, padB = 36;
-  const plotW = W - padL - padR, plotH = H - padT - padB, bottom = padT + plotH, n = dates.length;
-  const x = i => n === 1 ? padL + plotW / 2 : padL + plotW * i / (n - 1);
-  const y = v => bottom - (v - axis.lo) / (axis.hi - axis.lo) * plotH;
-  const selIdx = dates.indexOf(state.portfolioDate);
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'+(isTerm?'Средневзвешенный срок портфеля':'Средневзвешенная ставка портфеля')+'" xmlns="http://www.w3.org/2000/svg">';
-  s += gridY(axis, y, padL, W, padR);
-  if (selIdx >= 0) s += '<line class="sel-line" x1="'+x(selIdx).toFixed(1)+'" y1="'+padT+'" x2="'+x(selIdx).toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
-  function path(vals, color, width, dash) {
-    let d = '', started = false;
-    vals.forEach((v, i) => { if (v == null) return; d += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; started = true; });
-    if (!d) return '';
-    return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="5 4"':'')+' stroke-linecap="round" stroke-linejoin="round"/>';
-  }
-  if (isTerm) {
-    s += path(a2, '#9aa3b5', 1.8, true);
-    s += path(a1, '#2447ff', 2.4, false);
-  } else {
-    s += path(a1, '#0fb5a5', 2.4, false);
-    a1.forEach((v, i) => { if (v != null && n <= 62) s += '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.4" fill="#0fb5a5"/>'; });
-  }
-  const lastIdx = a1.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
-  if (lastIdx != null) s += '<circle cx="'+x(lastIdx).toFixed(1)+'" cy="'+y(a1[lastIdx]).toFixed(1)+'" r="3.8" fill="'+(isTerm?'#2447ff':'#0fb5a5')+'" stroke="#fff" stroke-width="1.5"/>';
-  for (const i of tickIdxs(n, 6)) {
-    const anchor = i === 0 ? 'start' : (i === n-1 ? 'end' : 'middle');
-    s += '<text x="'+x(i).toFixed(1)+'" y="'+(H-13)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>';
-  }
-  s += '</svg>';
-  box.innerHTML = s;
-  const svg = box.querySelector('svg');
-  attachPoint(svg, W, padL, plotW, n, (i) => {
-    const d = dates[i], p = series.get(d);
-    let h = '<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Портфель</span><b>'+fmtNum(p.vol,1)+' млрд ₽</b></div>';
-    if (isTerm) {
-      h += '<div class="tip-row"><span>Остаточный срок</span><b>'+fmtNum(p.termRem,1)+' дн.</b></div><div class="tip-row"><span>Исходный срок</span><b>'+fmtNum(p.termOrig,1)+' дн.</b></div>';
-    } else {
-      h += '<div class="tip-row"><span>Ставка портфеля</span><b>'+(p.rate==null?'—':fmtRate(p.rate)+'%')+'</b></div><div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(p.coverage)+'</b></div><div class="tip-row"><span>Активных сделок</span><b>'+p.n+'</b></div>';
-    }
+function renderPortfolioLine(sel,dates,series,mode,selectedDate,onSelect,color){
+  const box=$(sel), isTerm=mode==='term';
+  const a1=dates.map(d=>isTerm?series.get(d).termRem:series.get(d).rate), a2=isTerm?dates.map(d=>series.get(d).termOrig):[];
+  const all=[...a1,...a2].filter(v=>v!=null&&isFinite(v)); if(!all.length){ box.innerHTML='<p class="empty">Нет данных для расчёта</p>'; return; }
+  const minV=Math.min(...all), maxV=Math.max(...all), pad=Math.max((maxV-minV)*0.18,isTerm?1.5:0.25);
+  const axis=axisScale(isTerm?Math.max(0,minV-pad):minV-pad,maxV+pad,4,false);
+  const W=560,H=270,padL=54,padR=16,padT=16,padB=36,plotW=W-padL-padR,plotH=H-padT-padB,bottom=padT+plotH,n=dates.length;
+  const x=i=>n===1?padL+plotW/2:padL+plotW*i/(n-1), y=v=>bottom-(v-axis.lo)/(axis.hi-axis.lo)*plotH, selIdx=dates.indexOf(selectedDate);
+  const col=color||(isTerm?'#2447ff':'#0fb5a5');
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" xmlns="http://www.w3.org/2000/svg">'+gridY(axis,y,padL,W,padR);
+  if(selIdx>=0) s+='<line class="sel-line" x1="'+x(selIdx).toFixed(1)+'" y1="'+padT+'" x2="'+x(selIdx).toFixed(1)+'" y2="'+(padT+plotH)+'"/>';
+  function path(vals,color,width,dash){ let d='',started=false; vals.forEach((v,i)=>{ if(v==null) return; d+=(started?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; started=true; }); return d?'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+(dash?'stroke-dasharray="5 4"':'')+' stroke-linecap="round" stroke-linejoin="round"/>':''; }
+  if(isTerm){ s+=path(a2,'#9aa3b5',1.8,true); s+=path(a1,col,2.4,false); } else { s+=path(a1,col,2.4,false); if(n<=80) a1.forEach((v,i)=>{ if(v!=null) s+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="2.4" fill="'+col+'"/>'; }); }
+  const lastIdx=a1.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
+  if(lastIdx!=null) s+='<circle cx="'+x(lastIdx).toFixed(1)+'" cy="'+y(a1[lastIdx]).toFixed(1)+'" r="3.8" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+  for(const i of tickIdxs(n,6)){ const anchor=i===0?'start':(i===n-1?'end':'middle'); s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-13)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>'; }
+  s+='</svg>'; box.innerHTML=s;
+  attachPoint(box.querySelector('svg'),W,padL,plotW,n,i=>{
+    const d=dates[i], p=series.get(d);
+    let h='<b>'+fmtDate(d)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Портфель</span><b>'+fmtNum(p.vol,1)+' млрд ₽</b></div>';
+    if(isTerm) h+='<div class="tip-row"><span>Остаточный срок</span><b>'+fmtNum(p.termRem,1)+' дн.</b></div><div class="tip-row"><span>Исходный срок</span><b>'+fmtNum(p.termOrig,1)+' дн.</b></div>';
+    else h+='<div class="tip-row"><span>Ставка портфеля</span><b>'+(p.rate==null?'—':fmtRate(p.rate)+'%')+'</b></div><div class="tip-row"><span>Покрытие ставкой</span><b>'+fmtPct(p.coverage)+'</b></div><div class="tip-row"><span>Активных сделок</span><b>'+p.n+'</b></div>';
     return h;
-  }, (i) => { state.portfolioDate = dates[i]; renderAll(); });
+  },i=>{ if(dates[i]) onSelect(dates[i]); });
 }
 
-function renderEkc() {
-  const panel = $('#ekcPanel');
-  if (!selectedProducts().some(p => p.source === 'fk')) { panel.style.display = 'none'; return; }
-  panel.style.display = '';
-  const pts = EKC.filter(x => x.date >= state.from && x.date <= state.to);
-  const latest = EKC[EKC.length - 1];
-  $('#ekcLatest').textContent = latest ? fmtDate(latest.date) + ' · ' + fmtNum(latest.balance,1) + ' млрд ₽' : 'нет данных';
-  const box = $('#chartEkc');
-  if (!pts.length) { box.innerHTML = '<p class="empty">Нет данных по остаткам ЕКС за выбранный период</p>'; return; }
-  const W = 1100, H = 200, padL = 62, padR = 18, padT = 15, padB = 34;
-  const plotW = W - padL - padR, plotH = H - padT - padB, bottom = padT + plotH, n = pts.length;
-  const vals = pts.map(p => p.balance);
-  const minV = Math.min(...vals), maxV = Math.max(...vals);
-  const pad = Math.max((maxV - minV) * 0.14, 5);
-  const axis = axisScale(minV - pad, maxV + pad, 4, false);
-  const x = i => n === 1 ? padL + plotW / 2 : padL + plotW * i / (n - 1);
-  const y = v => bottom - (v - axis.lo) / (axis.hi - axis.lo) * plotH;
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Остатки на банковских счетах ЕКС" xmlns="http://www.w3.org/2000/svg">';
-  s += gridY(axis, y, padL, W, padR);
-  let d = '';
-  pts.forEach((p, i) => { d += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.balance).toFixed(1) + ' '; });
-  s += '<path d="'+d+' L'+x(n-1).toFixed(1)+' '+y(axis.lo).toFixed(1)+' L'+x(0).toFixed(1)+' '+y(axis.lo).toFixed(1)+' Z" fill="rgba(36,71,255,.07)"/>';
-  s += '<path d="'+d+'" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>';
-  s += '<circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(vals[n-1]).toFixed(1)+'" r="3.8" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>';
-  for (const i of tickIdxs(n, 7)) {
-    const anchor = i === 0 ? 'start' : (i === n-1 ? 'end' : 'middle');
-    s += '<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="'+anchor+'">'+fmtShortDate(pts[i].date)+'</text>';
+/* ---------- comparison rate charts ---------- */
+function renderComparison(sel,dates,seriesList){
+  const box=$(sel);
+  const all=seriesList.flatMap(s=>s.values).filter(v=>v!=null&&isFinite(v));
+  if(!all.length){ box.innerHTML='<p class="empty">Нет данных для сравнения ставок</p>'; return; }
+  const minV=Math.min(...all), maxV=Math.max(...all), pad=Math.max((maxV-minV)*0.18,0.25);
+  const axis=axisScale(minV-pad,maxV+pad,4,false);
+  const W=1100,H=300,padL=62,padR=18,padT=16,padB=38,plotW=W-padL-padR,plotH=H-padT-padB,bottom=padT+plotH,n=dates.length;
+  const x=i=>n===1?padL+plotW/2:padL+plotW*i/(n-1), y=v=>bottom-(v-axis.lo)/(axis.hi-axis.lo)*plotH;
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" xmlns="http://www.w3.org/2000/svg">'+gridY(axis,y,padL,W,padR);
+  for(const sr of seriesList){
+    let d='',started=false; sr.values.forEach((v,i)=>{ if(v==null) return; d+=(started?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' '; started=true; });
+    if(d) s+='<path d="'+d+'" fill="none" stroke="'+sr.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    sr.values.forEach((v,i)=>{ if(v==null) return; const cx=x(i), cy=y(v); if(sr.marker==='diamond') s+='<path d="M'+cx.toFixed(1)+' '+(cy-3).toFixed(1)+' L'+(cx+3).toFixed(1)+' '+cy.toFixed(1)+' L'+cx.toFixed(1)+' '+(cy+3).toFixed(1)+' L'+(cx-3).toFixed(1)+' '+cy.toFixed(1)+' Z" fill="'+sr.color+'"/>'; else s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="2.4" fill="'+sr.color+'"/>'; });
   }
-  s += '</svg>';
-  box.innerHTML = s;
-  const svg = box.querySelector('svg');
-  attachPoint(svg, W, padL, plotW, n, (i) => '<b>'+fmtDate(pts[i].date)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Остаток на счетах ЕКС</span><b>'+fmtNum(pts[i].balance,1)+' млрд ₽</b></div>', null);
+  for(const i of tickIdxs(n,7)){ const anchor=i===0?'start':(i===n-1?'end':'middle'); s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-14)+'" text-anchor="'+anchor+'">'+fmtShortDate(dates[i])+'</text>'; }
+  s+='</svg>'; box.innerHTML=s;
+  attachPoint(box.querySelector('svg'),W,padL,plotW,n,i=>{
+    let h='<b>'+fmtDate(dates[i])+'</b><div class="tip-sep"></div>';
+    for(const sr of seriesList){ const v=sr.values[i]; h+='<div class="tip-row"><span>'+sq(sr.color)+sr.name+'</span><b>'+(v==null?'—':fmtRate(v)+'%')+'</b></div>'; }
+    return h;
+  });
 }
 
 /* ---------- tables & KPIs ---------- */
-function kpi(label, value, unit, sub) {
-  return '<div class="kpi"><div class="k-label">'+label+'</div><div class="k-val">'+value+'<small>'+unit+'</small></div><div class="k-sub">'+sub+'</div></div>';
+function kpi(label,value,unit,sub){ return '<div class="kpi"><div class="k-label">'+label+'</div><div class="k-val">'+value+'<small>'+unit+'</small></div><div class="k-sub">'+sub+'</div></div>'; }
+function renderDealKpis(sel,dates,dmap){
+  let vol=0,n=0,fixedVol=0,rateNum=0,termNum=0,days=0;
+  for(const d of dates){ const a=dmap.get(d); if(!a) continue; vol+=a.vol; n+=a.n; fixedVol+=a.fixedVol; rateNum+=a.rateNum; termNum+=a.termNum; days+=1; }
+  const rate=fixedVol>0?rateNum/fixedVol:null, term=vol>0?termNum/vol:null;
+  $(sel).innerHTML=
+    kpi('Оборот за период',fmtNum(vol,1),'млрд ₽',fmtInt(n)+' '+plural(n,'сделка','сделки','сделок')+' · '+days+' '+plural(days,'торговый день','торговых дня','торговых дней'))+
+    kpi('Средний оборот в день',days?fmtNum(vol/days,1):'—','млрд ₽','по дням со сделками')+
+    kpi('Средневзвешенная ставка',rate==null?'—':fmtRate(rate),'%','фикс. ставки · покрытие '+(vol>0?fmtPct(fixedVol/vol*100):'—')+' объёма')+
+    kpi('Средневзвешенный срок',term==null?'—':fmtNum(term,1),'дней','по объёму сделок');
 }
-function renderDealKpis(dates, dmap) {
-  let vol=0, n=0, fixedVol=0, rateNum=0, termNum=0, days=0;
-  for (const d of dates) { const a = dmap.get(d); if (!a) continue; vol += a.vol; n += a.n; fixedVol += a.fixedVol; rateNum += a.rateNum; termNum += a.termNum; days += 1; }
-  const rate = fixedVol > 0 ? rateNum / fixedVol : null;
-  const term = vol > 0 ? termNum / vol : null;
-  $('#dealKpis').innerHTML =
-    kpi('Оборот за период', fmtNum(vol,1), 'млрд ₽', fmtInt(n)+' '+plural(n,'сделка','сделки','сделок')+' · '+days+' '+plural(days,'торговый день','торговых дня','торговых дней')) +
-    kpi('Средний оборот в день', days ? fmtNum(vol/days,1) : '—', 'млрд ₽', 'по дням со сделками') +
-    kpi('Средневзвешенная ставка', rate == null ? '—' : fmtRate(rate), '%', 'фикс. ставки · покрытие '+(vol>0?fmtPct(fixedVol/vol*100):'—')+' объёма') +
-    kpi('Средневзвешенный срок', term == null ? '—' : fmtNum(term,1), 'дней', 'по объёму сделок');
+function dealsTable(tableSel,subSel,inputSel,date,list){
+  const rows=list.filter(d=>d.tradeDate===date).sort((a,b)=>b.volume-a.volume);
+  $(subSel).textContent=fmtDate(date)+' · '+rows.length+' '+plural(rows.length,'сделка','сделки','сделок')+(rows.length?' · '+fmtNum(rows.reduce((s,d)=>s+d.volume,0),1)+' млрд ₽':'');
+  $(inputSel).value=date;
+  let h='<thead><tr><th>Инструмент</th><th>Срок, дн.</th><th>Объём, млрд ₽</th><th>Ставка, %</th><th>Размещение</th><th>Погашение</th></tr></thead><tbody>';
+  if(!rows.length) h+='<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">В выбранный день сделок нет — выберите другой день на графике</td></tr>';
+  else for(const d of rows){ const p=PRODUCT_BY_CODE[d.productCode]; h+='<tr><td><span class="note-dot" style="background:'+p.color+'"></span>'+esc(p.name)+(d.auctionId?' <span style="color:var(--muted);font-size:10.5px">#'+esc(d.auctionId)+'</span>':'')+'</td><td>'+d.termDays+'</td><td>'+fmtNum(d.volume,1)+'</td><td>'+(d.rate==null?'<span class="muted">плавающая</span>':fmtRate(d.rate))+'</td><td>'+fmtDate(d.startDate)+'</td><td>'+fmtDate(d.endDate)+'</td></tr>'; }
+  h+='</tbody>';
+  if(rows.length){ const vol=rows.reduce((s,d)=>s+d.volume,0), fv=rows.filter(d=>d.rate!=null).reduce((s,d)=>s+d.volume,0), rn=rows.filter(d=>d.rate!=null).reduce((s,d)=>s+d.volume*d.rate,0), tn=rows.reduce((s,d)=>s+d.volume*d.termDays,0); h+='<tfoot><tr><td>Итого за '+fmtDate(date)+'</td><td>'+fmtNum(tn/vol,1)+'</td><td>'+fmtNum(vol,1)+'</td><td>'+(fv>0?fmtRate(rn/fv):'—')+'</td><td colspan="2"></td></tr></tfoot>'; }
+  $(tableSel).innerHTML=h;
 }
-function renderDealsTable(dmap) {
-  const rows = DEALS.filter(d => state.products.has(d.productCode) && d.tradeDate === state.dealDate).sort((a,b) => b.volume - a.volume);
-  const cur = dmap.get(state.dealDate);
-  $('#dealTableSub').textContent = fmtDate(state.dealDate) + ' · ' + rows.length + ' ' + plural(rows.length,'сделка','сделки','сделок') + (rows.length ? ' · '+fmtNum(rows.reduce((s,d)=>s+d.volume,0),1)+' млрд ₽' : '');
-  $('#dealDateInput').value = state.dealDate;
-  let h = '<thead><tr><th>Инструмент</th><th>Срок, дн.</th><th>Объём, млрд ₽</th><th>Ставка, %</th><th>Размещение</th><th>Погашение</th></tr></thead><tbody>';
-  if (!rows.length) {
-    h += '<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">В выбранный день сделок нет — выберите другой день на графике</td></tr>';
-  } else {
-    for (const d of rows) {
-      const p = PRODUCT_BY_CODE[d.productCode];
-      h += '<tr><td><span class="note-dot" style="background:'+p.color+'"></span>'+esc(p.name)+(d.auctionId?' <span style="color:var(--muted);font-size:10.5px">#'+esc(d.auctionId)+'</span>':'')+'</td>' +
-        '<td>'+d.termDays+'</td><td>'+fmtNum(d.volume,1)+'</td>' +
-        '<td>'+(d.rate == null ? '<span class="muted">плавающая</span>' : fmtRate(d.rate))+'</td>' +
-        '<td>'+fmtDate(d.startDate)+'</td><td>'+fmtDate(d.endDate)+'</td></tr>';
-    }
-  }
-  h += '</tbody>';
-  if (rows.length) {
-    const vol = rows.reduce((s,d)=>s+d.volume,0);
-    const fv = rows.filter(d=>d.rate!=null).reduce((s,d)=>s+d.volume,0);
-    const rn = rows.filter(d=>d.rate!=null).reduce((s,d)=>s+d.volume*d.rate,0);
-    const tn = rows.reduce((s,d)=>s+d.volume*d.termDays,0);
-    h += '<tfoot><tr><td>Итого за '+fmtDate(state.dealDate)+'</td><td>'+fmtNum(tn/vol,1)+'</td><td>'+fmtNum(vol,1)+'</td><td>'+(fv>0?fmtRate(rn/fv):'—')+'</td><td colspan="2"></td></tr></tfoot>';
-  }
-  $('#dealTable').innerHTML = h;
+function renderPortfolioKpis(sel,p,withFloating){
+  const floating=p.vol>0?(100-p.coverage):null;
+  $(sel).innerHTML=
+    kpi('Объём портфеля',fmtNum(p.vol,1),'млрд ₽',p.n+' '+plural(p.n,'активная сделка','активные сделки','активных сделок'))+
+    kpi('Остаточный срок',p.termRem==null?'—':fmtNum(p.termRem,1),'дней','средневзвешенный до погашения')+
+    kpi('Исходный срок',p.termOrig==null?'—':fmtNum(p.termOrig,1),'дней','средневзвешенный при размещении')+
+    kpi('Средневзвешенная ставка',p.rate==null?'—':fmtRate(p.rate),'%','фикс. ставки · покрытие '+fmtPct(p.coverage)+' объёма')+
+    (withFloating?kpi('Без фиксированной ставки',floating==null?'—':fmtPct(floating),'','плавающие ставки, не в средней'):'');
 }
-function renderPortfolioKpis(p) {
-  const floating = p.vol > 0 ? (100 - p.coverage) : null;
-  $('#portfolioKpis').innerHTML =
-    kpi('Объём портфеля', fmtNum(p.vol,1), 'млрд ₽', p.n+' '+plural(p.n,'активная сделка','активные сделки','активных сделок')) +
-    kpi('Остаточный срок', p.termRem == null ? '—' : fmtNum(p.termRem,1), 'дней', 'средневзвешенный до погашения') +
-    kpi('Исходный срок', p.termOrig == null ? '—' : fmtNum(p.termOrig,1), 'дней', 'средневзвешенный при размещении') +
-    kpi('Средневзвешенная ставка', p.rate == null ? '—' : fmtRate(p.rate), '%', 'фикс. ставки · покрытие '+fmtPct(p.coverage)+' объёма') +
-    kpi('Без фиксированной ставки', floating == null ? '—' : fmtPct(floating), '', 'плавающие ставки, не в средней');
-}
-function renderPortfolioTable(p) {
-  $('#portfolioTableSub').textContent = 'на ' + fmtDate(state.portfolioDate) + ' · активных сделок: ' + p.n + ' · ' + fmtNum(p.vol,1) + ' млрд ₽';
-  $('#portfolioDateInput').value = state.portfolioDate;
-  const prods = selectedProducts();
-  let h = '<thead><tr><th>Инструмент</th><th>Объём, млрд ₽</th><th>Доля</th><th>Сделок</th><th>Остат. срок, дн.</th><th>Исход. срок, дн.</th><th>Ставка, %</th></tr></thead><tbody>';
-  const rows = prods.map(pr => ({p: pr, d: p.byProduct[pr.code]})).filter(x => x.d && x.d.vol > 0);
-  if (!rows.length) {
-    h += '<tr><td colspan="7" class="muted" style="text-align:center;padding:20px">Нет активных сделок на выбранную дату</td></tr>';
-  } else {
-    for (const {p: pr, d} of rows) {
-      h += '<tr><td><span class="note-dot" style="background:'+pr.color+'"></span>'+esc(pr.name)+'</td><td>'+fmtNum(d.vol,1)+'</td><td>'+fmtPct(d.vol/p.vol*100)+'</td><td>'+d.n+'</td><td>'+fmtNum(d.termRem,1)+'</td><td>'+fmtNum(d.termOrig,1)+'</td><td>'+(d.rate==null?'<span class="muted">—</span>':fmtRate(d.rate))+'</td></tr>';
-    }
-  }
-  h += '</tbody>';
-  if (p.vol > 0) {
-    h += '<tfoot><tr><td>Итого портфель</td><td>'+fmtNum(p.vol,1)+'</td><td>100,0%</td><td>'+p.n+'</td><td>'+fmtNum(p.termRem,1)+'</td><td>'+fmtNum(p.termOrig,1)+'</td><td>'+(p.rate==null?'—':fmtRate(p.rate))+'</td></tr></tfoot>';
-  }
-  $('#portfolioTable').innerHTML = h;
+function portfolioTable(tableSel,subSel,inputSel,date,p,products){
+  $(subSel).textContent='на '+fmtDate(date)+' · активных сделок: '+p.n+' · '+fmtNum(p.vol,1)+' млрд ₽';
+  $(inputSel).value=date;
+  let h='<thead><tr><th>Инструмент</th><th>Объём, млрд ₽</th><th>Доля</th><th>Сделок</th><th>Остат. срок, дн.</th><th>Исход. срок, дн.</th><th>Ставка, %</th></tr></thead><tbody>';
+  const rows=products.map(pr=>({p:pr,d:p.byProduct[pr.code]})).filter(x=>x.d&&x.d.vol>0);
+  if(!rows.length) h+='<tr><td colspan="7" class="muted" style="text-align:center;padding:20px">Нет активных сделок на выбранную дату</td></tr>';
+  else for(const {p:pr,d} of rows) h+='<tr><td><span class="note-dot" style="background:'+pr.color+'"></span>'+esc(pr.name)+'</td><td>'+fmtNum(d.vol,1)+'</td><td>'+fmtPct(d.vol/p.vol*100)+'</td><td>'+d.n+'</td><td>'+fmtNum(d.termRem,1)+'</td><td>'+fmtNum(d.termOrig,1)+'</td><td>'+(d.rate==null?'<span class="muted">—</span>':fmtRate(d.rate))+'</td></tr>';
+  h+='</tbody>';
+  if(p.vol>0) h+='<tfoot><tr><td>Итого портфель</td><td>'+fmtNum(p.vol,1)+'</td><td>100,0%</td><td>'+p.n+'</td><td>'+fmtNum(p.termRem,1)+'</td><td>'+fmtNum(p.termOrig,1)+'</td><td>'+(p.rate==null?'—':fmtRate(p.rate))+'</td></tr></tfoot>';
+  $(tableSel).innerHTML=h;
 }
 
-/* ---------- controls ---------- */
-function buildProductChips() {
-  const visible = PRODUCTS.filter(p => state.source === 'all' || p.source === state.source);
-  const box = $('#productChips');
-  box.innerHTML = visible.map(p => '<button type="button" class="chip" data-code="'+p.code+'" aria-pressed="'+(state.products.has(p.code)?'true':'false')+'"><i style="background:'+p.color+'"></i>'+esc(p.name)+'</button>').join('');
-  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-    const code = b.dataset.code;
-    if (state.products.has(code)) {
-      if (state.products.size <= 1) return;
-      state.products.delete(code);
-    } else state.products.add(code);
+/* ---------- EKC ---------- */
+function renderEkc(){
+  const pts=EKC.filter(x=>x.date>=state.from&&x.date<=state.to), latest=EKC[EKC.length-1];
+  $('#ekcLatest').textContent=latest?fmtDate(latest.date)+' · '+fmtNum(latest.balance,1)+' млрд ₽':'нет данных';
+  const box=$('#chartEkc'); if(!pts.length){ box.innerHTML='<p class="empty">Нет данных по остаткам ЕКС за выбранный период</p>'; return; }
+  const W=1100,H=200,padL=62,padR=18,padT=15,padB=34,plotW=W-padL-padR,plotH=H-padT-padB,bottom=padT+plotH,n=pts.length, vals=pts.map(p=>p.balance);
+  const minV=Math.min(...vals), maxV=Math.max(...vals), pad=Math.max((maxV-minV)*0.14,5), axis=axisScale(minV-pad,maxV+pad,4,false);
+  const x=i=>n===1?padL+plotW/2:padL+plotW*i/(n-1), y=v=>bottom-(v-axis.lo)/(axis.hi-axis.lo)*plotH;
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" xmlns="http://www.w3.org/2000/svg">'+gridY(axis,y,padL,W,padR);
+  let d=''; pts.forEach((p,i)=>{ d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(p.balance).toFixed(1)+' '; });
+  s+='<path d="'+d+' L'+x(n-1).toFixed(1)+' '+y(axis.lo).toFixed(1)+' L'+x(0).toFixed(1)+' '+y(axis.lo).toFixed(1)+' Z" fill="rgba(36,71,255,.07)"/><path d="'+d+'" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/><circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(vals[n-1]).toFixed(1)+'" r="3.8" fill="#2447ff" stroke="#fff" stroke-width="1.5"/>';
+  for(const i of tickIdxs(n,7)){ const anchor=i===0?'start':(i===n-1?'end':'middle'); s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="'+anchor+'">'+fmtShortDate(pts[i].date)+'</text>'; }
+  s+='</svg>'; box.innerHTML=s;
+  attachPoint(box.querySelector('svg'),W,padL,plotW,n,i=>'<b>'+fmtDate(pts[i].date)+'</b><div class="tip-sep"></div><div class="tip-row"><span>Остаток на счетах ЕКС</span><b>'+fmtNum(pts[i].balance,1)+' млрд ₽</b></div>',null);
+}
+
+/* ---------- controls & render ---------- */
+function buildFkChips(){
+  const box=$('#fkChips');
+  box.innerHTML=FK_PRODUCTS.map(p=>'<button type="button" class="chip" data-code="'+p.code+'" aria-pressed="'+(state.fkProducts.has(p.code)?'true':'false')+'"><i style="background:'+p.color+'"></i>'+esc(p.name)+'</button>').join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const code=b.dataset.code;
+    if(state.fkProducts.has(code)){ if(state.fkProducts.size<=1) return; state.fkProducts.delete(code); } else state.fkProducts.add(code);
     renderAll();
   }));
 }
-function syncControls() {
-  $$('#segSource button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === state.source)));
-  $$('#segPeriod button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === state.period)));
-  const df = $('#dateFrom'), dt = $('#dateTo');
-  df.min = MIN_DATE; df.max = MAX_DATE; dt.min = MIN_DATE; dt.max = MAX_DATE;
-  df.value = state.from; dt.value = state.to;
-  const dd = $('#dealDateInput'), pd = $('#portfolioDateInput');
-  dd.min = state.from; dd.max = state.to; pd.min = state.from; pd.max = state.to;
-  dd.value = state.dealDate; pd.value = state.portfolioDate;
-  $$('#productChips button').forEach(b => {
-    const p = PRODUCT_BY_CODE[b.dataset.code];
-    if (p && (state.source === 'all' || p.source === state.source)) b.setAttribute('aria-pressed', String(state.products.has(b.dataset.code)));
-  });
+function latestDealDate(list,dmap){
+  let latest=null; for(const d of dateRange(state.from,state.to)) if(dmap.has(d)&&dmap.get(d).vol>0) latest=d;
+  return latest||state.to;
 }
-function setPeriod(p) {
-  const r = periodRange(p);
-  state.period = p; state.from = r[0]; state.to = r[1];
-  const dm = dailyMap();
-  let latest = null;
-  for (const d of dateRange(state.from, state.to)) if (dm.has(d) && dm.get(d).vol > 0) latest = d;
-  state.dealDate = latest || state.to;
-  state.portfolioDate = latest || state.to;
-  renderAll();
+function syncControls(){
+  $$('#segPeriod button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===state.period)));
+  const df=$('#dateFrom'), dt=$('#dateTo'); df.min=MIN_DATE; df.max=MAX_DATE; dt.min=MIN_DATE; dt.max=MAX_DATE; df.value=state.from; dt.value=state.to;
+  [['#dfmDealDateInput',state.dfmDealDate],['#dfmPortDateInput',state.dfmPortDate],['#fkDealDateInput',state.fkDealDate],['#fkPortDateInput',state.fkPortDate]].forEach(([s,v])=>{ const el=$(s); el.min=state.from; el.max=state.to; el.value=v||''; });
+  $$('#fkChips button').forEach(b=>b.setAttribute('aria-pressed',String(state.fkProducts.has(b.dataset.code))));
 }
-function setSource(src) {
-  state.source = src;
-  state.products = new Set(PRODUCTS.filter(p => src === 'all' || p.source === src).map(p => p.code));
-  buildProductChips();
-  renderAll();
-}
-function latestDealDate(dmap) {
-  let latest = null;
-  for (const d of dateRange(state.from, state.to)) if (dmap.has(d) && dmap.get(d).vol > 0) latest = d;
-  return latest || state.to;
-}
+let _ready=false;
+function renderAll(){
+  const dates=dateRange(state.from,state.to);
+  const dfmList=sourceDeals('dfm'), fkList=sourceDeals('fk');
+  const dfmDaily=dailyMapFor(dfmList), fkDaily=dailyMapFor(fkList);
+  if(!state.dfmDealDate||state.dfmDealDate<state.from||state.dfmDealDate>state.to) state.dfmDealDate=latestDealDate(dfmList,dfmDaily);
+  if(!state.fkDealDate||state.fkDealDate<state.from||state.fkDealDate>state.to) state.fkDealDate=latestDealDate(fkList,fkDaily);
+  if(!state.dfmPortDate||state.dfmPortDate<state.from||state.dfmPortDate>state.to) state.dfmPortDate=state.dfmDealDate;
+  if(!state.fkPortDate||state.fkPortDate<state.from||state.fkPortDate>state.to) state.fkPortDate=state.fkDealDate;
+  if(_ready) syncControls();
 
-let _appReady = false;
-function renderAll() {
-  let dm = dailyMap();
-  const latest = latestDealDate(dm);
-  if (state.dealDate < state.from || state.dealDate > state.to || !dm.has(state.dealDate) || dm.get(state.dealDate).vol <= 0) state.dealDate = latest;
-  if (state.portfolioDate < state.from || state.portfolioDate > state.to) state.portfolioDate = latest;
-  if (_appReady) syncControls();
-  const dates = dateRange(state.from, state.to);
-  const dmap = dm;
-  renderDealKpis(dates, dmap);
-  renderDealVolume(dates, dmap);
-  renderDailyLine('#chartDealRate', dates, dmap, 'rate');
-  renderDailyLine('#chartDealTerm', dates, dmap, 'term');
-  renderDealsTable(dmap);
+  renderDealKpis('#dfmKpis',dates,dfmDaily);
+  renderDailyVolume('#chartDfmVol',dates,dfmDaily,DFM_PRODUCTS,state.dfmDealDate,d=>{state.dfmDealDate=d;renderAll();});
+  renderDailyLine('#chartDfmRate',dates,dfmDaily,'rate',state.dfmDealDate,d=>{state.dfmDealDate=d;renderAll();},'#2447ff');
+  renderDailyLine('#chartDfmTerm',dates,dfmDaily,'term',state.dfmDealDate,d=>{state.dfmDealDate=d;renderAll();},'#2447ff');
+  dealsTable('#dfmDealTable','#dfmDealSub','#dfmDealDateInput',state.dfmDealDate,dfmList);
 
-  const series = new Map(dates.map(d => [d, portfolioAt(d)]));
-  const p = series.get(state.portfolioDate) || portfolioAt(state.portfolioDate);
-  renderPortfolioKpis(p);
-  renderPortfolioArea(dates, series);
-  renderPortfolioLine('#chartPortRate', dates, series, 'rate');
-  renderPortfolioLine('#chartPortTerm', dates, series, 'term');
-  renderPortfolioTable(p);
+  renderDealKpis('#fkKpis',dates,fkDaily);
+  renderDailyVolume('#chartFkVol',dates,fkDaily,sourceProducts('fk'),state.fkDealDate,d=>{state.fkDealDate=d;renderAll();});
+  renderDailyLine('#chartFkRate',dates,fkDaily,'rate',state.fkDealDate,d=>{state.fkDealDate=d;renderAll();},'#0fb5a5');
+  renderDailyLine('#chartFkTerm',dates,fkDaily,'term',state.fkDealDate,d=>{state.fkDealDate=d;renderAll();},'#0fb5a5');
+  dealsTable('#fkDealTable','#fkDealSub','#fkDealDateInput',state.fkDealDate,fkList);
+
+  const dfmSeries=new Map(dates.map(d=>[d,portfolioAt(dfmList,d)]));
+  const fkSeries=new Map(dates.map(d=>[d,portfolioAt(fkList,d)]));
+  const dfmP=dfmSeries.get(state.dfmPortDate)||portfolioAt(dfmList,state.dfmPortDate);
+  renderPortfolioKpis('#dfmPortKpis',dfmP,false);
+  renderPortfolioArea('#chartDfmPortVol',dates,dfmSeries,DFM_PRODUCTS,state.dfmPortDate,d=>{state.dfmPortDate=d;renderAll();});
+  renderPortfolioLine('#chartDfmPortRate',dates,dfmSeries,'rate',state.dfmPortDate,d=>{state.dfmPortDate=d;renderAll();},'#2447ff');
+  renderPortfolioLine('#chartDfmPortTerm',dates,dfmSeries,'term',state.dfmPortDate,d=>{state.dfmPortDate=d;renderAll();},'#2447ff');
+  portfolioTable('#dfmPortTable','#dfmPortSub','#dfmPortDateInput',state.dfmPortDate,dfmP,DFM_PRODUCTS);
+
+  const fkP=fkSeries.get(state.fkPortDate)||portfolioAt(fkList,state.fkPortDate);
+  renderPortfolioKpis('#fkPortKpis',fkP,true);
+  renderPortfolioArea('#chartFkPortVol',dates,fkSeries,sourceProducts('fk'),state.fkPortDate,d=>{state.fkPortDate=d;renderAll();});
+  renderPortfolioLine('#chartFkPortRate',dates,fkSeries,'rate',state.fkPortDate,d=>{state.fkPortDate=d;renderAll();},'#0fb5a5');
+  renderPortfolioLine('#chartFkPortTerm',dates,fkSeries,'term',state.fkPortDate,d=>{state.fkPortDate=d;renderAll();},'#0fb5a5');
+  portfolioTable('#fkPortTable','#fkPortSub','#fkPortDateInput',state.fkPortDate,fkP,sourceProducts('fk'));
   renderEkc();
-}
 
-function initControls() {
-  $('#stamp').textContent = 'Данные на ' + fmtDate(MAX_DATE);
-  $('#metaLine').textContent = fmtInt(META.deals) + ' ' + plural(META.deals,'сделка','сделки','сделок') + ' · ' + PRODUCTS.length + ' инструментов · млрд ₽';
-  $('#builtDate').textContent = fmtDate(META.built);
-  buildProductChips();
-  $$('#segSource button').forEach(b => b.addEventListener('click', () => setSource(b.dataset.src)));
-  $$('#segPeriod button').forEach(b => b.addEventListener('click', () => setPeriod(b.dataset.p)));
-  $('#dateFrom').addEventListener('change', (e) => {
-    let v = e.target.value; if (!v) return;
-    if (v < MIN_DATE) v = MIN_DATE; if (v > MAX_DATE) v = MAX_DATE;
-    if (v > state.to) { state.to = v; }
-    state.from = v; state.period = ''; const dm = dailyMap(); const latest = latestDealDate(dm);
-    state.dealDate = latest; state.portfolioDate = latest; renderAll();
-  });
-  $('#dateTo').addEventListener('change', (e) => {
-    let v = e.target.value; if (!v) return;
-    if (v < MIN_DATE) v = MIN_DATE; if (v > MAX_DATE) v = MAX_DATE;
-    if (v < state.from) { state.from = v; }
-    state.to = v; state.period = ''; const dm = dailyMap(); const latest = latestDealDate(dm);
-    state.dealDate = latest; state.portfolioDate = latest; renderAll();
-  });
-  $('#dealDateInput').addEventListener('change', (e) => {
-    const v = e.target.value; if (!v) return;
-    state.dealDate = v; renderAll();
-  });
-  $('#portfolioDateInput').addEventListener('change', (e) => {
-    const v = e.target.value; if (!v) return;
-    state.portfolioDate = v; renderAll();
-  });
-  $('#dealDateReset').addEventListener('click', () => {
-    const dm = dailyMap(); state.dealDate = latestDealDate(dm); renderAll();
-  });
-  _appReady = true;
-  syncControls();
+  renderComparison('#chartCmpDailyRate',dates,[
+    {name:'ДФМ Москвы',color:'#2447ff',marker:'circle',values:dates.map(d=>dfmDaily.get(d)?.rate??null)},
+    {name:'Федеральное казначейство',color:'#0fb5a5',marker:'diamond',values:dates.map(d=>fkDaily.get(d)?.rate??null)}
+  ]);
+  renderComparison('#chartCmpPortRate',dates,[
+    {name:'ДФМ Москвы',color:'#2447ff',marker:'circle',values:dates.map(d=>dfmSeries.get(d).rate)},
+    {name:'Федеральное казначейство',color:'#0fb5a5',marker:'diamond',values:dates.map(d=>fkSeries.get(d).rate)}
+  ]);
+}
+function setPeriod(p){
+  const r=periodRange(p); state.period=p; state.from=r[0]; state.to=r[1];
+  state.dfmDealDate=null; state.fkDealDate=null; state.dfmPortDate=null; state.fkPortDate=null;
   renderAll();
 }
-initControls();
+function init(){
+  $('#stamp').textContent='Данные на '+fmtDate(MAX_DATE);
+  const dcnt=DEALS.filter(d=>d.source==='dfm').length, fcnt=DEALS.filter(d=>d.source==='fk').length;
+  $('#metaLine').innerHTML='<span><i style="background:#2447ff"></i>ДФМ Москвы · '+fmtInt(dcnt)+' '+plural(dcnt,'сделка','сделки','сделок')+'</span><span><i style="background:#0fb5a5"></i>Федеральное казначейство · '+fmtInt(fcnt)+' '+plural(fcnt,'сделка','сделки','сделок')+'</span>';
+  $('#builtDate').textContent=fmtDate(META.built);
+  buildFkChips();
+  $$('#segPeriod button').forEach(b=>b.addEventListener('click',()=>setPeriod(b.dataset.p)));
+  $('#dateFrom').addEventListener('change',e=>{ let v=e.target.value; if(!v) return; if(v<MIN_DATE)v=MIN_DATE; if(v>MAX_DATE)v=MAX_DATE; state.from=v; if(state.from>state.to) state.to=state.from; state.period=''; state.dfmDealDate=null; state.fkDealDate=null; state.dfmPortDate=null; state.fkPortDate=null; renderAll(); });
+  $('#dateTo').addEventListener('change',e=>{ let v=e.target.value; if(!v) return; if(v<MIN_DATE)v=MIN_DATE; if(v>MAX_DATE)v=MAX_DATE; state.to=v; if(state.to<state.from) state.from=state.to; state.period=''; state.dfmDealDate=null; state.fkDealDate=null; state.dfmPortDate=null; state.fkPortDate=null; renderAll(); });
+  $('#dfmDealDateInput').addEventListener('change',e=>{ if(e.target.value){ state.dfmDealDate=e.target.value; renderAll(); } });
+  $('#dfmPortDateInput').addEventListener('change',e=>{ if(e.target.value){ state.dfmPortDate=e.target.value; renderAll(); } });
+  $('#fkDealDateInput').addEventListener('change',e=>{ if(e.target.value){ state.fkDealDate=e.target.value; renderAll(); } });
+  $('#fkPortDateInput').addEventListener('change',e=>{ if(e.target.value){ state.fkPortDate=e.target.value; renderAll(); } });
+  _ready=true; syncControls(); renderAll();
+}
+init();
 </script>
 </body>
 </html>
