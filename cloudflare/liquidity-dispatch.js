@@ -8,7 +8,7 @@
 //   DISPATCH_KEY  — необязательный секрет для ручной проверки:
 //                   GET https://<worker>.workers.dev/?key=<DISPATCH_KEY>
 //
-// Триггер (Settings -> Triggers -> Cron triggers): 23 * * * 1-5 (UTC, по будням каждый час)
+// Триггер (Settings -> Triggers -> Cron triggers): 0 * * * 1-5 (UTC, каждый час в :00 по будням)
 
 const REPO = 'kkhlestunov-ka/reports';
 const WORKFLOW = 'update-liquidity.yml';

@@ -20,7 +20,7 @@ GitHub Actions часто задерживаются на часы; `workflow_di
 4. Settings → Variables and Secrets → Add:
    - Secret `GITHUB_TOKEN` — вставленный PAT;
    - (необязательно) Secret `DISPATCH_KEY` — любая длинная строка для ручной проверки.
-5. Settings → Triggers → Cron triggers → Add: `23 * * * 1-5` (UTC, каждый час по будням).
+5. Settings → Triggers → Cron triggers → Add: `0 * * * 1-5` (UTC, каждый час в :00 по будням; смещение МСК — ровно +3 ч, поэтому в Москве это тоже :00).
 
 ## 3. Проверка
 
