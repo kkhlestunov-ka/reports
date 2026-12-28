@@ -125,6 +125,55 @@ def parse_flikvid(path):
     return out
 
 
+def update_index(data_date, pub_dm):
+    """Обновляет карточку ликвидности и запись в ленте каталога index.html.
+
+    data_date — дата последних данных ЦБ (YYYY-MM-DD), pub_dm — дата обновления
+    в формате ДД.ММ для ленты. Возвращает True, если index.html изменился.
+    """
+    path = REPORTS / 'index.html'
+    if not path.exists():
+        print('Каталог: index.html не найден — пропускаю')
+        return False
+    html = path.read_text(encoding='utf-8')
+    orig = html
+    d_ru = f'{data_date[8:10]}.{data_date[5:7]}.{data_date[0:4]}'
+
+    # 1) Дата данных в карточке ликвидности
+    card_re = re.compile(
+        r'(<a class="card[^"]*" href="likvidnost-bankovskogo-sektora-2026\.html">'
+        r'[\s\S]*?данные на <b>)\d{2}\.\d{2}\.\d{4}(</b>)'
+    )
+    html, n = card_re.subn(lambda m: m.group(1) + d_ru + m.group(2), html, count=1)
+    if not n:
+        print('Каталог: не найдена дата в карточке ликвидности')
+
+    # 2) Запись в ленте обновлений: дата обновления и перенос на первое место
+    link = ('<a class="upd" href="likvidnost-bankovskogo-sektora-2026.html">'
+            f'<time>{pub_dm}</time><span>Ликвидность банковского сектора</span></a>')
+    feed_re = re.compile(r'(<div class="feed">\n)([\s\S]*?)(\n[ \t]*</div>)')
+    fm = feed_re.search(html)
+    if not fm:
+        print('Каталог: не найден блок .feed — лента не обновлена')
+    else:
+        inner = fm.group(2)
+        entries = re.findall(r'<a class="upd" [^\n]*?</a>', inner)
+        if not entries:
+            print('Каталог: в ленте не найдены записи — лента не обновлена')
+        else:
+            indent = re.match(r'[ \t]*', inner).group(0) or '        '
+            rest = [e for e in entries if 'href="likvidnost-bankovskogo-sektora-2026.html"' not in e]
+            new_inner = '\n'.join(indent + e for e in [link] + rest)
+            html = html[:fm.start(2)] + new_inner + html[fm.end(2):]
+
+    if html != orig:
+        path.write_text(html, encoding='utf-8')
+        print('Каталог обновлён: index.html, данные на', d_ru, ', лента', pub_dm)
+        return True
+    print('Каталог: изменений нет')
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-push', action='store_true', help='не коммитить и не публиковать')
@@ -190,18 +239,26 @@ def main():
             raise SystemExit(f'Шаг не выполнен: {cmd}')
     print('Пересобрано:', REPORT_FILE)
 
-    # 4. Публикация
+    # 4. Каталог: дата в карточке и запись в ленте index.html
+    msk_now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
+    update_index(blq[-1]['date'], msk_now.strftime('%d.%m'))
+
+    # 5. Публикация
     if args.no_push:
         return
     if not (REPORTS / '.git').exists():
         print('reports-site не является git-репозиторием — пропускаю публикацию')
         return
     st = sh(['git', 'status', '--short'], cwd=REPORTS, capture=True).stdout.strip()
-    if REPORT_FILE.name not in st:
+    report_changed = REPORT_FILE.name in st
+    index_changed = 'index.html' in st
+    if not report_changed and not index_changed:
         print('Отчёт не изменился — публикация не требуется')
         return
-    sh(['git', 'add', REPORT_FILE.name], cwd=REPORTS)
-    sh(['git', 'commit', '-m', f'Auto-update report from CBR data ({today.isoformat()})'], cwd=REPORTS)
+    sh(['git', 'add', REPORT_FILE.name, 'index.html'], cwd=REPORTS)
+    msg = (f'Auto-update report from CBR data ({today.isoformat()})' if report_changed
+           else f'Update catalog for liquidity dashboard ({today.isoformat()})')
+    sh(['git', 'commit', '-m', msg], cwd=REPORTS)
     sh(['git', 'push', 'origin', 'main'], cwd=REPORTS)
     print('Опубликовано на GitHub Pages: https://kkhlestunov-ka.github.io/reports/likvidnost-bankovskogo-sektora-2026.html')
 
