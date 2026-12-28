@@ -43,7 +43,7 @@ REPORTS_DIR="$PWD" REPORT_OUT="$PWD/likvidnost-bankovskogo-sektora-2026.html" \
 ```
 Локальная рабочая копия проекта также лежит в `~/Documents/Рабочие вопросы/ликвидность-цб/`; при изменении шаблонов правь её и копируй в `updater/` (или правь `updater/` напрямую и синхронизируй обратно).
 
-**Автообновление:** GitHub Actions — `.github/workflows/update-liquidity.yml` (по будням 08:30 и 13:30 UTC = 11:30 и 16:30 МСК, плюс запуск при push в `updater/**` и ручной `workflow_dispatch`). Локальный launchd-агент отключён.
+**Автообновление:** GitHub Actions — `.github/workflows/update-liquidity.yml`. Расписание: по будням каждый час в :17 UTC (с 24.12.2026 было два слота 08:30 и 13:30 UTC, но scheduled-запуски GitHub задерживал на 6–7,5 ч; частый график страхует от задержек). Плюс запуск при push в `updater/**` (и при изменении самого workflow) и ручной `workflow_dispatch`. Скрипт идемпотентен: если отчёт не изменился, коммита и публикации нет. Локальный launchd-агент отключён.
 
 **Подводные камни:**
 - Запросы к cbr.ru идут с обходом кэша (`Cache-Control: no-cache` + `_=<timestamp>`); защита в `update_report.py` прерывает публикацию, если скачанная дата старше сохранённой.

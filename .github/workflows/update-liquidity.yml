@@ -2,8 +2,12 @@ name: Update liquidity dashboard
 
 on:
   schedule:
-    - cron: '30 8 * * 1-5'
-    - cron: '30 13 * * 1-5'
+    # GitHub Actions cron — best effort: scheduled-запуски могут задерживаться
+    # на часы (наблюдали 6–7,5 ч при двух слотах в день). Поэтому запускаемся
+    # каждый час по будням в «некруглую» минуту: если данные ЦБ уже обновились,
+    # очередной запуск пересоберёт и опубликует дашборд; если изменений нет,
+    # update_report.py завершится без коммита.
+    - cron: '17 * * * 1-5'
   push:
     paths:
       - '.github/workflows/update-liquidity.yml'
