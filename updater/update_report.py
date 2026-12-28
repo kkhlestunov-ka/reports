@@ -125,6 +125,19 @@ def parse_flikvid(path):
     return out
 
 
+def report_data_date(path):
+    """Дата последних данных (ISO) из уже опубликованного HTML-отчёта, или ''."""
+    if not path.exists():
+        return ''
+    text = path.read_text(encoding='utf-8', errors='ignore')
+    m = re.search(r'факт\s*·\s*на\s*(\d{2})\.(\d{2})\.(\d{4})', text)
+    if not m:
+        m = re.search(r'Данные на\s*(\d{2})\.(\d{2})\.(\d{4})', text)
+    if not m:
+        return ''
+    return f'{m.group(3)}-{m.group(2)}-{m.group(1)}'
+
+
 def update_index(data_date, pub_dm):
     """Обновляет карточку ликвидности и запись в ленте каталога index.html.
 
@@ -209,6 +222,15 @@ def main():
     # 2. Пересобрать data/data.json (bliquidity и flikvid)
     blq = parse_blquidity(DATA / 'bliquidity-raw.html')
     flk = parse_flikvid(DATA / 'flikvid-raw.html')
+    # Защита от отката: ЦБ (через кэш/DDoS-Guard) иногда отдаёт страницу старше уже опубликованной.
+    # data.json в репозитории может отставать (его не коммитит workflow), поэтому сверяемся
+    # с датой, записанной в самом опубликованном отчёте.
+    published_last = report_data_date(REPORT_FILE)
+    if blq and published_last and blq[-1]['date'] < published_last:
+        raise SystemExit(
+            f'bliquidity: скачанные данные ({blq[-1]["date"]}) старше уже опубликованных '
+            f'({published_last}) — вероятно, кэш ЦБ; публикация отменена, повторный запуск возьмёт свежие'
+        )
     old = json.load(open(DATA / 'data.json', encoding='utf-8')) if (DATA / 'data.json').exists() else {}
     # защита от пустого/битого скачивания
     if len(blq) < 100:

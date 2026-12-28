@@ -46,7 +46,7 @@ REPORTS_DIR="$PWD" REPORT_OUT="$PWD/likvidnost-bankovskogo-sektora-2026.html" \
 **Автообновление:** GitHub Actions — `.github/workflows/update-liquidity.yml`. Расписание: по будням каждый час в :17 UTC (с 24.12.2026 было два слота 08:30 и 13:30 UTC, но scheduled-запуски GitHub задерживал на 6–7,5 ч; частый график страхует от задержек). Плюс запуск при push в `updater/**` (и при изменении самого workflow) и ручной `workflow_dispatch`. Скрипт идемпотентен: если отчёт не изменился, коммита и публикации нет. При обновлении скрипт также правит `index.html`: дату в карточке ликвидности (`данные на ...`) и запись в ленте (`<time>ДД.ММ</time>`, переносит наверх). Локальный launchd-агент отключён.
 
 **Подводные камни:**
-- Запросы к cbr.ru идут с обходом кэша (`Cache-Control: no-cache` + `_=<timestamp>`); защита в `update_report.py` прерывает публикацию, если скачанная дата старше сохранённой.
+- Запросы к cbr.ru идут с обходом кэша (`Cache-Control: no-cache` + `_=<timestamp>`); защита в `update_report.py` прерывает публикацию, если скачанная дата старше сохранённой в `data.json` или уже опубликованной в HTML-отчёте (ЦБ иногда отдаёт кэш; data.json в репозитории не коммитится workflow, поэтому сверка с отчётом обязательна).
 - Шаблоны меняются в `tpl_*.js/html`; при правке JS проверять, что все ID (например `#structComps`, `#structAll`, `#structCompRow`, `#mainHit`, `#tip`) существуют.
 - Если в `updater/data/*-raw.html` изменились только параметры `_=` (timestamp в ссылках), это шум: перед коммитом `git restore updater/data/<file>`.
 
