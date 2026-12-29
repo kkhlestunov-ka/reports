@@ -216,34 +216,40 @@ def main():
         print(('OK   ' if ok else 'FAIL '), path.name, msg)
         if not ok:
             failures.append(path.name)
+    # Если не скачались ключевые ряды ЦБ — мягко пропускаем запуск (без ошибки),
+    # чтобы workflow не краснел из-за недоступности cbr.ru; следующий запуск повторит попытку.
+    bad_core = [f for f in ('bliquidity-raw.html', 'flikvid-raw.html') if f in failures]
+    if bad_core:
+        print('Не удалось скачать данные ЦБ:', bad_core, '— новых данных пока нет, пропускаю обновление')
+        return
     if failures:
         print('Не удалось скачать:', failures, '— используем прежние файлы')
 
     # 2. Пересобрать data/data.json (bliquidity и flikvid)
     blq = parse_blquidity(DATA / 'bliquidity-raw.html')
     flk = parse_flikvid(DATA / 'flikvid-raw.html')
+    # защита от пустого/битого скачивания: мягко пропускаем, без падения
+    if len(blq) < 100 or len(flk) < 100:
+        print(f'Данные ЦБ неполные (bliquidity: {len(blq)} строк, flikvid: {len(flk)} строк) — новых данных пока нет, пропускаю обновление')
+        return
     # Защита от отката: ЦБ (через кэш/DDoS-Guard) иногда отдаёт страницу старше уже опубликованной.
     # data.json в репозитории может отставать (его не коммитит workflow), поэтому сверяемся
-    # с датой, записанной в самом опубликованном отчёте.
+    # с датой, записанной в самом опубликованном отчёте. Мягкий пропуск: без публикации и без падения.
     published_last = report_data_date(REPORT_FILE)
-    if blq and published_last and blq[-1]['date'] < published_last:
-        raise SystemExit(
-            f'bliquidity: скачанные данные ({blq[-1]["date"]}) старше уже опубликованных '
-            f'({published_last}) — вероятно, кэш ЦБ; публикация отменена, повторный запуск возьмёт свежие'
-        )
+    if published_last and blq[-1]['date'] < published_last:
+        print(f'bliquidity: скачанные данные ({blq[-1]["date"]}) старше уже опубликованных ({published_last}) — '
+              f'вероятно, кэш ЦБ; новых данных пока нет, пропускаю обновление')
+        return
     old = json.load(open(DATA / 'data.json', encoding='utf-8')) if (DATA / 'data.json').exists() else {}
-    # защита от пустого/битого скачивания
-    if len(blq) < 100:
-        raise SystemExit(f'bliquidity: всего {len(blq)} строк — похоже, скачалась ошибка')
-    if len(flk) < 100:
-        raise SystemExit(f'flikvid: всего {len(flk)} строк — похоже, скачалась ошибка')
     for name, new_rows in (('bliquidity', blq), ('flikvid', flk)):
         prev = old.get(name) or []
         prev_last = prev[-1]['date'] if prev else ''
         new_last = new_rows[-1]['date']
         print(f'{name}: {len(prev)} -> {len(new_rows)} строк, последняя дата {prev_last} -> {new_last}')
         if prev and new_last < prev_last:
-            raise SystemExit(f'{name}: скачанные данные устарели ({new_last} < {prev_last}) — вероятно, кэш ЦБ; повторный запуск возьмёт свежие')
+            print(f'{name}: скачанные данные устарели ({new_last} < {prev_last}) — вероятно, кэш ЦБ; '
+                  f'новых данных пока нет, пропускаю обновление')
+            return
     json.dump({'bliquidity': blq, 'flikvid': flk}, open(DATA / 'data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
     # 3. Факторы, относительные величины, сборка
